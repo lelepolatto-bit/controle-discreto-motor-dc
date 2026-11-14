@@ -12,7 +12,10 @@ CSV_COLUMNS = (
 
 
 class CsvRecorder:
-    def __init__(self, path, calibration=None, vref=None):
+    def __init__(self, path, calibration=None, vref=None, interval_ms=SAMPLE_INTERVAL_MS):
+        if not isinstance(interval_ms, int) or interval_ms <= 0:
+            raise ValueError("O intervalo deve ser um inteiro positivo em ms.")
+        self.interval_ms = interval_ms
         # A calibracao e fixada no inicio para manter a mesma escala no arquivo.
         self.calibration = calibration
         self.vref = vref
@@ -42,7 +45,7 @@ class CsvRecorder:
             return False
 
         # Em uma falha de comunicacao, manter o tempo real e nao inventar linhas.
-        self.next_sample_ms = (self.elapsed_ms // SAMPLE_INTERVAL_MS + 1) * SAMPLE_INTERVAL_MS
+        self.next_sample_ms = (self.elapsed_ms // self.interval_ms + 1) * self.interval_ms
         voltage = ''
         amps = ''
         if self.vref is not None:
