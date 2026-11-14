@@ -12,7 +12,7 @@ Nao altera firmware, protecoes, PWM ou arquivos de dados anteriores.
 | Posicao do encoder | Eixo de saida, apos a reducao |
 | Ra = 1,35 ohm | Leitura do usuario com multimetro e motor desligado; pontas/ligacao ainda a conferir |
 | Tensao da fonte | 12 V informados; nao equivale automaticamente a Va |
-| Medicao de Va | Nao existe canal de tensao diferencial da armadura no firmware atual |
+| Medicao de Va | Usuario informou 10,3 V em PWM255; nao ha canal de tensao diferencial no firmware e a simultaneidade com o CSV nao foi confirmada |
 | Ia e velocidade | CSV de 100 Hz disponivel, sujeito a calibracao e quantizacao |
 | Massa e geometria do disco | Ainda nao registradas |
 | Motor Maxon | Codigo exato ainda nao registrado |
@@ -349,3 +349,34 @@ Antes de especificar correntes, duracoes e conexoes concretas de bancada:
 O Nano voltou a aparecer na lista de dispositivos nesta revisao, mas nao foi
 aberta a porta, aplicado PWM ou feito ensaio de rotor bloqueado. A identificacao
 fisica depende das medicoes descritas; este plano nao declara constantes novas.
+
+
+## Estimativa preliminar com Va de 10,3 V em PWM255
+
+O usuario informou tensao de **10,3 V em PWM255**, interpretada como leitura
+nos terminais do motor conforme o procedimento solicitado. Para uma primeira
+estimativa, essa leitura foi combinada com o trecho estacionario de 6 a 22 s de
+`dados/pesquisa/20261114_app_observado_01.csv`, contendo 161 amostras:
+
+- Corrente media: 1.474143 A.
+- Velocidade media em modulo na saida: 291.863354 RPM.
+- Velocidade do motor, com N=6: 183.383154 rad/s.
+- Ra utilizado: 1,35 ohm, ainda sem a verificacao das pontas/escovas.
+
+```text
+E = Va - Ra*I = 10,3 - 1,35*1.474143 = 8.309907 V
+Ke = E/omega_m = 0.045314 V.s/rad
+Kt estimado ideal = 0.045314 N.m/A = 45.314 mN.m/A
+```
+
+Esses valores sao **preliminares**, nao uma identificacao validada: Va foi
+informado posteriormente, sem confirmacao de simultaneidade com corrente/RPM,
+e Ra e a calibracao de corrente ainda precisam ser conferidos. O sinal negativo
+do CSV historico foi tratado em modulo, mantendo a convencao positiva consistente
+com tensao e corrente para este ponto de operacao. A queda de escovas nao foi
+separada do modelo resistivo. Repita a medida de Va, Ia e RPM no mesmo patamar
+e em outros pontos para verificar Ke e sua dispersao.
+
+A razao Va/I seria 6.987 ohm nesse ponto, mas continua nao sendo Ra,
+pois contem o efeito da forca contraeletromotriz. Nenhum novo acionamento foi
+realizado para esse calculo.
