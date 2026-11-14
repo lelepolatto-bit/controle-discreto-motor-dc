@@ -1,0 +1,45 @@
+{
+  "arquivo": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/dados/pesquisa/20261114_repouso_01.csv",
+  "sha256": "b6a2bd63626ddb1a8d6a32295688b9128308be1cb30ca314a7d5c5984e418f6c",
+  "amostras": 80,
+  "duracao_s": 7.9,
+  "intervalo_s": {
+    "min": 0.09999999999999964,
+    "mediana": 0.10000000000000003,
+    "max": 0.10000000000000053
+  },
+  "frequencia_nominal_observada_hz": 9.999999999999996,
+  "lacunas": 0,
+  "niveis_pwm_aplicado": [
+    0.0
+  ],
+  "transicoes_pwm": [],
+  "rpm_min_max": [
+    0.0,
+    0.0
+  ],
+  "adc_min_max": [
+    512.0,
+    514.0
+  ],
+  "adc_no_limite": 0,
+  "amostras_com_corrente_a": 80,
+  "corrente_a_min_max": [
+    -0.046492,
+    0.05126
+  ],
+  "pwm_enviado_diferente_aplicado": 0,
+  "baseline_adc_pwm_zero_rpm_zero": {
+    "amostras": 80,
+    "media": 512.9875,
+    "desvio_padrao": 0.19446453583160744
+  },
+  "limitacoes": [
+    "Excitacao limitada: nao ha sequencia de multiplos degraus e retorno.",
+    "Sem variacao de entrada: este arquivo nao identifica a dinamica PWM -> RPM.",
+    "Faltam tensao terminal do motor e metadados de carga, alimentacao e calibracao no CSV.",
+    "Posicao do encoder em relacao ao redutor precisa ser conhecida antes de converter RPM.",
+    "RPM exportada e media da janela do firmware, nao necessariamente de todo o intervalo do CSV.",
+    "Separar dados de identificacao e dados de validacao em ensaios independentes."
+  ]
+}

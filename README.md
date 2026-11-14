@@ -309,3 +309,15 @@ ADC em amperes usando valores presumidos.
 O PWM e a variavel manipulada; a rotacao e uma resposta da planta. Os graficos
 mostram o ensaio medido, sem estimar automaticamente uma funcao de transferencia.
 O script apenas le o arquivo: nao abre a serial nem envia comandos ao motor.
+
+
+## Pesquisa e identificacao do motor
+
+A versao inicial foi registrada na tag Git `v0.1.0-app-inicial`. Os novos trabalhos
+estao na branch `pesquisa/identificacao-motor`.
+
+A [avaliacao da bancada](docs/pesquisa/AVALIACAO_DA_BANCADA.md) registra os dados
+reais, os CSVs de repouso, as condicoes informadas (12 V, reducao 6:1 e encoder
+na saida), os limites de identificacao e o proximo ensaio proposto. A captura
+nova desta etapa foi feita somente com PWM zero. O arquivo original com degrau
+foi preservado e analisado; ainda nao ha modelo fisico completo identificado.

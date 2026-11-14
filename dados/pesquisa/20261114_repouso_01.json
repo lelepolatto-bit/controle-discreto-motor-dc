@@ -1,0 +1,42 @@
+{
+  "tipo": "repouso_sem_excitacao",
+  "inicio_utc": "2026-11-14T18:13:30.293233+00:00",
+  "git_commit": "299f65195c6ab60a5ecb435478eca2cf060184c5",
+  "porta": "/dev/ttyUSB0",
+  "baud": 115200,
+  "comandos_permitidos": [
+    "STOP",
+    "DISCONNECT"
+  ],
+  "tensao_fonte_motor_v_informada": 12,
+  "reducao_informada": 6,
+  "encoder_posicao_informada": "saida_do_redutor",
+  "carga_informada": "disco de PLA; massa e raio nao medidos",
+  "resistencia_armadura_ohm": null,
+  "limite_corrente_fonte_a": null,
+  "vref_v": 5,
+  "vref_verificada_por_instrumento": false,
+  "sensibilidade_v_por_a": 0.1,
+  "sensibilidade_calibrada_por_referencia": false,
+  "zero_metodo": "media ADC com PWM zero e RPM zero; nao verificacao independente de corrente",
+  "status": "concluido",
+  "encoder_cpr": 1440,
+  "zero_adc_media": 512.9512195121952,
+  "zero_tensao_v": 2.507092959492645,
+  "zero_adc_desvio_padrao": 0.21808478995509087,
+  "zero_amostras": 41,
+  "fim_utc": "2026-11-14T18:13:41.915631+00:00",
+  "amostras_telemetria": 160,
+  "linhas_csv_100ms": 80,
+  "linhas_csv_50ms": 160,
+  "arquivos": {
+    "csv_100ms": {
+      "caminho": "dados/pesquisa/20261114_repouso_01.csv",
+      "sha256": "b6a2bd63626ddb1a8d6a32295688b9128308be1cb30ca314a7d5c5984e418f6c"
+    },
+    "csv_50ms": {
+      "caminho": "dados/pesquisa/20261114_repouso_01_bruto.csv",
+      "sha256": "bf8c76f3c9c800ec8af251e8a603c2cd5c8fb2d86e3e7ea3cfd69d6dd74dbba3"
+    }
+  }
+}

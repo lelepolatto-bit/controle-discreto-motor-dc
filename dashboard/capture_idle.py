@@ -96,8 +96,8 @@ def capture(port, prefix, duration, vref, sensitivity):
                     'zero_amostras': len(adc),
                 })
                 calibration = (vref, zero_voltage, sensitivity)
-                recorders = [CsvRecorder(paths['csv_100ms'], calibration, vref),
-                             CsvRecorder(paths['csv_50ms'], calibration, vref, interval_ms=50)]
+                recorders.append(CsvRecorder(paths['csv_100ms'], calibration, vref))
+                recorders.append(CsvRecorder(paths['csv_50ms'], calibration, vref, interval_ms=50))
                 deadline = time.monotonic() + duration
                 while time.monotonic() < deadline:
                     sample = receive_sample(time.monotonic() + 1)
@@ -108,7 +108,7 @@ def capture(port, prefix, duration, vref, sensitivity):
             finally:
                 connection.write(b'DISCONNECT\n')
                 connection.flush()
-    except Exception as error:
+    except BaseException as error:
         metadata['status'] = 'interrompido'
         metadata['erro'] = str(error)
         raise
