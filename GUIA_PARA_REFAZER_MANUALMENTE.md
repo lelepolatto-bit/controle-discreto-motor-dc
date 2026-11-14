@@ -1,1100 +1,3226 @@
-# Guia para refazer o projeto manualmente
+# Guia para reconstruir a bancada em C puro e Python
 
-Registro do trabalho realizado em **14/11/2026**, com uma sequência para reconstruir o projeto por etapas e entender cada parte.
+Este guia descreve a versão atual do projeto, consolidada em 14/11/2026.
+Você pode começar em uma pasta vazia e escrever os arquivos por etapas. O
+apêndice contém o código completo dos arquivos essenciais, com o nome e o
+caminho de cada um. Você não precisa da versão antiga para reconstruir o sistema.
 
-Projeto: `/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto`.
+A implementação do ATmega328P usa **C, AVR Libc e registradores**, sem framework
+Arduino. O computador usa **Python, Tkinter, pyserial e Matplotlib**. O firmware
+aplica PWM manual; **PID ainda não está implementado**.
 
-A proposta é implementar uma etapa, compilar, conferir o resultado e só depois avançar. Os arquivos atuais servem como referência quando aparecer alguma dúvida. Não é necessário memorizar os registradores.
+Este documento substitui as instruções antigas de aquisição de 50 ms, gravação
+de 100 ms e três gráficos separados. Os relatórios de ensaios anteriores
+continuam sendo registros históricos, com as condições daquela aquisição.
 
-## 1. O que a versão atual faz
+## Como estudar e usar o guia
 
-O Arduino Nano, com ATmega328P de 16 MHz, recebe um valor de PWM do computador e aplica esse valor à ponte H. Também conta o encoder e lê a entrada analógica do sensor de corrente.
+Leia a explicação de uma etapa, escreva seus arquivos e confira a verificação
+indicada. Depois compare com o código de referência no apêndice. Não é preciso
+memorizar nomes de registradores: você precisa entender o papel deles e saber
+consultar sua definição. Os cabeçalhos AVR fazem parte da ferramenta de compilação.
 
-O painel Python mostra corrente, ângulo, RPM e PWM aplicado. A barra seleciona PWM de 0 a 255. O botão **Iniciar** libera o envio periódico do PWM, e **PARAR** zera o comando.
+Na primeira passagem, monte o programa completo sem alimentar o motor para
+validar compilação e comunicação. Na segunda, use os pontos de verificação
+para entender cada periférico. Evite trocar simultaneamente pinagem, protocolo
+e cálculos: uma mudança por vez facilita descobrir a causa de um problema.
 
-O projeto atual tem:
+Índice:
 
-- Firmware em C puro, com AVR Libc e acesso aos registradores.
-- Ponte H L298N, com um sentido de acionamento.
-- Encoder de 360 PPR por canal, interpretado em quadratura x4.
-- Sensor de corrente HW-872A/B/C na entrada A0.
-- Comunicação serial a 115200 baud, 8 bits, sem paridade e 1 bit de parada.
-- Telemetria a cada 50 ms, aproximadamente 20 amostras por segundo.
-- Corte do PWM após 1 segundo sem receber um novo comando de PWM.
-- LED L indicando atividade de comunicação com o painel.
+1. [Resultado esperado e parâmetros atuais](#1-resultado-esperado-e-parametros-atuais)
+2. [Ligações e pinos](#2-ligacoes-e-pinos)
+3. [Ferramentas e pasta de trabalho](#3-ferramentas-e-pasta-de-trabalho)
+4. [Divisão do programa e conceitos de C](#4-divisao-do-programa-e-conceitos-de-c)
+5. [Relógio, PWM e timeout](#5-relogio-pwm-e-timeout)
+6. [Encoder e cálculos](#6-encoder-e-calculos)
+7. [ADC e corrente](#7-adc-e-corrente)
+8. [UART e protocolo](#8-uart-e-protocolo)
+9. [Ciclo principal e LED](#9-ciclo-principal-e-led)
+10. [Compilar, resolver cabeçalhos e gravar](#10-compilar-resolver-cabecalhos-e-gravar)
+11. [Parser Python e conversões](#11-parser-python-e-conversoes)
+12. [Painel Tkinter](#12-painel-tkinter)
+13. [CSV de todas as amostras](#13-csv-de-todas-as-amostras)
+14. [Gráficos ao vivo e do CSV](#14-graficos-ao-vivo-e-do-csv)
+15. [Ensaio e estimativa de tau](#15-ensaio-e-estimativa-de-tau)
+16. [Verificação por etapas](#16-verificacao-por-etapas)
+17. [Diagnóstico de problemas](#17-diagnostico-de-problemas)
+18. [Guardar a versão e continuar depois](#18-guardar-a-versao-e-continuar-depois)
+19. [Código completo dos arquivos essenciais](#19-codigo-completo-dos-arquivos-essenciais)
+20. [Verificações deste documento](#20-verificacoes-deste-documento)
 
-**Não há PID, referência de RPM, rampa de aceleração, controle de posição, inversão de sentido pelo painel ou corte por sobrecorrente.** A velocidade é medida, mas não é controlada em malha fechada.
+## 1. Resultado esperado e parametros atuais
 
-## 2. O que foi alterado no projeto original
-
-| Alteração | Motivo |
-|---|---|
-| Cópia da versão anterior para `versao_anterior/` | Preservar os arquivos antes da simplificação |
-| Retirada da rampa de 5 segundos | Aplicar o PWM escolhido diretamente |
-| Retirada da habilitação ARM e dos ACKs com identificadores | Reduzir os estados e comandos necessários |
-| Troca do JSON anterior por uma linha simples com vírgulas | Facilitar a leitura e a reprodução manual |
-| Retirada da compatibilidade com firmware antigo | Usar somente um protocolo entre painel e firmware |
-| ADC por média de oito conversões, em vez de aquisição contínua por interrupção | Simplificar a leitura do sensor |
-| Manutenção do timeout do motor | Parar o acionamento quando os comandos deixarem de chegar |
-| Nomes mais descritivos, funções menores e comentários em português | Facilitar a leitura do código |
-| Criação de `pins.h` | Centralizar a pinagem em macros |
-| Documentação dos pull-ups do encoder | Deixar explícita a necessidade das saídas NPN open collector |
-| Correção da configuração de C/C++ do VS Code | Usar os cabeçalhos e o compilador AVR |
-| Reorganização e posterior simplificação visual do painel | Separar conexão, medições, controle e calibração com controles padrão |
-| Criação da indicação pelo LED L | Mostrar comunicação ativa, inclusive com o motor parado |
-| Portas USB primeiro na lista do painel | Evitar selecionar inicialmente uma porta interna do computador |
-
-Os arquivos ativos e os de `versao_anterior/` usam protocolos diferentes. Não misture o painel antigo com o firmware novo.
-
-## 3. Organização dos arquivos
+O caminho dos dados é:
 
 ```text
-controle_discreto/
-├── GUIA_PARA_REFAZER_MANUALMENTE.md
-├── README.md
-├── firmware/
-│   ├── platformio.ini
-│   ├── include/
-│   │   ├── config.h
-│   │   ├── pins.h
-│   │   ├── command.h
-│   │   ├── control.h
-│   │   ├── motor.h
-│   │   ├── sensors.h
-│   │   ├── encoder_decode.h
-│   │   ├── timebase.h
-│   │   ├── uart.h
-│   │   └── connection_led.h
-│   └── src/
-│       ├── main.c
-│       ├── command.c
-│       ├── control.c
-│       ├── motor.c
-│       ├── sensors.c
-│       ├── timebase.c
-│       ├── uart.c
-│       └── connection_led.c
-├── dashboard/
-│   ├── app.py
-│   ├── protocol.py
-│   ├── csv_recorder.py
-│   ├── plot_csv.py
-│   ├── requirements-plot.txt
-│   ├── diagnose_encoder.py
-│   └── requirements.txt
-├── tests/
-│   ├── test_control.c
-│   ├── test_protocol.py
-│   └── test_csv_recorder.py
-└── versao_anterior/
+Python: barra de PWM → serial → Nano → L298N → motor
+                                   ↑          ↓
+                                   └── encoder e sensor de corrente
+
+Nano → amostras serial → Python → indicadores + CSV + gráficos
 ```
 
-Os arquivos `.h` apresentam as funções e definições que outros módulos podem usar. Os `.c` implementam essas funções. `main.c` organiza a execução.
+| Item | Configuração atual |
+|---|---|
+| Microcontrolador | ATmega328P, Nano, clock de 16 MHz |
+| Firmware | `.c` e `.h`, AVR Libc, sem `framework = arduino` |
+| Ponte H | L298N, ENA em D5, IN1 em D8, IN2 em D9 |
+| Comando manual | Inteiro de 0 a 255, sem rampa automática |
+| Sentido usado | `MOTOR_DIRECTION=1`: IN1 alto, IN2 baixo |
+| Convenção de leitura | `ENCODER_SIGN=-1`: torna positiva a rotação validada |
+| Encoder | 360 PPR por canal, quadratura x4, 1440 contagens/volta |
+| Local do encoder | Eixo de saída, depois da redução 6:1 |
+| Sensor de corrente | Módulo informado como HW-872, variante marcada 20 A, OUT em A0 |
+| Conversão nominal usada | ACS712-20A, 0,100 V/A com alimentação nominal de 5 V |
+| Serial | 115200 baud, 8N1 |
+| Aquisição nominal | 10 ms, 100 amostras/s |
+| Gravação CSV | Toda amostra válida recebida; sem descarte obrigatório |
+| Atualização da interface | Ciclo de 20 ms; processa várias linhas por ciclo |
+| Atualização das curvas | Até 10 desenhos/s, incluindo os pontos de 10 ms |
+| Reenvio do comando pelo painel | A cada 0,1 s |
+| Timeout normal do acionamento | 1000 ms sem renovar um comando PWM não nulo |
+| Indicação de conexão | LED L em D13, mantido por PWM válido ou PING |
 
-## 4. Etapa 1 — configurar o PlatformIO
+O ambiente padrão `nano_novo` permite PWM 0..255 e não aplica o corte experimental
+de corrente. `STOP`, erros de recepção, desconexão e timeout continuam existindo.
+O ambiente opcional `nano_pesquisa` tem limites próprios, descritos no código;
+não o selecione para reproduzir o funcionamento manual normal deste guia.
 
-Crie uma pasta `firmware` com as subpastas `src` e `include`. Dentro dela, escreva este `platformio.ini`:
+Os indicadores de RPM e ângulo correspondem **ao eixo do encoder**, portanto ao
+eixo de saída. O ângulo mostrado é a posição dentro de uma volta, não um zero
+absoluto de fábrica nem uma posição com referência de homing.
 
-```ini
-[env:nanoatmega328]
-platform = atmelavr
-board = nanoatmega328
-build_flags = -std=gnu11 -Wall -Wextra
-monitor_speed = 115200
+## 2. Ligacoes e pinos
 
-[env:nano_novo]
-extends = env:nanoatmega328
-board = nanoatmega328new
-```
+### 2.1 Pinagem que deve coincidir com o código
 
-Não foi definido `framework = arduino`, porque a implementação usa C puro. Portanto, não existem `setup()`, `loop()`, `Serial`, `analogRead()` ou `analogWrite()`.
+| Componente / sinal | Pino Nano | ATmega328P / função | Configuração |
+|---|---|---|---|
+| L298N ENA | D5 | PD5 / OC0B | Saída PWM do Timer0 |
+| L298N IN1 | D8 | PB0 | Saída digital |
+| L298N IN2 | D9 | PB1 | Saída digital; OC1A desconectada |
+| Encoder A | D2 | PD2 / INT0 | Entrada com pull-up |
+| Encoder B | D3 | PD3 / INT1 | Entrada com pull-up |
+| Sensor OUT | A0 | PC0 / ADC0 | Entrada analógica, sem pull-up |
+| LED L integrado | D13 | PB5 | Saída, acende em nível alto |
+| UART RX / TX | D0 / D1 | PD0 / PD1 | Ligados ao conversor USB/serial do Nano |
 
-A entrada do programa é:
+Todas as macros ficam em `firmware/include/pins.h`. `config.h` guarda taxa,
+timeout, CPR e convenções de sinal. Mudar apenas uma macro não muda as funções
+físicas do chip: mover ENA para outro pino exige rever o timer; mover A/B exige
+rever as interrupções externas; mover A0 exige ajustar canal e DIDR juntos.
+
+### 2.2 Referência comum de GND e encoder NPN
+
+Una o GND do Nano, GND lógico da ponte, GND da alimentação do encoder e GND
+do sensor. A alimentação do motor entra nos bornes de potência da ponte.
+O motor é ligado às saídas da ponte, não a um pino do Nano. Se o módulo L298N
+usa jumper de ENA, retire esse jumper para que o sinal de D5 controle ENA.
+A alimentação lógica e o jumper do regulador dependem do módulo usado:
+identifique os bornes da sua placa antes de alimentar ou unir saídas de 5 V.
+
+O encoder NPN open collector pode puxar cada canal para o próprio GND, mas não
+produz sozinho o nível alto. Por isso o firmware configura entrada e pull-up:
 
 ```c
-int main(void)
-{
-    /* Inicializar os perifericos. */
-
-    for (;;) {
-        /* Repetir as tarefas do programa. */
-    }
-}
+DDRD &= (uint8_t)~(_BV(PD2) | _BV(PD3));
+PORTD |= _BV(PD2) | _BV(PD3);
 ```
 
-A placa conectada foi gravada com sucesso usando **`nano_novo`**. O ambiente `nanoatmega328` fica disponível para placas com bootloader antigo.
+Com o transistor desligado, o pull-up leva a entrada ao nível alto. Com ele
+ligado, o canal vai ao GND comum. Sem unir os GNDs, o Nano não possui a referência
+do nível baixo produzido pelo encoder; a leitura pode falhar mesmo com todos
+os outros fios aparentemente certos. Foi essa ligação que resolveu a ausência
+de contagem na bancada.
 
-Para compilar, a partir da raiz do projeto:
+O modelo informado foi `E389S6G5-360B-G24N`. A tensão de 5,36 V mencionada na
+conversa era da alimentação do encoder: ela não define a referência do ADC.
+A faixa permitida de alimentação do encoder e a identificação dos fios devem
+ser conferidas na identificação elétrica desse modelo; este guia não deduz
+uma faixa de alimentação a partir do código do nome.
+
+### 2.3 Caminho da corrente
+
+```text
+Sensor: VCC → 5 V; GND → GND do Nano; OUT → A0
+
+Saída 1 da ponte → borne de corrente do sensor
+Outro borne do sensor → terminal 1 do motor
+Saída 2 da ponte → terminal 2 do motor
+```
+
+Os dois bornes de corrente ficam em série com um dos fios do motor. OUT é o
+sinal de medição, não um terminal por onde passa a corrente de armadura.
+Se instalar o sensor antes da alimentação da ponte, você estará medindo a
+corrente de entrada do driver, que pode diferir da corrente do motor durante PWM.
+
+## 3. Ferramentas e pasta de trabalho
+
+Use uma pasta nova para praticar, preservando o projeto que já funciona:
 
 ```bash
-~/.platformio/penv/bin/pio run -d firmware -e nano_novo
+mkdir -p ~/motor_controle_manual/firmware/include
+mkdir -p ~/motor_controle_manual/firmware/src
+mkdir -p ~/motor_controle_manual/dashboard
+mkdir -p ~/motor_controle_manual/tests
+mkdir -p ~/motor_controle_manual/dados
+cd ~/motor_controle_manual
 ```
 
-Se `pio` estiver configurado corretamente no PATH, pode substituir o caminho completo por `pio`. Neste computador foi utilizado o executável dentro de `~/.platformio/penv/bin/`.
+Os caminhos relativos dos comandos seguintes partem dessa pasta, salvo quando
+um comando indicar explicitamente outro diretório. Os blocos do apêndice são
+o conteúdo a digitar em cada arquivo; não digite as cercas de Markdown.
 
-**Resultado esperado:** compilação concluída, mesmo antes de ligar sensores ou motor.
+Você precisa de Python 3, suporte Tkinter, ambiente virtual, GCC do computador
+para o pequeno teste C, e PlatformIO para obter AVR GCC e gravar o Nano.
+Neste computador, o PlatformIO está em `~/.platformio/penv/bin/pio`.
 
-## 5. Etapa 2 — escrever a configuração e a pinagem
+Em Linux baseado em Debian/Ubuntu, se Python/Tkinter/venv/GCC estiverem faltando:
 
-Em [config.h](firmware/include/config.h), mantenha os parâmetros gerais:
-
-```c
-#define SERIAL_BAUD 115200UL
-#define SAMPLE_PERIOD_MS 50UL
-#define LINK_TIMEOUT_MS 1000U
-#define ENCODER_PULLUPS 1
-#define ENCODER_CPR 1440UL
+```bash
+sudo apt install python3 python3-venv python3-tk gcc
 ```
 
-`ENCODER_CPR` representa contagens por volta após a decodificação, enquanto o valor de 360 PPR foi considerado como pulsos por volta de cada canal.
+Se o executável do PlatformIO ainda não existir, uma instalação isolada possível é:
 
-Em [pins.h](firmware/include/pins.h), centralize a ligação física:
-
-| Componente | Sinal | Pino Nano | Registrador/bit | Macros principais |
-|---|---|---|---|---|
-| L298N | ENA/PWM | D5 | PORTD / PD5, saída OC0B | `L298N_ENA_*` |
-| L298N | IN1 | D8 | PORTB / PB0 | `L298N_IN1_*` |
-| L298N | IN2 | D9 | PORTB / PB1 | `L298N_IN2_*` |
-| Encoder | A | D2 | PIND / PD2, INT0 | `ENCODER_A_BIT` |
-| Encoder | B | D3 | PIND / PD3, INT1 | `ENCODER_B_BIT` |
-| Sensor de corrente | Saída analógica | A0 | PC0 / ADC0 | `CURRENT_SENSOR_*` |
-| LED integrado | L | D13 | PORTB / PB5 | `CONNECTION_LED_*` |
-
-Exemplo de um grupo de macros:
-
-```c
-#define L298N_IN1_DDR  DDRB
-#define L298N_IN1_PORT PORTB
-#define L298N_IN1_BIT  PB0
+```bash
+python3 -m venv ~/.platformio/penv
+~/.platformio/penv/bin/python -m pip install platformio
 ```
 
-O significado é:
+Não recrie esse ambiente se sua instalação já funciona. Os exemplos seguintes
+usam o caminho completo; se `pio` já estiver no PATH, pode usar `pio`.
 
-- `DDR`: configura o pino como entrada ou saída.
-- `PORT`: escreve na saída; quando o pino é entrada, controla seu pull-up.
-- `PIN`: lê os níveis lógicos das entradas.
-- `BIT`: posição do pino dentro do registrador.
+Crie o ambiente do painel na pasta de prática:
 
-Exemplos de operações usadas no firmware:
-
-```c
-/* Configurar IN1 como saida. */
-L298N_IN1_DDR |= _BV(L298N_IN1_BIT);
-
-/* Colocar IN1 em nivel alto. */
-L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
-
-/* Colocar IN1 em nivel baixo, preservando os outros pinos. */
-L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-`_BV(bit)` cria a máscara de um bit. `|=` liga os bits selecionados; `&= ~mascara` desliga os bits selecionados.
+Depois de escrever `dashboard/requirements.txt` conforme o apêndice:
 
-As macros não tornam todos os pinos intercambiáveis: o PWM implementado depende de **D5/OC0B**, e o encoder depende de **D2/INT0 e D3/INT1**. Trocar esses pinos exige alterar também a configuração dos periféricos.
-
-## 6. Etapa 3 — criar o relógio de 1 ms
-
-Referência: [timebase.c](firmware/src/timebase.c).
-
-O Timer1 gera uma interrupção a cada milissegundo. O firmware usa esse relógio para agendar a telemetria e para tratar o timeout do motor.
-
-A configuração implementada é:
-
-```c
-TCCR1A = 0;
-TCCR1B = 0;
-TCNT1 = 0;
-OCR1A = 249;
-TIFR1 = _BV(OCF1A);
-TIMSK1 = _BV(OCIE1A);
-TCCR1B = _BV(WGM12) | _BV(CS11) | _BV(CS10);
+```bash
+python -m pip install -r dashboard/requirements.txt
+python -m tkinter
 ```
 
-Com clock de 16 MHz e divisor 64, o contador recebe 250 mil ciclos por segundo. Contar de 0 a 249 consome 250 ciclos: isso corresponde a 1 ms.
+O último comando deve abrir a janela de demonstração do Tkinter. Feche-a para
+continuar. `tkinter`, `csv`, `time`, `math`, `collections` e `unittest` fazem parte
+da distribuição Python ou de seus componentes do sistema. `pyserial` e
+`matplotlib` são dependências instaladas com pip. O nome de instalação é
+`pyserial`, mas o código importa `serial`.
 
-A interrupção executa duas tarefas curtas:
+## 4. Divisao do programa e conceitos de C
 
-```c
-ISR(TIMER1_COMPA_vect)
-{
-    ++ticks_ms;
-    motor_tick_isr();
-}
-```
+Cada módulo tem uma responsabilidade. Os `.h` declaram o que outros arquivos
+podem chamar; os `.c` implementam. Escreva primeiro os cabeçalhos de todos os
+módulos para que os nomes usados pelas implementações já estejam definidos.
 
-D9 é utilizado como GPIO para IN2. O Timer1 está configurado com suas saídas de comparação desconectadas, permitindo esse uso.
+| Arquivo | Responsabilidade |
+|---|---|
+| `config.h`, `pins.h` | Parâmetros e pinos |
+| `control.h/.c` | Estado de PWM e contagem regressiva de timeout |
+| `motor.h/.c` | Timer0, ENA, IN1 e IN2 |
+| `timebase.h/.c` | Timer1 e relógio de milissegundos |
+| `encoder_decode.h` | Tabela das transições A/B |
+| `sensors.h/.c` | Interrupções do encoder, snapshot e ADC |
+| `uart.h/.c` | Filas de recepção/transmissão serial |
+| `command.h/.c` | Validação de STOP e PWM |
+| `connection_led.h/.c` | LED de atividade do painel |
+| `main.c` | Inicializações, comandos e telemetria |
+| `protocol.py` | Validação das linhas e conversões físicas |
+| `csv_recorder.py` | Arquivo, tempo relativo e calibração fixa |
+| `live_plot.py` | Histórico limitado e janela ao vivo |
+| `app.py` | Interface, serial e coordenação |
+| `plot_csv.py` | Leitura e gráficos dos arquivos |
 
-Para ler `ticks_ms`, use `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)`. O ATmega328P é de 8 bits, portanto uma variável de 32 bits não é lida em uma única operação. A interrupção não deve modificar o contador no meio dessa leitura.
+Conceitos para entender os exemplos:
 
-`volatile` informa que uma variável pode mudar fora do fluxo normal do programa, por exemplo, dentro de uma interrupção. **Ele não substitui a proteção de uma leitura de vários bytes.**
+- `uint8_t`, `uint16_t`, `uint32_t` são inteiros sem sinal de 8, 16 e 32 bits.
+  `int32_t` tem sinal. Escolher a largura deixa o uso de memória e o retorno
+  do contador explícitos em um processador de 8 bits.
+- `_BV(n)` cria a máscara `1 << n`. `registrador |= máscara` liga os bits;
+  `registrador &= ~máscara` desliga os bits, preservando os demais.
+- `DDRx` define entrada ou saída; `PORTx` escreve uma saída ou habilita o
+  pull-up de uma entrada; `PINx` lê o nível dos pinos.
+- `static` em uma variável de arquivo restringe sua visibilidade ao módulo.
+  Sua memória permanece entre chamadas.
+- `volatile` informa que uma variável pode mudar fora do fluxo principal,
+  como em uma interrupção. Não torna a leitura de vários bytes atômica.
+- `ISR(...)` define a rotina chamada por uma interrupção do periférico.
+  Ela deve ser curta: contar e voltar, sem imprimir nem calcular gráficos.
+- `ATOMIC_BLOCK(ATOMIC_RESTORESTATE)` protege uma cópia ou atualização que não
+  pode ser interrompida no meio. O estado anterior das interrupções é restaurado.
+- `#ifndef` e `#define` nos cabeçalhos evitam definições repetidas.
+- `PSTR` e `snprintf_P` mantêm o texto de formatação na Flash, reduzindo o
+  consumo de SRAM. O ATmega328P dispõe de 2 KB de SRAM.
 
-## 7. Etapa 4 — implementar PWM e timeout
+## 5. Relogio, PWM e timeout
 
-Referências: [motor.c](firmware/src/motor.c) e [control.c](firmware/src/control.c).
+### 5.1 Timer1: relógio de 1 ms
 
-### PWM e direção
-
-O Timer0 funciona em Fast PWM de 8 bits, com divisor 64:
-
-```c
-TCCR0A = _BV(WGM01) | _BV(WGM00);
-TCCR0B = _BV(CS01) | _BV(CS00);
-TIMSK0 = 0;
-```
-
-A frequência configurada é aproximadamente:
+Com clock de 16 MHz e prescaler 64:
 
 ```text
-16.000.000 / (64 × 256) = 976,5625 Hz
+16.000.000 / 64 = 250.000 contagens/s
+250 contagens = 1 ms
+OCR1A = 250 - 1 = 249
 ```
 
-`OCR0B` recebe o comando de 0 a 255. A saída PWM é conectada ao pino com `COM0B1`.
+`timebase_init()` usa modo CTC. A comparação com OCR1A dispara
+`TIMER1_COMPA_vect`, que incrementa `ticks_ms` e chama `motor_tick_isr()`.
+D9 permanece GPIO porque `TCCR1A=0` desconecta as saídas OC1A/B.
 
-Durante o acionamento:
+`timebase_ms()` copia os quatro bytes do relógio em um bloco atômico. Assim,
+o programa principal não recebe uma mistura de bytes de instantes diferentes.
 
-- IN1 fica alto.
-- IN2 fica baixo.
-- ENA recebe PWM.
+### 5.2 Timer0: PWM em D5
 
-Ao parar:
+`motor_init()` usa Fast PWM de 8 bits em OC0B, prescaler 64:
 
-- A saída OC0B é desconectada do Timer0.
-- ENA é colocado em nível baixo.
-- IN1 e IN2 são colocados em nível baixo.
-- `OCR0B` é zerado.
+```text
+frequência PWM = 16.000.000 / (64 × 256) = 976,5625 Hz
+```
 
-O tratamento especial do zero evita depender apenas de escrever zero no registrador de comparação.
+O valor em `OCR0B` define a saída. Para PWM não nulo, `COM0B1` conecta OC0B
+à D5 e o sentido padrão usa IN1 alto/IN2 baixo. Ao zerar, o firmware desconecta
+OC0B, coloca ENA em baixo e zera IN1/IN2; isso evita pulsos residuais do modo PWM
+no valor zero. O topo 255 corresponde ao comando de 100% no painel.
 
-### Timeout do motor
+`MOTOR_DIRECTION` escolhe o sentido físico. `ENCODER_SIGN` escolhe a convenção
+de leitura. Se o motor gira como desejado mas a RPM está negativa, ajuste a
+convenção do encoder, não uma entrada da ponte apenas para mudar o sinal exibido.
 
-A estrutura `control_t` guarda o PWM e o tempo restante para receber um novo comando.
+### 5.3 Timeout independente da interface
 
-Ao receber `PWM,valor`, `control_set()` aplica o valor e renova o prazo para 1000 ms, quando o valor é diferente de zero. A cada interrupção de 1 ms, `control_tick()` decrementa esse prazo. Ao chegar a zero, o PWM é zerado e a saída é atualizada.
+`control_t` guarda PWM e milissegundos restantes. `control_set()` recebe o PWM:
+valor não nulo renova o prazo; zero limpa o prazo. `control_tick()` é chamado
+uma vez por milissegundo e zera o PWM quando o prazo termina.
 
-O corte continua funcionando mesmo que o processamento normal da serial deixe de renovar os comandos, desde que o relógio e as interrupções continuem operando.
+O código de `control.c` não acessa registradores, então pode ser testado com GCC
+no computador. `motor.c` aplica a mudança aos pinos. Um bloco atômico protege
+o estado de 16 bits enquanto o programa principal o modifica.
 
-**Resultado esperado:** quando o painel parar de enviar PWM, o firmware retorna o comando a zero após o timeout. Isso é corte elétrico do acionamento; não comprova parada mecânica instantânea.
+O painel renova PWM a cada 100 ms enquanto estiver em execução. `PING` apenas
+mantém o LED: ele não renova o prazo do acionamento. Assim um painel parado
+não mantém um PWM antigo apenas por continuar enviando PING.
 
-## 8. Etapa 5 — configurar a UART
+**Verificação:** o teste C do apêndice confere renovação, expiração e comandos.
 
-Referência: [uart.c](firmware/src/uart.c).
+## 6. Encoder e calculos
 
-A configuração usa:
+### 6.1 Capturar transições
 
-- `U2X0` para velocidade dupla da UART.
-- `UBRR0H` e `UBRR0L` para o divisor do baud rate.
-- `UCSZ01` e `UCSZ00` para caracteres de 8 bits.
-- `RXEN0`, `TXEN0` e `RXCIE0` para recepção, transmissão e interrupção de recepção.
+Em `sensors_init()`, INT0 e INT1 disparam em qualquer mudança de nível. Cada ISR
+lê A e B juntos por `PIND`, monta um número de dois bits e consulta a tabela
+`steps[16]`, indexada por `(anterior << 2) | atual`.
 
-O divisor é calculado por:
+Um ciclo válido percorre quatro estados de quadratura. Cada transição soma ou
+subtrai uma contagem. Saltos em que ambos os bits mudam juntos não são aceitos
+como movimento e incrementam o diagnóstico de transições inválidas.
+
+```text
+360 pulsos por canal × 4 transições = 1440 contagens por volta do encoder
+```
+
+O acumulador usa `uint32_t`: a aritmética modular permite avançar ou recuar sem
+estouro de inteiro com sinal no acumulador. Na transmissão, ele é apresentado
+como `int32_t`, conforme a representação usada pelo AVR GCC. `encoder_snapshot()`
+faz a cópia atômica. O delta entre snapshots é a medida usada para RPM.
+
+### 6.2 Transformar em ângulo e RPM
+
+No Python:
+
+```text
+posição_na_volta = contagem % CPR
+ângulo_graus = posição_na_volta × 360 / CPR
+RPM_saída = delta_contagens × 60000 / (dt_ms × CPR)
+RPM_motor = 6 × RPM_saída
+```
+
+Exemplo de cálculo, não de medição: 24 contagens em 10 ms, com CPR 1440,
+correspondem a 100 RPM no eixo de saída e 600 RPM no motor.
+
+O app mostra RPM de saída; não multiplica automaticamente por seis. Uma volta
+da saída possui 1440 contagens; não multiplique o CPR por seis porque o encoder
+já está depois da redução. A contagem é relativa ao momento em que a placa
+inicializa, e o ângulo mostrado retorna a zero a cada volta.
+
+Com 10 ms, uma contagem corresponde a aproximadamente 4,17 RPM na saída.
+Aumentar a taxa temporal não aumenta a resolução angular do encoder e pode
+acentuar a quantização da velocidade obtida por contagem em janelas curtas.
+
+**Verificação:** gire manualmente uma volta completa da saída e compare o
+módulo da diferença de contagem com 1440. Confira também o sinal no sentido usado.
+
+## 7. ADC e corrente
+
+### 7.1 Ler A0 em C
+
+A referência é AVcc (`REFS0=1`), canal ADC0 e prescaler 128. O clock do ADC fica
+em 125 kHz. `current_adc()` executa oito conversões, com interrupções habilitadas,
+e retorna `(soma + 4) / 8`, uma média inteira arredondada.
+
+A0 não usa pull-up. O buffer digital desse canal é desligado por DIDR0.
+A leitura enviada é um inteiro de 0 a 1023. Essa média é formada por conversões
+consecutivas; não é uma média de toda a janela de PWM e não equivale a corrente RMS.
+
+### 7.2 Converter no computador
+
+O sensor mede corrente e representa essa corrente como tensão em OUT. O ADC
+mede OUT; o Python faz a conversão final:
+
+```text
+V_sensor = adc × Vref / 1023
+I = (V_sensor - V_zero) / sensibilidade_em_V_por_A
+```
+
+Para a variante de 20 A usada no projeto, a sensibilidade nominal adotada a
+5 V é 0,100 V/A. Digite `0.100`, não `100`, no campo em V/A. O zero nominal é
+próximo de 2,5 V, mas o valor real deve ser obtido sem corrente. A identificação
+HW-872 sozinha não define a sensibilidade de todas as variantes.
+
+Exemplo: OUT de 2,600 V com zero 2,500 V e sensibilidade 0,100 V/A resulta em 1 A.
+Corrente negativa pode representar o sentido inverso no sensor; não tome o
+valor absoluto automaticamente. O `Vref` é a referência do Nano, não os 12 V do motor.
+
+### 7.3 Calibrar na sua montagem
+
+1. Pare o motor e garanta ausência de corrente no caminho primário do sensor.
+2. Mantenha o sensor alimentado e conectado a A0, com GND comum.
+3. Preencha a referência ADC com a AVcc real do Nano. `5.0` é o valor nominal
+   inicial, não uma medição que o programa fez.
+4. Observe OUT sem corrente, por leitura representativa no painel ou medição
+   entre OUT e GND, e preencha **Zero (V)**.
+5. Preencha **Sensibilidade (V/A)** com `0.100` para a variante nominal de 20 A.
+6. Confirme corrente próxima de zero e, depois, compare um valor não nulo com
+   uma medição de referência para conferir a escala.
+
+Se tiver uma corrente conhecida, a sensibilidade pode ser calculada por
+`(V_com_corrente - V_zero) / I_conhecida`. Mantenha a convenção de sinal coerente.
+Os campos precisam ser preenchidos novamente ao abrir o app; o programa não
+salva calibração entre execuções. Durante o CSV eles ficam bloqueados para
+que todas as linhas mantenham a mesma escala.
+
+Sem calibração válida, a corrente fica vazia no CSV e ausente no gráfico;
+o ADC bruto continua disponível. A variante de 20 A é a escala do sensor,
+não a corrente permitida pela ponte ou uma proteção automática do firmware.
+
+## 8. UART e protocolo
+
+### 8.1 Configuração e filas
+
+`uart_init()` habilita velocidade dupla com `U2X0`, define o divisor e usa 8N1.
+A fórmula do projeto é:
 
 ```c
 #define UART_DIVISOR ((F_CPU + 4UL * SERIAL_BAUD) / (8UL * SERIAL_BAUD) - 1UL)
 ```
 
-O firmware utiliza buffers circulares: 64 bytes para recepção e 128 bytes para transmissão. Um índice informa onde escrever e outro informa onde ler. Ao chegar ao fim do buffer, o índice volta ao início.
+A recepção usa uma fila de 64 bytes; a transmissão, de 128. Os tamanhos são
+potências de dois, então `(indice + 1) & (tamanho - 1)` faz o índice retornar
+sem divisão. Um espaço fica livre para distinguir fila cheia de vazia.
 
-Os tamanhos são potências de dois, permitindo usar a máscara `SIZE - 1` para esse retorno. Não altere o tamanho para um valor qualquer sem revisar essa lógica.
+A ISR RX guarda bytes e sinaliza erros. A ISR UDRE entrega o próximo byte ao
+hardware. `uart_send()` enfileira uma linha inteira ou retorna zero se não
+houver espaço. O chamador atual não repete automaticamente uma linha recusada;
+por isso os tempos gravados devem ser conferidos para detectar lacunas.
 
-A interrupção de recepção guarda os bytes; o programa principal interpreta os comandos. A interrupção de transmissão envia os bytes enfileirados. Evite montar mensagens ou fazer cálculos demorados dentro dessas interrupções.
+Não use `printf` dentro das ISRs do encoder. O programa principal prepara os
+textos e deixa o periférico transmitir em paralelo. O tamanho das mensagens
+e a taxa precisam caber no enlace: 115200 baud em 8N1 comportam nominalmente
+11520 bytes/s, pois cada byte ocupa dez bits na linha.
 
-**Resultado esperado:** transmitir e receber linhas completas, sem esperar cada byte sair antes de continuar o programa.
+### 8.2 Comandos do computador
 
-## 9. Etapa 6 — definir o protocolo serial
+Cada comando termina com uma quebra de linha real, `\n`.
 
-Referências: [command.c](firmware/src/command.c), [main.c](firmware/src/main.c) e [protocol.py](dashboard/protocol.py).
-
-Todos os comandos terminam com uma quebra de linha real, representada aqui por `\n`.
-
-| Comando | Função |
+| Comando | Ação |
 |---|---|
-| `PWM,127\n` | Aplica PWM 127 e renova o timeout de PWM |
-| `PWM,0\n` | Zera o PWM |
-| `STOP\n` | Zera o PWM, mantendo a indicação de conexão |
-| `PING\n` | Renova somente a indicação de conexão |
-| `DISCONNECT\n` | Zera o PWM e apaga o LED L |
+| `PWM,80` | Aplica PWM 80 e renova o prazo do motor |
+| `PWM,0` | Zera a saída |
+| `STOP` | Zera a saída |
+| `PING` | Mantém o LED de conexão; não renova PWM |
+| `DISCONNECT` | Zera a saída e apaga o LED |
+| `STATUS` | Solicita parâmetros e estado do firmware |
+| `DIAG` | Zera PWM e retorna diagnóstico do encoder |
 
-`command_parse()` interpreta `STOP` e `PWM`. Os comandos `PING` e `DISCONNECT` são tratados antes, em `execute_command()`, dentro de `main.c`.
+`command_parse()` aceita STOP ou PWM com inteiro completo 0..255. Os outros
+comandos são tratados por `execute_command()` em `main.c`. `PWM,-1`, `PWM,256`,
+`PWM,20x` e uma linha inválida não são aceitos como PWM válido. Comandos
+inválidos ou erros de recepção interrompem o acionamento. Linhas longas são
+descartadas até a próxima quebra de linha.
 
-O parser de PWM aceita somente inteiros de 0 a 255. Texto inválido, número fora da faixa, linha longa demais ou erro de recepção provoca corte do PWM. Depois de uma linha corrompida, a leitura se recupera na próxima quebra de linha.
-
-O Arduino transmite:
-
-```text
-MOTOR,1,tempo_ms,intervalo_ms,contagem,delta,adc,pwm,cpr
-```
-
-Exemplo de formato, com números ilustrativos:
+### 8.3 Telemetria do Nano
 
 ```text
-MOTOR,1,100,50,360,72,512,127,1440
+MOTOR,1,tempo_ms,dt_ms,contagem,delta,adc,pwm,cpr\n
+STATUS,1,pwm_max,research,current_trip,encoder_sign,motor_direction,sample_ms,timeout_ms\n
+ENCODER,nivel_A,nivel_B,bordas_A,bordas_B,transicoes_invalidas,pullup_A,pullup_B\n
 ```
 
-| Campo | Significado |
-|---|---|
-| `MOTOR` | Identificação da mensagem |
-| `1` | Versão do protocolo simples |
-| `tempo_ms` | Tempo do firmware desde sua inicialização |
-| `intervalo_ms` | Intervalo real entre as amostras |
-| `contagem` | Contagem acumulada do encoder |
-| `delta` | Variação da contagem desde a amostra anterior |
-| `adc` | Média de oito leituras, de 0 a 1023 |
-| `pwm` | Valor de PWM mantido pelo firmware |
-| `cpr` | Contagens por volta configuradas no firmware |
-
-A mensagem informa o estado do firmware. O campo `pwm` não é uma medição elétrica do sinal no pino nem prova que o motor girou.
-
-Não existe ACK separado nessa versão. O painel acompanha o PWM retornado na telemetria.
-
-## 10. Etapa 7 — ler o encoder NPN open collector
-
-Referências: [sensors.c](firmware/src/sensors.c) e [encoder_decode.h](firmware/include/encoder_decode.h).
-
-### Pull-ups
-
-Os canais A e B são saídas **NPN open collector**. Cada um precisa de pull-up. A implementação habilita os pull-ups internos em D2 e D3:
-
-```c
-ENCODER_DDR &= (uint8_t)~(_BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT));
-ENCODER_PORT |= _BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT);
-```
-
-Primeiro os pinos são configurados como entradas. Depois, escrever 1 nos respectivos bits de PORTD habilita os pull-ups.
-
-Quando o transistor do encoder conduz, ele leva a entrada a zero. Quando não conduz, o pull-up mantém o nível alto. Conecte o GND do encoder ao GND do Nano. Se forem usados pull-ups externos, eles devem referenciar a lógica de 5 V do Nano, não a alimentação do motor.
-
-A suficiência dos pull-ups internos ainda precisa ser verificada com o encoder real, a fiação e a velocidade de trabalho.
-
-### Contagem em quadratura
-
-INT0 e INT1 estão configuradas para qualquer mudança de nível. Cada interrupção lê o estado dos dois canais e consulta uma tabela de transições.
-
-A tabela retorna:
-
-- `+1` para uma transição válida em um sentido.
-- `-1` para uma transição válida no sentido oposto.
-- `0` quando não houve mudança ou a transição é inválida.
-
-O estado anterior é lido antes de habilitar as interrupções. A leitura de A/B usa uma única captura de PIND para observar os dois canais no mesmo instante.
-
-A contagem acumulada usa armazenamento de 32 bits e é copiada atomicamente para o programa principal. Na transmissão, é interpretada como valor com sinal para representar os dois sentidos.
-
-### Conversões no Python
-
-A hipótese usada é **360 PPR por canal × 4 = 1440 contagens/volta**. Confirme essa interpretação pela especificação do encoder e girando uma volta completa.
+STATUS no modo normal atual:
 
 ```text
-ângulo = (contagem % CPR) × 360 / CPR
-RPM = delta × 60000 / (intervalo_ms × CPR)
+STATUS,1,255,0,0,-1,1,10,1000
 ```
 
-Exemplos:
+O `1` de MOTOR e STATUS identifica a versão de cada formato. STATUS é enviado
+no início, a cada segundo e quando solicitado. O painel espera os parâmetros
+para liberar o acionamento e sincronizar o limite da barra.
 
-- 360 contagens correspondem a 90° quando CPR = 1440.
-- 72 contagens em 50 ms correspondem a 60 RPM.
-- Delta negativo produz RPM negativa.
-
-A posição é relativa ao momento em que o firmware começa. Não há referência absoluta, homing ou compensação de redutor.
-
-## 11. Etapa 8 — medir corrente com o sensor de 20 A
-
-Referências: `current_adc()` em [sensors.c](firmware/src/sensors.c) e `current_amperes()` em [protocol.py](dashboard/protocol.py).
-
-### Identificação da variante
-
-O módulo foi informado como HW-872A/B/C. Depois, o usuário confirmou a marcação
-**20 A**. Para a variante **ACS712-20A**, a sensibilidade nominal com alimentação
-de 5 V é **100 mV/A**, equivalente a **0,100 V/A**.
-
-No campo de sensibilidade do painel, digite **`0.100`**. O programa também aceita
-vírgula decimal. Não digite `100`, pois o campo usa V/A, e não mV/A.
-
-A referência para esses valores é o [datasheet do ACS712, da Allegro](https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf), que diferencia as variantes 05B, 20A e 30A.
-
-Se o módulo for substituído no futuro, confira novamente o código do chip antes
-de reutilizar a sensibilidade. A inscrição genérica HW-872A/B/C não basta para
-identificar a escala de qualquer módulo.
-
-### Ligação elétrica usada
-
-A ligação informada foi alimentação de 5 V, GND unido ao Nano, OUT em A0 e o
-caminho de corrente do sensor inserido no fio do motor, interrompendo esse fio.
-
-A alimentação e o sinal do módulo ficam assim:
+Uma linha MOTOR ilustrativa:
 
 ```text
-VCC do sensor ── 5 V
-GND do sensor ── GND do Nano
-OUT do sensor ── A0 do Nano
+MOTOR,1,1000,10,240,24,532,80,1440
 ```
 
-Os dois bornes de corrente ficam em série no ramo do motor:
+Esse exemplo contém tempo 1000 ms, intervalo de 10 ms, contagem 240, delta 24,
+ADC 532 e PWM aplicado 80. O Python calcularia 60° e 100 RPM na saída.
+O exemplo foi escolhido para explicar os campos; não é um novo dado experimental.
 
-```text
-Saída da ponte H ── borne de corrente do sensor
-                    outro borne do sensor ── terminal do motor
-Outra saída da ponte H ───────────────────── outro terminal do motor
-```
+## 9. Ciclo principal e LED
 
-Isso descreve o sensor entre a saída da ponte e o motor. Se ele for instalado
-antes da alimentação da ponte, passará a medir a corrente de entrada do driver,
-que pode diferir da corrente de armadura durante a recirculação PWM.
+Em `main.c`, configure os módulos com interrupções inicialmente desligadas e
+ative-as com `sei()` depois da inicialização. O `for (;;)` executa:
 
-Os bornes de corrente são o caminho por onde passa a corrente medida.
-O pino **OUT é um sinal analógico** e vai para A0; ele não é o borne que leva
-corrente para o motor. A identificação IP+/IP−, quando presente, define o
-sentido positivo da medição.
+1. Trata até 64 bytes recebidos por passagem, evitando prender o ciclo na serial.
+2. Lê o relógio e verifica o LED de conexão.
+3. Envia STATUS quando seu intervalo vence.
+4. Verifica se passaram pelo menos 10 ms desde a amostra anterior.
+5. Copia o encoder, calcula delta e intervalo real, lê o ADC e envia MOTOR.
 
-### Por que a medição aparece primeiro como tensão
+Use `uint32_t elapsed = now - previous`: a subtração sem sinal trata a volta
+natural do contador. Envie o `elapsed` real; não declare que toda amostra levou
+exatamente 10 ms se alguma tarefa atrasou. O firmware atual não inventa as
+amostras que faltaram nem tenta recuperar todas as janelas atrasadas.
 
-O objetivo é medir **corrente**. O ACS712 transforma a corrente do seu caminho
-primário em uma tensão na saída OUT. O ADC do Nano mede essa tensão, e o Python
-calcula a corrente correspondente.
+O LED L em PB5 começa apagado. PWM válido, STOP tratado como comando e PING
+renovam sua atividade. Se não chegarem comandos por 1000 ms, ele apaga.
+`DISCONNECT` apaga imediatamente. STATUS sozinho não indica uma sessão ativa.
+Esse LED indica atividade do protocolo, não a simples presença do cabo USB.
 
-A sequência é:
+A amostra reúne medições obtidas sequencialmente: snapshot do encoder, média
+ADC e estado PWM não são conversões simultâneas de instrumentação dedicada.
+Para o transitório mecânico isso deve ser considerado no erro de tempo do ajuste.
 
-```text
-Corrente no fio → sensor → tensão em OUT → ADC em A0 → cálculo → ampères
-```
+## 10. Compilar, resolver cabecalhos e gravar
 
-No ACS712-20A alimentado com 5 V, a saída sem corrente é nominalmente próxima de
-metade da alimentação: **2,5 V**, e não 0 V. Cada ampère altera a saída em
-aproximadamente 0,1 V, conforme o sentido da corrente. São valores nominais;
-o zero real deve ser medido.
-
-| OUT, supondo zero de 2,500 V | Corrente calculada com 0,100 V/A |
-|---|---:|
-| 2,500 V | 0 A |
-| 2,600 V | +1 A |
-| 2,700 V | +2 A |
-| 2,400 V | −1 A |
-
-A tabela é um exemplo de conversão, não um registro de medições da montagem.
-Corrente negativa pode representar o sentido oposto no sensor; não aplique
-valor absoluto automaticamente, pois isso descartaria a informação de sentido.
-
-### Leitura do ADC no firmware
-
-A entrada A0 utiliza **AVcc do Nano** como referência do ADC. O divisor do ADC é
-128. A função executa oito conversões, soma os resultados e calcula uma média
-arredondada:
-
-```text
-média = (soma + 4) / 8
-```
-
-O firmware espera cada conversão terminar, mas mantém as interrupções do encoder
-e do relógio habilitadas durante a espera. Ele envia a média em unidades ADC,
-de 0 a 1023, pela telemetria. O firmware não precisa ser alterado para configurar
-a sensibilidade do sensor, pois a conversão para ampères ocorre no Python.
-
-### Conversão para ampères no Python
-
-```text
-V_sensor = ADC × Vref / 1023
-Corrente_A = (V_sensor − V_zero) / sensibilidade_V_por_A
-```
-
-Para o ACS712-20A, usando a sensibilidade nominal a 5 V:
-
-```python
-sensor_voltage = adc * vref / 1023
-current_a = (sensor_voltage - zero_voltage) / 0.100
-```
-
-No projeto, o mesmo cálculo já está implementado em `current_amperes()`, com
-validação dos parâmetros. Exemplo de uso:
-
-```python
-from protocol import current_amperes
-
-# adc: leitura recebida; vref: referência do Nano; zero: tensão sem corrente.
-current_a = current_amperes(adc, vref, zero, 0.100)
-```
-
-**Vref é a referência do ADC do Nano**, não a tensão de alimentação do motor.
-A tensão de 5,36 V foi mencionada na conversa sobre o encoder; não deve ser
-copiada automaticamente para esse campo. Use a referência real do Nano.
-
-### Calibrar manualmente no painel
-
-1. Se houver gravação CSV ativa, clique em **Parar gravação** para liberar os campos.
-2. Clique em **PARAR** para zerar o PWM e aguarde o motor parar. Garanta que não
-   circula corrente pelo caminho do sensor durante a calibração do zero.
-3. Mantenha o sensor alimentado e ligado a A0, com GND comum ao Nano.
-4. Preencha **Referência ADC (V)** com a referência real do Nano. `5.0` é o valor
-   nominal inicial, se ainda não houver uma medição mais precisa.
-5. Observe a tensão mostrada em **Entrada do sensor** com corrente zero. Ela pode
-   oscilar um pouco; obtenha um valor representativo ou confira com multímetro
-   entre OUT e GND. Não use a leitura de A0 desconectado para calibrar.
-6. Digite a tensão obtida no campo **Zero (V)**. Use `2.500` somente se esse for
-   o valor apropriado para a medição; não presuma que todo módulo terá zero exato.
-7. Preencha **Sensibilidade (V/A)** com **`0.100`** para o ACS712-20A a 5 V nominal.
-8. Confira se a linha **Corrente** fica próxima de zero sem corrente no circuito.
-9. Ao fazer um ensaio com o motor, compare a leitura com uma referência de
-   corrente para verificar a calibração da montagem.
-
-No painel:
-
-- **Corrente**, com unidade **A**, é o resultado convertido que interessa à medição.
-- **Entrada do sensor** mostra ADC e tensão para conferir o sinal que gerou o cálculo.
-
-A presença de uma linha em volts não significa que o app deixou de medir
-corrente. Ela permite verificar a etapa intermediária da medição.
-
-Para refinar a sensibilidade com uma corrente conhecida:
-
-```text
-sensibilidade = (tensão com corrente conhecida − tensão sem corrente) / corrente conhecida
-```
-
-Considere o sentido positivo definido pelo sensor nessa calibração. A
-sensibilidade e o zero também dependem da alimentação; os valores nominais
-citados para o ACS712 são referidos a 5 V.
-
-### Gravação da corrente no CSV
-
-Preencha a calibração **antes de clicar em Gravar CSV**. A coluna `corrente_a`
-será salva em ampères a cada 0,1 segundo, junto com os demais dados. Também são
-preservadas as colunas `corrente_adc` e `tensao_sensor_v`.
-
-Sem calibração válida, `corrente_a` fica vazia, mas o ADC continua sendo gravado.
-O arquivo usa a calibração fixada no início da captura; os campos ficam
-bloqueados até parar a gravação. Os parâmetros não são salvos entre execuções
-do app, portanto precisam ser preenchidos novamente ao abrir o painel.
-
-A média ADC não captura todos os picos rápidos e não representa automaticamente
-corrente RMS. A escala de 20 A é a variante do sensor, não um limite automático
-de corrente do sistema. Não existe proteção de sobrecorrente nesta versão.
-
-Com A0 desconectado, a entrada pode apresentar valores variáveis. Esses valores
-não representam corrente no motor.
-
-## 12. Etapa 9 — organizar o ciclo principal
-
-Referência: [main.c](firmware/src/main.c).
-
-A inicialização acontece com interrupções globais desabilitadas:
-
-```c
-cli();
-connection_led_init();
-motor_init();
-sensors_init();
-uart_init();
-timebase_init();
-sei();
-```
-
-O ciclo principal faz o seguinte:
-
-1. Recebe uma quantidade limitada de bytes e executa comandos completos.
-2. Lê o relógio e atualiza o timeout do LED de conexão.
-3. Verifica se já passaram 50 ms desde a amostra anterior.
-4. Copia a contagem do encoder e calcula seu delta.
-5. Lê a média do ADC.
-6. Formata e enfileira a telemetria.
-
-A transmissão utiliza `snprintf_P()` e `PSTR()` para manter a string de formato na memória Flash. Os campos numéricos são inteiros; a conversão para unidades físicas fica no computador.
-
-Evite colocar uma espera longa no ciclo principal. O programa precisa atender a serial e atualizar as medições regularmente.
-
-## 13. Etapa 10 — implementar o LED L de conexão
-
-Referência: [connection_led.c](firmware/src/connection_led.c).
-
-O LED integrado usa D13/PB5 e começa apagado na inicialização do firmware. Sua indicação usa um prazo próprio, separado do timeout do PWM.
-
-| Situação | LED L |
-|---|---|
-| Firmware inicializado, sem comunicação | Apagado |
-| Recebe `PING`, `PWM` ou `STOP` válido | Aceso; renova seu prazo |
-| Painel conectado, motor parado | Aceso por causa dos PINGs periódicos |
-| Recebe `DISCONNECT` | Apaga imediatamente |
-| Fica 1 s sem comandos válidos | Apaga por timeout |
-| Recebe comando inválido ou ocorre erro de recepção tratado | Apaga e corta o PWM |
-
-O painel envia `PING` a cada 200 ms enquanto recebe telemetria recente e o motor está parado. Quando o controle está ativo, envia PWM no mesmo intervalo.
-
-**PING não renova o timeout de PWM.** Essa separação permite indicar conexão sem prolongar um acionamento cujo comando de PWM deixou de chegar.
-
-O bootloader pode piscar o LED durante reset ou upload; essa fase acontece antes do programa principal.
-
-## 14. Etapa 11 — construir o painel Python
-
-### Dependências
-
-Na pasta `dashboard`, `requirements.txt` contém:
-
-```text
-pyserial>=3.5,<4
-```
-
-Crie o ambiente e instale a dependência:
+Depois de escrever todos os `.h`, `.c` e `firmware/platformio.ini` do apêndice:
 
 ```bash
-cd /home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/dashboard
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python app.py
+~/.platformio/penv/bin/pio run -d firmware -e nano_novo
 ```
 
-Tkinter também precisa estar disponível na instalação de Python. No computador utilizado, Tkinter e pyserial estavam disponíveis.
+Os arquivos de resultado ficam em `firmware/.pio/build/nano_novo/`. Compilar
+não grava a placa. O ambiente `nano_novo` usa bootloader novo; `nanoatmega328`
+está disponível para placas com bootloader antigo. O código continua em C puro
+mesmo usando o bootloader de uma placa Nano.
 
-### Ordem para escrever a interface
+### 10.1 Cabeçalhos que a IDE não reconhece
 
-Referência: [app.py](dashboard/app.py).
-
-1. Crie a janela principal com `tk.Tk`.
-2. Crie as variáveis de interface com `StringVar` e `IntVar`.
-3. Adicione a seleção de porta e os botões de conexão.
-4. Adicione os indicadores de corrente, ângulo e RPM.
-5. Adicione a barra de PWM e os botões Iniciar/PARAR.
-6. Adicione os campos de calibração.
-7. Só depois conecte os eventos da interface à serial.
-
-O layout foi simplificado a pedido do usuário. A versão atual usa os controles
-padrão do Tkinter/ttk, sem tema colorido, cartões ou números muito grandes:
-
-- Quadro de conexão com porta, botões e estado da comunicação.
-- Tabela de medições com corrente, ângulo, RPM, PWM aplicado e ADC/tensão.
-- Quadro de PWM manual com uma barra, valor/porcentagem e Iniciar/PARAR.
-- Quadro de calibração com referência ADC, zero e sensibilidade.
-- Mensagem de estado no rodapé.
-
-A barra decorativa de PWM aplicado foi removida; o valor continua na tabela.
-Com os controles de CSV, a janela abre em 680 × 770 e permite redução até 620 × 760.
-A lógica serial, os timeouts e os comandos foram preservados.
-
-### Comunicação sem travar a janela
-
-O app abre a serial com leitura não bloqueante:
-
-```python
-serial.Serial(
-    porta,
-    baudrate=115200,
-    timeout=0,
-    write_timeout=0.1,
-)
-```
-
-O Tkinter chama `poll()` a cada 20 ms usando `after()`. Não há thread adicional para a comunicação.
-
-Cada execução de `poll()`:
-
-1. Lê os bytes disponíveis, com um limite por ciclo.
-2. Acumula fragmentos até encontrar `\n`.
-3. Valida a linha em `protocol.py`.
-4. Atualiza o horário da última telemetria válida.
-5. Envia PWM ou PING se já passaram 200 ms.
-6. Atualiza os indicadores e o estado dos botões.
-7. Agenda o próximo ciclo.
-
-Uma leitura USB pode trazer meia linha ou várias linhas. Por isso, não interprete cada bloco recebido como se fosse sempre uma mensagem completa.
-
-### Comportamento dos controles
-
-- Conectar envia uma parada inicial e espera a telemetria.
-- Iniciar só é liberado com telemetria recente.
-- Mover a barra antes de Iniciar seleciona o valor, sem iniciar o envio de PWM.
-- Enquanto ativo, o PWM é repetido a cada 200 ms.
-- PARAR zera a barra e envia `STOP` imediatamente.
-- Perda de telemetria por 1 s solicita parada e exige novo clique em Iniciar.
-- Fechar ou desconectar envia `DISCONNECT` e fecha a porta.
-- Reconectar não retoma automaticamente o acionamento.
-- As portas USB aparecem primeiro, mas a conexão continua sendo manual.
-
-## 15. Corrigir os cabeçalhos no VS Code
-
-Foi encontrada uma configuração que apontava para GCC do computador e ROS 2. Isso fazia o editor analisar o firmware como se fosse um programa para Linux.
-
-A correção usou o compilador do PlatformIO:
-
-```text
-/home/diogohantke/.platformio/packages/toolchain-atmelavr/bin/avr-gcc
-```
-
-E a configuração do processador:
-
-```text
--mmcu=atmega328p
-F_CPU=16000000UL
-__AVR_ATmega328P__
-```
-
-Também foram definidos os caminhos de `firmware/include`, `firmware/src` e dos cabeçalhos AVR. As configurações de abertura em `motor_controle/` e em `controle_discreto/` foram ajustadas. A configuração anterior da pasta superior foi preservada em `c_cpp_properties.antes_avr.json.bak`.
-
-Para regenerar os metadados, a partir de `controle_discreto/`:
+`avr/io.h`, `avr/interrupt.h` e `util/atomic.h` vêm da ferramenta AVR, não do GCC
+Linux. Se a compilação passa mas a IDE acusa esses includes, a configuração
+é do editor. Gere os metadados pelo ambiente correto:
 
 ```bash
 ~/.platformio/penv/bin/pio project init -d firmware --ide vscode -e nano_novo
 ~/.platformio/penv/bin/pio run -d firmware -e nano_novo -t compiledb
 ```
 
-O segundo comando gera `firmware/compile_commands.json`, que registra os comandos reais de compilação. As configurações do editor nas pastas superiores apontam para esse arquivo.
+Para usar os botões do PlatformIO, abra `firmware/` no VS Code. Se abrir a raiz
+da pasta de prática, a extensão C/C++ pode usar esta configuração em
+`.vscode/c_cpp_properties.json`:
 
-Os caminhos de usuário e a versão do compilador podem mudar em outro computador. Nesse caso, regenere os metadados em vez de copiar caminhos antigos sem conferir.
-
-Para usar os botões do PlatformIO, abra a pasta **`firmware`**, onde está o `platformio.ini`. Se o editor continuar com marcações antigas, execute `Developer: Reload Window` na paleta de comandos.
-
-## 16. Compilar e gravar na placa
-
-Feche o painel e qualquer monitor serial antes de gravar. A partir da raiz:
-
-```bash
-cd /home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto
-~/.platformio/penv/bin/pio device list
+```json
+{
+  "configurations": [
+    {
+      "name": "AVR",
+      "compileCommands": "${workspaceFolder}/firmware/compile_commands.json"
+    }
+  ],
+  "version": 4
+}
 ```
 
-No teste realizado, o Nano apareceu como `/dev/ttyUSB0`, com interface USB serial VID:PID `1A86:7523`.
+O banco de comandos informa o compilador e os argumentos reais, incluindo
+`-mmcu=atmega328p` e `F_CPU=16000000UL`. Não substitua os cabeçalhos AVR por
+arquivos Arduino nem adicione caminhos de ROS/Linux para fazer o erro sumir.
+Recarregue a janela do editor se ele mantiver diagnósticos antigos.
 
-Para conferir se algum programa está usando a porta:
+### 10.2 Porta e gravação
+
+Feche o painel e monitores que estejam usando a serial. Consulte a porta:
 
 ```bash
+~/.platformio/penv/bin/pio device list
 fuser -v /dev/ttyUSB0
 ```
 
-Sem processo listado, a porta estava livre no momento da verificação. O comando pode retornar código 1 nessa situação.
-
-Compilar:
-
-```bash
-~/.platformio/penv/bin/pio run -d firmware -e nano_novo
-```
-
-Compilar e gravar:
+A porta deste projeto já foi `/dev/ttyUSB0`, mas pode mudar. Use o nome realmente
+listado no computador. Para compilar e gravar:
 
 ```bash
 ~/.platformio/penv/bin/pio run -d firmware -e nano_novo -t upload --upload-port /dev/ttyUSB0
 ```
 
-A porta pode mudar em outra conexão. Confira novamente em vez de assumir que será sempre USB0.
+Se houver erro de permissão na serial, confira `ls -l /dev/ttyUSB0` e os grupos
+do usuário com `id -nG`. Em sistemas que atribuem a serial ao grupo `dialout`,
+a inclusão persistente é `sudo usermod -aG dialout "$USER"`, seguida de nova
+sessão de login. Isso só se aplica se esse for o grupo usado no seu sistema.
 
-### Resultado da gravação feita
+Não altere os fuses para corrigir um erro de porta ou de bootloader. Para a
+montagem existente, o ambiente que foi gravado com sucesso foi `nano_novo`.
 
-- Assinatura lida: `0x1e950f`, correspondente ao ATmega328P informado pela ferramenta.
-- Ambiente utilizado: `nano_novo`.
-- Flash escrita e verificada nesse primeiro upload: **3550 bytes**.
-- RAM estática informada pela compilação: **280 bytes** de 2048.
-- Firmware compilado também para o ambiente com bootloader antigo.
+## 11. Parser Python e conversoes
 
-Posteriormente, o firmware com o comando de diagnóstico do encoder foi gravado
-e verificado com **3830 bytes de Flash** e **292 bytes de RAM estática**.
+Escreva `dashboard/protocol.py` antes da interface. Ele recebe uma linha em
+bytes e retorna um dicionário com os campos validados, ângulo e RPM.
 
-O valor de RAM mostrado pelo build não inclui todo o uso de pilha em execução. Esses números registram a versão compilada naquele momento.
+`decode_line()` exige nove campos MOTOR, versão 1, valores inteiros, ADC 0..1023,
+PWM 0..255, intervalo positivo e CPR positivo. Não use `eval()` para interpretar
+a serial. `decode_firmware_status()` valida separadamente os nove campos STATUS.
 
-Depois do upload, foram recebidas três amostras válidas a 115200 baud, com PWM zero e CPR 1440. Ao terminar, foi enviado `DISCONNECT` e a porta foi liberada.
-
-## 17. Testes que podem ser repetidos sem o motor
-
-### Testes de software
-
-Execute na raiz do projeto:
+Confira sem conectar o Arduino, a partir da raiz da pasta de prática:
 
 ```bash
-python3 -m unittest discover -s tests -v
+PYTHONPATH=dashboard python - <<'PYTHON'
+from protocol import decode_line, current_amperes, decode_firmware_status
+m = decode_line(b'MOTOR,1,1000,10,240,24,532,80,1440')
+assert m['angle'] == 60
+assert m['rpm'] == 100
+assert abs(current_amperes(512, 5.0, 2.5, 0.100)) < 0.03
+s = decode_firmware_status(b'STATUS,1,255,0,0,-1,1,10,1000')
+assert s['sample_ms'] == 10 and s['pwm_max'] == 255
+print('Parser e conversoes passaram.')
+PYTHON
 ```
 
-Os testes Python verificam conversões, valores negativos, calibração inválida e rejeição de mensagens fora do formato/faixa.
+O resultado do ADC 512 não é exatamente zero com referência 5,0 e zero 2,5 V,
+porque o código usa 1023 como escala e a leitura é quantizada.
 
-Teste C no computador:
+## 12. Painel Tkinter
+
+O painel é a classe `Dashboard(tk.Tk)` em `app.py`. Ao escrever, siga esta ordem:
+
+1. Crie os atributos de conexão, PWM desejado, execução, última amostra e gravador.
+2. Crie `StringVar` para os indicadores e `IntVar` para a barra de PWM.
+3. Monte as seções de conexão, medições, controle, calibração e arquivo.
+4. Implemente `send()`, `toggle_connection()`, `start()`, `stop()` e `disconnect()`.
+5. Implemente o buffer de linhas e o agendamento periódico com `after()`.
+6. Ligue o gravador e, depois, a janela de gráficos.
+
+### 12.1 Comunicação sem travar a janela
+
+A serial abre com `timeout=0`. `receive_telemetry()` lê até 2048 bytes, percorre
+cada byte, acumula fragmentos e processa uma linha quando recebe `\n`. Uma
+chamada pode receber meia linha ou várias linhas: não trate um `read()` como
+se fosse uma amostra completa.
+
+O método `poll()` é agendado a cada 20 ms. Ele recebe dados, mantém os comandos,
+atualiza indicadores e agenda o próximo ciclo. Não use `while True`,
+`time.sleep()` ou uma leitura serial bloqueante dentro de um callback Tkinter.
+Os indicadores mostram a amostra mais recente, mas o CSV recebe cada linha
+válida dentro de `process_telemetry_line()`, antes da atualização visual seguinte.
+
+### 12.2 Estados dos botões
+
+- Conectar envia STOP e pede STATUS; abrir a porta pode reiniciar o Nano.
+- Iniciar só é liberado com telemetria recente, STATUS recebido e sem falha anunciada.
+- Mover a barra seleciona o valor. O envio de PWM ocorre quando o controle está ativo.
+- PARAR envia STOP e zera a barra. Não é necessário fechar o gráfico para parar.
+- Sem execução, o painel manda PING a cada 100 ms; em execução, manda PWM.
+- Telemetria ausente por 1 s para o controle e encerra o CSV.
+- Desconectar ou fechar envia DISCONNECT e fecha o arquivo e a porta.
+- Reconectar não inicia movimento automaticamente.
+
+O PWM registrado como enviado só muda depois de uma escrita serial completa,
+não apenas quando você move o controle. `pwm_aplicado` vem do Nano.
+Os dois registros não são um osciloscópio de comandos com relógios sincronizados:
+o instante de envio é observado pelo computador e associado à amostra recebida.
+Para localizar o degrau nos gráficos, o script usa a mudança de PWM aplicado.
+
+Para abrir o painel, com o ambiente virtual ativo:
 
 ```bash
-gcc -std=c11 -Wall -Wextra -Werror -I firmware/include tests/test_control.c firmware/src/control.c firmware/src/command.c -o /tmp/motor_simples_tests
-/tmp/motor_simples_tests
+python dashboard/app.py
 ```
 
-Esse teste verifica interpretação de comandos, PWM imediato, expiração e renovação do timeout e uma sequência de quadratura. Ele executa a lógica independente de hardware, não os registradores físicos do Nano.
+## 13. CSV de todas as amostras
 
-Verificação de sintaxe Python:
-
-```bash
-python3 -m py_compile dashboard/app.py dashboard/protocol.py
-```
-
-Também foi feito um teste temporário do LED com registradores simulados no computador, incluindo expiração do prazo, desconexão e passagem do contador de tempo por zero. Esse ensaio não é uma confirmação visual do LED físico e não está incluído na suíte permanente em `tests/`.
-
-### Teste manual com apenas o Arduino ligado ao USB
-
-Repita os testes de PWM abaixo **com motor, ponte H e sensores desconectados**, como na bancada usada nesta etapa.
-
-1. Grave o firmware atualizado e abra o painel atualizado.
-2. Selecione a porta do Nano e clique em Conectar.
-3. Aguarde o estado Conectado e os indicadores serem atualizados.
-4. Confira visualmente se o LED L permanece aceso.
-5. Sem calibração, a corrente deve aparecer como `—`.
-6. Com as entradas do encoder desconectadas e os pull-ups habilitados, confira se contagem/ângulo e RPM ficam estáveis, sem movimento.
-7. Escolha PWM 64 e clique em Iniciar. Aguarde a indicação do PWM aplicado.
-8. Repita com 128, 255 e 0. Os valores confirmam o estado do comando, sem medir a forma de onda elétrica.
-9. Clique em PARAR. A barra e o PWM retornado devem ficar em zero.
-10. Clique em Desconectar. O LED deve apagar; os indicadores devem voltar a `—`.
-11. Conecte novamente. O acionamento deve continuar parado.
-12. Feche o painel. Confira a liberação da serial para o próximo uso.
-
-Não interprete oscilações do ADC sem sensor como falha na medição de corrente: nessa montagem a entrada analógica está desconectada.
-
-## 18. Resultado do teste real do painel
-
-Foi executado um ensaio automatizado que abriu a janela Tkinter e utilizou a serial real do Nano. Somente o Arduino estava conectado, sem os outros componentes.
-
-| Verificação | Resultado observado |
-|---|---|
-| Conexão e recebimento de telemetria | Passou |
-| PING enviado com motor parado | Passou |
-| Valores PWM 64, 128, 255 e 0 retornados pelo firmware | Passou |
-| Atualização da barra de PWM aplicado | Passou |
-| Botão PARAR | Passou |
-| Interrupção do envio de comandos PWM | Firmware retornou PWM zero por timeout |
-| Interrupção da leitura de telemetria no app | Painel solicitou parada por timeout |
-| Retomada da leitura | PWM zero confirmado |
-| Desconexão explícita | `DISCONNECT` enviado e serial fechada |
-| Reconexão | Retornou com acionamento parado |
-| Encoder desconectado | Contagem e RPM ficaram em zero durante o ensaio |
-| Corrente sem calibração | Ficou pendente, como previsto |
-| Erros de callback da interface | Nenhum observado |
-
-Foram coletadas **139 amostras**, todas com `dt = 50 ms`. O ADC desconectado variou de **195 a 384** naquele teste. Essa faixa é somente um registro do ensaio, não um valor esperado para todas as placas ou montagens.
-
-Para provocar as falhas sem desconectar fisicamente o USB, o roteiro temporário suspendeu o envio de comandos e, em outra etapa, suspendeu a leitura do painel. Não foi um teste de remoção física do cabo. O roteiro temporário não faz parte dos testes permanentes do projeto.
-
-Durante o teste foi percebido que o painel selecionava inicialmente uma porta interna `/dev/ttyS*`. A lista foi corrigida para colocar portas USB primeiro, e a seleção inicial de `/dev/ttyUSB0` foi conferida novamente. Essa alteração não abre a porta nem inicia o motor automaticamente.
-
-O teste terminou com parada solicitada e a porta serial liberada.
-
-## 19. O que ainda precisa ser validado com o hardware completo
-
-A comunicação, o estado de PWM informado pelo firmware e os timeouts foram verificados com a placa. Permanecem pendentes:
-
-- Observar fisicamente o LED L acender e apagar nas situações previstas.
-- Medir a saída PWM no pino, se for necessário confirmar sua forma de onda.
-- Conferir a ligação e o funcionamento da L298N com o motor real.
-- Confirmar que a ponte e a alimentação atendem à corrente do motor.
-- Validar uma volta completa do encoder e o sentido positivo.
-- Verificar a qualidade das bordas e a contagem na rotação máxima de trabalho.
-- Calibrar o zero e verificar a sensibilidade da variante de 20 A informada pelo usuário.
-- Comparar a corrente apresentada com uma medição de referência.
-
-Se o sensor ficar antes da alimentação do driver, ele mede a corrente de entrada do driver. Durante a recirculação PWM, esse valor pode diferir da corrente de armadura.
-
-PID e controle por RPM continuam fora desta versão. Primeiro é preciso confiar nas leituras e no acionamento manual.
-
-### Atualização após conectar o encoder
-
-Durante o diagnóstico, chegavam interrupções nas duas entradas, mas a contagem
-não acompanhava o giro. Os pull-ups estavam habilitados. O usuário informou que
-o GND do encoder não estava unido ao GND do Nano. Após fazer essa ligação,
-confirmou que a leitura passou a funcionar.
-
-O Nano interpreta A/B em relação ao seu próprio GND. Quando o transistor NPN do
-encoder conduz, ele leva o sinal ao GND do encoder. A ligação dos GNDs fornece
-a referência comum e fecha o caminho da corrente do pull-up. Unir os GNDs não
-significa unir os positivos das fontes.
-
-Isso registra a correção que resolveu a falta de leitura. A contagem de uma
-volta completa, a qualidade dos sinais e o funcionamento na rotação máxima
-continuam precisando de validação específica.
-
-O diagnóstico adicional ficou no comando `DIAG` do firmware e no script
-[diagnose_encoder.py](dashboard/diagnose_encoder.py). Consulte a seção de
-diagnóstico do README para repetir o ensaio com PWM zero.
-
-## 20. Sequência de estudo para escrever sem copiar tudo de uma vez
-
-| Passo | O que escrever | Como conferir |
-|---|---|---|
-| 1 | Um GPIO para o LED L | Acender e apagar sem serial |
-| 2 | Relógio de 1 ms | Contar tempo e alternar o LED por intervalo |
-| 3 | UART | Enviar uma linha e recebê-la no computador |
-| 4 | Parser de STOP/PWM | Rejeitar valores inválidos no teste C |
-| 5 | PWM e direção | Compilar e observar os estados, inicialmente sem motor |
-| 6 | Timeout | Interromper comandos e confirmar retorno a zero |
-| 7 | ADC | Receber valores brutos antes de converter para corrente |
-| 8 | Encoder | Contar antes de calcular graus/RPM |
-| 9 | Protocolo completo | Receber todas as colunas no Python |
-| 10 | Tkinter básico | Mostrar dados e enviar comandos |
-| 11 | LED de conexão | Separar PING de renovação do PWM |
-| 12 | Layout | Aplicar estilos depois de validar os comandos |
-
-Para cada passo, tente escrever uma função pequena, explique em voz alta o que ela faz e confira o comportamento. Quando precisar consultar o código atual, use a consulta para entender o trecho e depois tente escrevê-lo novamente.
-
-
-## 21. Adicionar a gravacao CSV a cada 0,1 segundo
-
-A gravacao foi adicionada somente ao painel, sem alterar o firmware. O botao
-**Gravar CSV** abre a escolha do arquivo; durante a captura, muda para
-**Parar gravacao**. O acionamento do motor permanece independente da gravacao.
-
-Para reproduzir a implementacao:
-
-1. Crie `dashboard/csv_recorder.py` e utilize `csv.writer` da biblioteca padrao.
-2. Abra o arquivo com `newline=''` e codificacao UTF-8; escreva o cabecalho.
-3. Receba cada amostra valida do parser, antes de atualizar a tela novamente.
-4. Use o campo `t` do Arduino para acumular o tempo relativo. A primeira linha
-   tem tempo zero, e a proxima e escolhida ao atingir 100 ms.
-5. Ignore as amostras intermediarias de 50 ms para obter a taxa de 10 Hz.
-6. Nao crie linhas para tempos sem amostras; preserve os intervalos reais.
-7. Grave o ultimo PWM enviado com sucesso pelo app, separadamente do PWM que o
-   firmware informou. Mover a barra sem transmitir nao muda `pwm_enviado`.
-8. Grave ADC, tensao, corrente calibrada, contagem do encoder, angulo e RPM.
-9. Fixe a calibracao no inicio e bloqueie os campos ate finalizar a captura.
-10. Feche o arquivo ao parar a gravacao, desconectar, fechar o painel, detectar
-    perda de telemetria por 1 s ou identificar reset do relogio do Arduino.
-
-Colunas:
+Escreva `csv_recorder.py` com `csv.writer`. O arquivo abre com `newline=''`,
+codificação UTF-8, vírgula como separador e ponto decimal.
 
 ```text
-tempo_s,tempo_arduino_ms,pwm_enviado,pwm_aplicado,corrente_adc,tensao_sensor_v,corrente_a,encoder_contagens,angulo_graus,velocidade_rpm
+tempo_s,tempo_arduino_ms,pwm_enviado,pwm_aplicado,corrente_adc,tensao_sensor_v,corrente_a,encoder_contagens,angulo_graus,velocidade_rpm,intervalo_amostra_ms,encoder_delta
 ```
 
-Exemplo dos tempos, com telemetria regular: `0.000`, `0.100`, `0.200`, `0.300`.
-O separador de colunas e virgula, com ponto decimal. A corrente em amperes fica
-vazia quando nao houver calibracao valida; o ADC continua sendo gravado.
+| Coluna | Significado / unidade |
+|---|---|
+| `tempo_s` | Tempo relativo desde a primeira amostra gravada, em s |
+| `tempo_arduino_ms` | Contador original da placa, em ms |
+| `pwm_enviado` | Último PWM transmitido completamente pelo painel |
+| `pwm_aplicado` | PWM informado pelo firmware na amostra |
+| `corrente_adc` | Média bruta do ADC, 0..1023 |
+| `tensao_sensor_v` | OUT convertido com Vref, em V |
+| `corrente_a` | Corrente convertida com calibração fixada, em A |
+| `encoder_contagens` | Contagem acumulada do encoder |
+| `angulo_graus` | Posição dentro da volta, em graus |
+| `velocidade_rpm` | RPM do eixo de saída |
+| `intervalo_amostra_ms` | Intervalo usado para o delta/RPM daquela amostra |
+| `encoder_delta` | Variação de contagem na amostra |
 
-Foram adicionados testes em `tests/test_csv_recorder.py`. A interface foi testada
-com serial simulada, incluindo inicio/parada, arquivos, intervalo e fechamento
-na desconexao. Nao foi acionado o motor real para testar essa funcionalidade.
+O padrão `interval_ms=None` mantém todas as amostras recebidas. Com aquisição
+regular de 10 ms, os tempos serão `0.000, 0.010, 0.020, ...`. Não selecione apenas
+uma linha por ciclo gráfico nem introduza uma espera de 100 ms no gravador.
+Um inteiro passado explicitamente a `interval_ms` permite decimação em outras
+ferramentas, mas o painel atual não solicita esse descarte.
 
-## 22. Plotar as respostas da planta a partir do CSV
+O tempo é acumulado pela diferença modular entre os contadores do Arduino.
+Instantes duplicados são ignorados, a volta natural do contador é aceita e um
+reinício detectado encerra a gravação. Se faltou uma amostra, preserve o salto
+de tempo; não crie uma linha artificial para tornar a coluna regular.
 
-Foi criado [plot_csv.py](dashboard/plot_csv.py), com Matplotlib, para visualizar
-os sinais de um ensaio no formato usado em sistemas de controle:
+O gravador fixa a calibração na abertura, escreve cada linha e faz `flush()`.
+Isso disponibiliza as linhas ao sistema operacional; não é uma garantia de
+persistência imediata em caso de perda de energia. Feche o arquivo para terminar.
 
-| Grafico | Coluna do CSV | Unidade e interpretacao |
-|---|---|---|
-| PWM por tempo | `pwm_enviado` e `pwm_aplicado` | 0 a 255; entrada manipulada |
-| Rotacao por tempo | `velocidade_rpm` | RPM; resposta mecanica |
-| Corrente por tempo | `corrente_a` | A; resposta eletrica |
-
-Os tres graficos compartilham o eixo `tempo_s`. Assim, a mudanca do comando PWM
-pode ser comparada com a resposta de velocidade e de corrente no mesmo instante.
-O programa desenha o PWM em degraus e os dados dos sensores com suas amostras.
-Nao existe referencia de RPM nesta versao do controle manual; ela nao e criada
-artificialmente no grafico.
-
-Para reproduzir manualmente:
-
-1. Instale Matplotlib no ambiente Python: `python -m pip install -r dashboard/requirements-plot.txt`.
-2. Leia o arquivo com `csv.DictReader`, verificando os nomes das cinco colunas.
-3. Converta os campos numericos em `float` e confira se sao finitos.
-4. Verifique se o tempo e crescente e se os dois campos PWM estao entre 0 e 255.
-5. Trate corrente vazia como dado ausente, sem transformar isso em corrente zero.
-6. Separe as series em listas: tempo, PWM enviado, PWM aplicado, RPM e corrente.
-7. Use `plt.subplots(3, 1, sharex=True)` para alinhar os graficos no mesmo tempo.
-8. Desenhe o PWM com `step(..., where='post')` e os sensores com `plot()`.
-9. Configure os nomes e unidades nos eixos; use uma grade discreta para leitura.
-10. Use `plt.show()` para visualizar e `figure.savefig()` para exportar.
-
-Na raiz do projeto:
+### 13.1 Conferir o arquivo sem o motor
 
 ```bash
-# Selecionar o CSV em uma janela.
-python dashboard/plot_csv.py
+PYTHONPATH=dashboard python - <<'PYTHON'
+import csv
+import tempfile
+from pathlib import Path
+from protocol import decode_line
+from csv_recorder import CsvRecorder
+with tempfile.TemporaryDirectory() as directory:
+    path = Path(directory) / 'teste.csv'
+    recorder = CsvRecorder(path, (5.0, 2.5, 0.100), 5.0)
+    try:
+        for t in range(100, 1100, 10):
+            m = decode_line(f'MOTOR,1,{t},10,240,24,532,80,1440'.encode())
+            recorder.record(m, 80)
+    finally:
+        recorder.close()
+    with path.open() as file:
+        rows = list(csv.DictReader(file))
+    assert len(rows) == 100
+    assert rows[0]['tempo_s'] == '0.000'
+    assert rows[-1]['tempo_s'] == '0.990'
+    assert all(row['intervalo_amostra_ms'] == '10' for row in rows)
+    print('CSV: 100 amostras preservadas; dados sinteticos para verificar o software.')
+PYTHON
+```
 
-# Abrir diretamente um arquivo que ja foi gravado.
+## 14. Graficos ao vivo e do CSV
+
+### 14.1 Disposição atual
+
+Os dois modos usam a mesma disposição:
+
+- Painel superior: RPM em verde no eixo esquerdo; PWM enviado e aplicado no eixo direito.
+- Painel inferior: corrente em A, no mesmo tempo dos dados superiores.
+
+Use `rpm_axis.twinx()` para criar o eixo PWM sobre o mesmo retângulo de desenho.
+A legenda deve reunir as três linhas superiores. O PWM mantém sua escala 0..255;
+a escala de RPM acompanha os valores medidos. Os valores não são normalizados:
+altura igual na tela não significa igualdade entre RPM e PWM.
+
+No futuro PID, acrescente a referência de velocidade em RPM no **mesmo eixo da
+velocidade medida**. O PWM será o esforço de controle no eixo direito. Esta
+organização visual prepara a comparação, mas não implementa uma malha fechada.
+
+### 14.2 Janela em tempo real
+
+`LiveSamples` guarda uma fila de até 5000 amostras. Cada linha contém tempo
+relativo, PWM enviado, PWM aplicado, RPM, corrente e intervalo de amostragem.
+`LivePlot` abre uma `Toplevel`, cria o `FigureCanvasTkAgg` e a barra do Matplotlib.
+
+A coleta acontece dentro do processamento serial do painel, mesmo com a janela
+fechada. O gráfico seleciona 1, 2, 5 ou 10 segundos recentes, inclui todos os
+pontos disponíveis e redesenha até dez vezes por segundo. O limite do histórico
+em memória não limita o arquivo CSV.
+
+Ao começar um CSV, limpe o histórico para que a próxima amostra tenha tempo zero
+nos dois. Durante a gravação, use a calibração do próprio gravador ao calcular
+corrente para a curva. Sem calibração, use `nan`, não corrente zero inventada.
+
+Clique em **Gráfico em tempo real**. Para examinar um transitório, clique em
+**Pausar visualização** e use zoom/deslocamento na barra inferior. A gravação
+continua. Ao retomar, o gráfico acompanha as amostras recentes; ele não mantém
+um histórico visual ilimitado. Fechar a janela também não encerra o CSV.
+Fechar o painel cancela os temporizadores e fecha as janelas.
+
+### 14.3 Arquivo gravado e zoom dos degraus
+
+`plot_csv.py` valida o arquivo, preserva o sinal das curvas e usa os tempos
+reais. O intervalo mais frequente do arquivo determina onde interromper uma
+linha por lacuna. O script aceita arquivos antigos de 100 ms, mas não recupera
+as amostras que foram descartadas na gravação antiga.
+
+```bash
 python dashboard/plot_csv.py dados/ensaio.csv
-
-# Visualizar e salvar em PNG.
-python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png
-
-# Exportar sem interface grafica.
+python dashboard/plot_csv.py dados/ensaio.csv --degrau 2 --antes 0.2 --depois 0.8
+python dashboard/plot_csv.py dados/ensaio.csv --inicio 9.8 --fim 10.8
 python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png --sem-janela
 ```
 
-`dados/ensaio.csv` e um exemplo de caminho: substitua pelo arquivo real. A opcao
-`--salvar` tambem aceita extensoes PDF e SVG. A dependência de Matplotlib fica em
-`requirements-plot.txt`, separada das dependencias necessarias ao painel.
+Troque `dados/ensaio.csv` pelo arquivo realmente gravado. Cada mudança de PWM
+aplicado conta como um degrau, inclusive uma parada. No recorte `--degrau`,
+o tempo zero é a primeira amostra que informa o novo PWM. `--inicio/--fim`
+usam o tempo absoluto relativo ao início do CSV.
 
-O script preserva os tempos reais e interrompe a linha em falhas maiores que
-0,15 s. Nao aplica filtros nem ajusta um modelo matematico. Sem corrente
-calibrada no CSV, mostra a ausencia desses dados, em vez de presumir uma escala.
+Sem recorte explícito, o script abre a visão completa e um zoom do primeiro
+degrau, quando existir. Ao exportar, esse zoom usa o nome `ensaio_transitorio.png`.
+As extensões PNG, PDF e SVG podem ser usadas em `--salvar`. O script de arquivo
+não abre a serial nem envia comandos ao motor.
 
-Foram adicionados testes de leitura e validacao em `tests/test_plot_csv.py`.
-A exportacao da figura foi conferida com um CSV temporario de dados simulados,
-sem acessar a serial ou acionar o motor. Esses dados foram usados apenas para
-validar o script; nao representam o comportamento medido do motor do projeto.
+Um exemplo real do layout atual, usando um ensaio anterior à correção de sinal:
+
+![RPM e PWM sobrepostos no segundo degrau de um ensaio historico de 100 Hz](docs/amostragem/transitorio_sobreposto.png)
+
+O sinal negativo nesse exemplo foi preservado do arquivo histórico. A
+configuração atual usa a convenção positiva para o sentido físico já validado.
+
+## 15. Ensaio e estimativa de tau
+
+A resolução temporal de 10 ms ajuda a enxergar o transitório mecânico, mas a
+qualidade do ajuste também depende de quantização, ruído, carga e tamanho do
+degrau. O comportamento medido é o da bancada com redução e disco de PLA;
+o disco não passa a ter inércia nula por ser leve.
+
+### 15.1 Registrar uma entrada útil
+
+1. Confira a leitura do encoder e calibre o sensor antes de iniciar o arquivo.
+2. Abra o gráfico ao vivo e clique em **Gravar CSV** antes de mudar o PWM.
+3. Registre um patamar inicial estável. Para analisar uma resposta local de
+   primeira ordem, um degrau entre duas velocidades de giro pode ser mais
+   informativo que uma partida dominada por atrito estático.
+4. Aplique o novo PWM e mantenha o patamar por tempo suficiente para estabilizar.
+   Os ensaios anteriores usaram patamares de 5 s; isso não é uma exigência do firmware.
+5. Registre o patamar final, pare o motor e finalize o CSV.
+6. Confira `intervalo_amostra_ms` e diferenças de `tempo_s`. Mantenha lacunas
+   explícitas e anote condições do ensaio, fonte, carga e calibração.
+
+Não há um roteiro automático de acionamento implementado neste painel: você
+escolhe e envia os degraus manualmente. O limite de 255 do comando não informa
+por si só a corrente admissível de toda a montagem.
+
+### 15.2 Encontrar 63,2% da variação
+
+Para resposta aproximadamente de primeira ordem sem atraso significativo:
+
+```text
+y_tau = y0 + 0,632 × (y_infinito - y0)
+tau = t_cruzamento - t_degrau
+```
+
+`y0` e `y_infinito` são médias dos patamares de RPM antes e depois. Use o tempo
+da mudança de PWM aplicado. A fórmula também funciona para descida e valores
+negativos. Se houver atraso puro, o tempo do degrau até 63,2% corresponde
+aproximadamente a `atraso + tau`; separe os dois no modelo.
+
+Exemplo didático: se RPM vai de 100 para 140, o nível é 125,28 RPM. Se o degrau
+está em 1,000 s e o cruzamento coerente em 1,060 s, a estimativa sem atraso é
+60 ms. Esses números são um exemplo, não uma nova estimativa experimental.
+Com 10 ms, 60 ms correspondem a cerca de seis intervalos; com 100 ms, o mesmo
+transitório poderia ocorrer entre dois pontos e ficar praticamente invisível.
+
+Com ruído, prefira ajustar o modelo a várias amostras/degraus e verificar a
+previsão em outro ensaio. O gráfico não estima tau automaticamente. A taxa
+atual não garante observar a constante elétrica rápida da corrente.
+
+### 15.3 O que o modelo representa
+
+Um modelo local possível é `tau * dy/dt + y = K*u + b`, com `u` em PWM e `y`
+em RPM de saída, em uma faixa de operação especificada. Sua identificação não
+determina sozinha resistência, indutância, constante de torque, força contraeletromotriz,
+inércia e atrito separadamente. PWM não é uma medição da tensão de armadura:
+a ponte possui quedas e a corrente recircula. A relação 6:1 converte velocidades,
+mas não elimina o efeito da redução e da carga no modelo observado.
+
+O material de pesquisa já feito está em
+[relatório de ensaios](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
+Os scripts `research_run.py` e `identify_motor.py` pertencem à etapa de pesquisa;
+não são necessários para montar este painel manual e não estão reproduzidos
+como parte da implementação essencial abaixo.
+
+## 16. Verificacao por etapas
+
+| Etapa | O que conferir | Critério esperado |
+|---|---|---|
+| Arquivos e includes | Compilar com PlatformIO | AVR GCC conclui sem faltar símbolos |
+| Lógica sem placa | Teste C de parser/timeout/quadratura | Processo termina com código 0 |
+| Parser Python | Comando da seção 11 | Conversões e STATUS corretos |
+| CSV | Comando da seção 13 | 100 linhas em 0,990 s de dados sintéticos |
+| Nano no USB | Conectar pelo painel | STATUS recebido, PWM zero, sem início automático |
+| LED | Manter painel conectado; desconectar | Aceso com PING e apagado após desconexão |
+| Encoder manual | Uma volta no eixo de saída | Diferença próxima de 1440, sinal coerente |
+| Corrente zero | Sensor ligado, sem corrente | ADC estável e corrente calibrada próxima de zero |
+| Comando | Iniciar com referência escolhida; PARAR | PWM aplicado acompanha e retorna a zero |
+| Timeout | Interromper renovação de PWM | Firmware zera após o prazo configurado |
+| CSV com sensores | Gravar antes/durante/depois do degrau | Tempo, PWM, RPM e corrente preservados |
+| Visualização | Pausar e fechar só o gráfico | CSV continua gravando |
+| Offline | Plotar o arquivo | Mesmos degraus e tempos que foram gravados |
+
+Para testar a lógica C, crie `tests/test_control.c` com o bloco do apêndice:
+
+```bash
+gcc -std=c11 -Wall -Wextra -Werror -I firmware/include tests/test_control.c firmware/src/control.c firmware/src/command.c -o /tmp/motor_manual_test
+/tmp/motor_manual_test
+```
+
+Esse teste usa apenas a lógica sem acesso a registradores. Não compile
+`motor.c`, `sensors.c` ou `main.c` com GCC Linux: eles são destinados ao AVR.
+
+Confira a sintaxe dos arquivos Python essenciais:
+
+```bash
+python -m py_compile dashboard/protocol.py dashboard/csv_recorder.py dashboard/live_plot.py dashboard/app.py dashboard/plot_csv.py
+```
+
+Se você também estiver usando a pasta completa do projeto original com todos
+os scripts e testes, pode executar `python -m unittest discover -s tests -v`.
+A pasta mínima reconstruída pelo apêndice não contém esses testes extras de
+pesquisa; use nela as verificações autocontidas descritas acima.
+
+## 17. Diagnostico de problemas
+
+| Sintoma | Verificações |
+|---|---|
+| IDE não reconhece `avr/io.h` | Use metadados do AVR GCC e confira a compilação real |
+| Upload não sincroniza | Porta, programa ocupando serial, placa e ambiente de bootloader |
+| `No module named serial` | Ative o mesmo venv e instale `dashboard/requirements.txt` |
+| Matplotlib ausente | Instale requirements no Python que executa o painel |
+| Tkinter não abre | Confira pacote do sistema e sessão gráfica |
+| Iniciar permanece bloqueado | STATUS, versão do protocolo, dados recentes e falha anunciada |
+| Encoder não conta | GND comum, alimentação, A/D2, B/D3 e pull-ups |
+| Encoder conta sem girar | Investigue sinal, referências e transições inválidas |
+| RPM tem sinal inesperado | Convenção `ENCODER_SIGN`, sentido real e ordem A/B |
+| Motor inicia e para | PWM renovado, timeout, fonte/driver e perfil STATUS selecionado |
+| Corrente vazia | Campos de referência, zero e sensibilidade válidos |
+| Corrente parece tensão | OUT é tensão; confira o resultado em A e sensibilidade 0,100 V/A |
+| ADC oscila sem sensor | A0 flutuante não mede corrente do motor |
+| Não aparece transitório | CSV novo de 10 ms e zoom do degrau, não só visão de dezenas de segundos |
+| Gráfico pausado | Retome para ver as amostras recentes; a aquisição pode continuar |
+| CSV antigo tem 100 ms | Pontos descartados não são recuperáveis pelo plot |
+
+Para inspecionar o encoder com o painel fechado, este exemplo Python usa
+somente os comandos já implementados. Altere a porta quando necessário:
+
+```python
+import time
+import serial
+
+with serial.Serial('/dev/ttyUSB0', 115200, timeout=0.2) as port:
+    time.sleep(2)  # Neste script de console, aguarda o reset; não é um callback Tkinter.
+    port.write(b'STOP\nDIAG\n')
+    deadline = time.monotonic() + 2
+    while time.monotonic() < deadline:
+        line = port.readline().decode('ascii', errors='replace').strip()
+        if line.startswith('ENCODER,'):
+            print(line)
+    port.write(b'DISCONNECT\n')
+```
+
+Faça uma leitura parado e outra depois de girar manualmente. Os contadores
+DIAG têm 16 bits e retornam a zero após 65535. Pull-up anunciado confirma a
+configuração do registrador, não comprova a integridade elétrica do sinal.
+
+## 18. Guardar a versao e continuar depois
+
+Antes de versionar, crie o `.gitignore` indicado abaixo para excluir arquivos
+gerados. Para uma pasta de prática ainda sem Git:
+
+```bash
+git init
+git add firmware/platformio.ini firmware/include firmware/src dashboard tests/test_control.c
+git commit -m "Versao manual: PWM, sensores, CSV e graficos"
+git switch -c estudo/pid-futuro
+```
+
+Configure seu nome e email de autor se o Git solicitar. Não adicione `.venv`,
+`firmware/.pio`, `__pycache__` ou arquivos temporários gerados. Um `.gitignore`
+mínimo para a pasta nova pode conter:
+
+```gitignore
+.venv/
+**/__pycache__/
+firmware/.pio/
+firmware/compile_commands.json
+```
+
+Na pasta original, o trabalho está na branch `pesquisa/identificacao-motor`;
+a base inicial foi marcada como `v0.1.0-app-inicial`. Não é necessário reiniciar
+o Git nessa pasta. Preserve os CSVs brutos e anote as condições de cada ensaio.
+
+Antes de adicionar PID, mantenha uma versão funcional desta malha aberta.
+Depois defina referência em RPM, período de controle, saturação de saída e
+tratamento do integrador. Acrescentar um gráfico de referência não substitui
+a implementação e a validação do controlador.
+
+## 19. Codigo completo dos arquivos essenciais
+
+Os blocos seguintes reproduzem os arquivos ativos na consolidação deste guia.
+Crie os arquivos com os nomes indicados. O `.ini` inclui os ambientes históricos
+de pesquisa para corresponder ao projeto; o padrão continua sendo `nano_novo`.
+As explicações anteriores permitem escrever por conta própria antes de consultar
+os blocos. Uma sequência de implementação é:
+
+```text
+config/pins + cabeçalhos → control/command → motor/timebase → encoder/sensors
+→ uart/LED/main → compilação → protocol.py → csv_recorder.py
+→ live_plot.py → app.py → plot_csv.py → testes e ensaio
+```
+
+### 19.1. `firmware/platformio.ini`
+
+Seleção de placa e compilação sem framework Arduino.
+
+```ini
+[platformio]
+default_envs = nano_novo
+
+[env:nanoatmega328]
+platform = atmelavr
+board = nanoatmega328
+; AVR Libc e avr-gcc, sem framework Arduino.
+build_flags = -std=gnu11 -Wall -Wextra
+monitor_speed = 115200
+
+; Para Nano com bootloader novo, execute: pio run -e nano_novo -t upload
+[env:nano_novo]
+extends = env:nanoatmega328
+board = nanoatmega328new
+
+; Ensaios de identificacao: 100 Hz, timeout curto e limites adicionais.
+[env:nano_pesquisa]
+extends = env:nano_novo
+build_flags = ${env:nanoatmega328.build_flags} -DSAMPLE_PERIOD_MS=10UL -DLINK_TIMEOUT_MS=300U -DRESEARCH_MODE=1
+
+; Alias historico dos ensaios no sentido inicial, agora o sentido positivo padrao.
+[env:nano_pesquisa_oposto]
+extends = env:nano_pesquisa
+build_flags = ${env:nano_pesquisa.build_flags}
+```
+
+### 19.2. `firmware/include/config.h`
+
+Parâmetros atuais: 10 ms, timeout, sentido, sinal e CPR.
+
+```c
+#ifndef CONFIG_H
+#define CONFIG_H
+
+/* Configuracao geral do Nano. Pinagem centralizada em pins.h. */
+#define SERIAL_BAUD 115200UL
+#ifndef SAMPLE_PERIOD_MS
+#define SAMPLE_PERIOD_MS 10UL
+#endif
+#ifndef LINK_TIMEOUT_MS
+#define LINK_TIMEOUT_MS 1000U
+#endif
+
+/* Limites adicionais usados apenas pelo ambiente nano_pesquisa.
+ * ADC 487..539 corresponde aproximadamente a +/-1,27 A perto do zero ADC 513.
+ * Sao limites nominais do software, nao protecao eletrica independente. */
+#ifndef RESEARCH_MODE
+#define RESEARCH_MODE 0 /* Uso normal: PWM 0..255, sem corte experimental de corrente. */
+#endif
+/* Sentido fisico validado: +1 = IN1 alto/IN2 baixo; -1 = sentido contrario. */
+#ifndef MOTOR_DIRECTION
+#define MOTOR_DIRECTION 1
+#endif
+
+/* Convencao do encoder: tornar positivo o giro fisico validado, sem trocar A/B. */
+#ifndef ENCODER_SIGN
+#define ENCODER_SIGN -1
+#endif
+#if (MOTOR_DIRECTION != 1 && MOTOR_DIRECTION != -1) || (ENCODER_SIGN != 1 && ENCODER_SIGN != -1)
+#error "MOTOR_DIRECTION e ENCODER_SIGN devem ser +1 ou -1."
+#endif
+#define RESEARCH_MAX_PWM 110U
+#define RESEARCH_ADC_MIN 487U
+#define RESEARCH_ADC_MAX 539U
+
+/* Encoder NPN open collector: habilitar pull-ups internos em A e B.
+ * Manter em 1 para a ligacao atual, que depende desses pull-ups. */
+#define ENCODER_PULLUPS 1
+
+/* 360 pulsos por canal, contando as quatro transicoes da quadratura. */
+#define ENCODER_CPR 1440UL
+
+#endif
+```
+
+### 19.3. `firmware/include/pins.h`
+
+Macros de todos os componentes e restrições dos periféricos.
+
+```c
+#ifndef PINS_H
+#define PINS_H
+
+#include <avr/io.h>
+
+/* Pinagem do Arduino Nano / ATmega328P.
+ * DDR: configura entrada (0) ou saida (1).
+ * PORT: escreve na saida ou habilita o pull-up de uma entrada.
+ * PIN: le o nivel logico de uma entrada.
+ * BIT: posicao do pino dentro do registrador; use _BV(BIT) como mascara.
+ *
+ * Os numeros D5, D8, etc. sao os nomes na placa. Em C puro usamos os
+ * registradores e bits abaixo, em vez da numeracao do framework Arduino.
+ */
+
+/* Ponte H L298N: ENA = D5 / PD5 / OC0B.
+ * O PWM deste firmware usa a saida OC0B do Timer0, portanto exige D5.
+ * Mudar para outro pino PWM exige adaptar tambem o Timer em motor.c.
+ */
+#define L298N_ENA_DDR  DDRD
+#define L298N_ENA_PORT PORTD
+#define L298N_ENA_BIT  PD5
+
+/* Ponte H L298N: IN1 = D8 / PB0. */
+#define L298N_IN1_DDR  DDRB
+#define L298N_IN1_PORT PORTB
+#define L298N_IN1_BIT  PB0
+
+/* Ponte H L298N: IN2 = D9 / PB1. */
+#define L298N_IN2_DDR  DDRB
+#define L298N_IN2_PORT PORTB
+#define L298N_IN2_BIT  PB1
+
+/* Encoder: A = D2 / PD2 / INT0; B = D3 / PD3 / INT1.
+ * Saidas NPN open collector: A e B precisam de pull-up.
+ * ENCODER_PULLUPS = 1 em config.h habilita os dois pull-ups internos.
+ * Os dois canais pertencem ao mesmo PORTD e sao lidos juntos.
+ * As interrupcoes externas em sensors.c exigem esta ligacao D2/D3.
+ */
+#define ENCODER_DDR   DDRD
+#define ENCODER_PORT  PORTD
+#define ENCODER_INPUT PIND
+#define ENCODER_A_BIT PD2
+#define ENCODER_B_BIT PD3
+
+/* Sensor de corrente HW-872A/B/C: saida analogica = A0 / PC0 / ADC0.
+ * Ao mudar a entrada analogica, ajuste o bit, o canal e o bit DIDR juntos.
+ */
+#define CURRENT_SENSOR_DDR         DDRC
+#define CURRENT_SENSOR_PORT        PORTC
+#define CURRENT_SENSOR_BIT         PC0
+#define CURRENT_SENSOR_ADC_CHANNEL 0U
+#define CURRENT_SENSOR_ADC_DIDR_BIT ADC0D
+
+/* LED L integrado ao Nano: D13 / PB5, ativo em nivel alto. */
+#define CONNECTION_LED_DDR  DDRB
+#define CONNECTION_LED_PORT PORTB
+#define CONNECTION_LED_BIT  PB5
+
+#endif
+```
+
+### 19.4. `firmware/include/control.h`
+
+Estado e funções de timeout.
+
+```c
+#ifndef CONTROL_H
+#define CONTROL_H
+
+#include <stdint.h>
+
+/* Estado compartilhado entre o programa principal e a interrupcao de 1 ms. */
+typedef struct {
+    uint16_t timeout_remaining_ms;
+    uint8_t pwm;
+} control_t;
+
+/* Aplica PWM direto e renova o prazo de comunicacao. Nao implementa PID. */
+void control_set(volatile control_t *state, uint8_t pwm);
+
+/* Chamar uma vez a cada milissegundo. Ao expirar o prazo, zera o PWM. */
+void control_tick(volatile control_t *state);
+
+#endif
+```
+
+### 19.5. `firmware/include/command.h`
+
+Interface do parser de comando.
+
+```c
+#ifndef COMMAND_H
+#define COMMAND_H
+
+#include <stdint.h>
+
+/* Retorna 1 somente para STOP ou PWM,0..255 completos. */
+uint8_t command_parse(const char *line, uint8_t *pwm);
+
+#endif
+```
+
+### 19.6. `firmware/include/motor.h`
+
+Interface de acionamento.
+
+```c
+#ifndef MOTOR_H
+#define MOTOR_H
+
+#include <stdint.h>
+
+void motor_init(void);
+
+/* PWM direto (0 a 255); zero desliga PWM e as duas entradas de direcao. */
+void motor_set(uint8_t pwm);
+uint8_t motor_pwm(void);
+
+/* Chamado exclusivamente pela interrupcao do relogio de 1 ms. */
+void motor_tick_isr(void);
+
+#endif
+```
+
+### 19.7. `firmware/include/timebase.h`
+
+Interface do relógio.
+
+```c
+#ifndef TIMEBASE_H
+#define TIMEBASE_H
+
+#include <stdint.h>
+
+void timebase_init(void);
+uint32_t timebase_ms(void);
+
+#endif
+```
+
+### 19.8. `firmware/include/encoder_decode.h`
+
+Tabela de quadratura e convenção de sinal.
+
+```c
+#ifndef ENCODER_DECODE_H
+#define ENCODER_DECODE_H
+
+#include <stdint.h>
+#include "config.h"
+
+/* A ocupa o bit 0; B ocupa o bit 1. Cada combinacao AB vai de 0 a 3.
+ * A tabela retorna +1 ou -1 por transicao valida, conforme o sentido.
+ * Sem mudanca ou com os dois bits mudando juntos, retorna zero. */
+static inline int8_t encoder_step(uint8_t previous_ab, uint8_t current_ab)
+{
+    /* Colunas: AB atual. Linhas: AB anterior. */
+    static const int8_t steps[16] = {
+         0, -1,  1,  0,
+         1,  0,  0, -1,
+        -1,  0,  0,  1,
+         0,  1, -1,  0
+    };
+
+    return steps[(previous_ab << 2) | current_ab];
+}
+
+/* Ajusta somente a convencao de leitura, sem inverter a ponte H. */
+static inline int8_t encoder_signed_step(uint8_t previous_ab, uint8_t current_ab)
+{
+    return ENCODER_SIGN * encoder_step(previous_ab, current_ab);
+}
+
+#endif
+```
+
+### 19.9. `firmware/include/sensors.h`
+
+Interfaces do ADC, encoder e diagnóstico.
+
+```c
+#ifndef SENSORS_H
+#define SENSORS_H
+
+#include <stdint.h>
+
+void sensors_init(void);
+
+/* Contagem acumulada x4 desde que a placa foi ligada. Leitura atomica. */
+uint32_t encoder_snapshot(void);
+
+/* Contadores de diagnostico de 16 bits; voltam a zero apos 65535 eventos. */
+typedef struct {
+    uint16_t edges_a;
+    uint16_t edges_b;
+    uint16_t invalid_transitions;
+    uint8_t levels_ab;
+    uint8_t pullups_ab;
+} encoder_diagnostics_t;
+
+encoder_diagnostics_t encoder_diagnostics(void);
+
+/* Media de oito leituras de A0, em unidades ADC (0 a 1023). */
+uint16_t current_adc(void);
+
+#endif
+```
+
+### 19.10. `firmware/include/uart.h`
+
+Interface de filas e erros da UART.
+
+```c
+#ifndef UART_H
+#define UART_H
+
+#include <stdint.h>
+
+void uart_init(void);
+
+/* Retorna 1 se havia um byte disponivel; escreve esse byte em value. */
+uint8_t uart_read(char *value);
+
+/* Retorna e limpa o indicador de erro de recepcao. */
+uint8_t uart_take_error(void);
+
+/* Enfileira uma linha; retorna 0 se nao houver espaco. Nao bloqueia. */
+uint8_t uart_send(const char *text);
+
+#endif
+```
+
+### 19.11. `firmware/include/connection_led.h`
+
+Interface do LED de conexão.
+
+```c
+#ifndef CONNECTION_LED_H
+#define CONNECTION_LED_H
+
+#include <stdint.h>
+
+/* LED L aceso enquanto chegam comandos validos do painel. */
+void connection_led_init(void);
+void connection_led_refresh(uint32_t now_ms);
+void connection_led_disconnect(void);
+void connection_led_update(uint32_t now_ms);
+
+#endif
+```
+
+### 19.12. `firmware/src/control.c`
+
+Lógica que pode ser testada no computador.
+
+```c
+#include "control.h"
+#include "config.h"
+
+void control_set(volatile control_t *state, uint8_t pwm)
+{
+    state->pwm = pwm;
+
+    if (pwm > 0) {
+        state->timeout_remaining_ms = LINK_TIMEOUT_MS;
+    } else {
+        state->timeout_remaining_ms = 0;
+    }
+}
+
+void control_tick(volatile control_t *state)
+{
+    if (state->timeout_remaining_ms == 0) {
+        return;
+    }
+
+    --state->timeout_remaining_ms;
+    if (state->timeout_remaining_ms == 0) {
+        state->pwm = 0;
+    }
+}
+```
+
+### 19.13. `firmware/src/command.c`
+
+Parser estrito de STOP/PWM.
+
+```c
+/* Comandos aceitos: STOP ou PWM,<numero de 0 a 255>. */
+#include <string.h>
+
+#include "command.h"
+
+uint8_t command_parse(const char *line, uint8_t *pwm)
+{
+    if (strcmp(line, "STOP") == 0) {
+        *pwm = 0;
+        return 1;
+    }
+
+    if (strncmp(line, "PWM,", 4) != 0) {
+        return 0;
+    }
+
+    const char *digit = line + 4; /* Pular o prefixo "PWM,". */
+    uint16_t parsed_pwm = 0;
+    if (*digit == '\0') {
+        return 0;
+    }
+
+    while (*digit != '\0') {
+        if (*digit < '0' || *digit > '9') {
+            return 0;
+        }
+
+        parsed_pwm = parsed_pwm * 10 + (*digit - '0');
+        if (parsed_pwm > 255) {
+            return 0;
+        }
+        ++digit;
+    }
+
+    *pwm = (uint8_t)parsed_pwm;
+    return 1;
+}
+```
+
+### 19.14. `firmware/src/motor.c`
+
+Timer0 e aplicação da direção/PWM.
+
+```c
+/* Ponte H L298N. Consulte a pinagem em pins.h. */
+#include <avr/io.h>
+#include <util/atomic.h>
+#include "control.h"
+#include "config.h"
+#include "motor.h"
+#include "pins.h"
+
+static volatile control_t state;
 
 
-## 23. Ensaios reais, rampa, patamares de 5 s e modelo local
+static void apply_motor_output(void)
+{
+    if (state.pwm == 0) {
+        /* Desconectar OC0B e manter D5 baixo evita pulsos residuais no zero. */
+        TCCR0A &= (uint8_t)~_BV(COM0B1);
+        L298N_ENA_PORT &= (uint8_t)~_BV(L298N_ENA_BIT);
+        L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
+        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
+        OCR0B = 0;
+    } else {
+#if MOTOR_DIRECTION == 1
+        /* Sentido positivo fisico: o mesmo que girou continuamente nos ensaios. */
+        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
+        L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
+#else
+        /* Sentido fisico contrario. O sinal do encoder continua independente. */
+        L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
+        L298N_IN2_PORT |= _BV(L298N_IN2_BIT);
+#endif
+        OCR0B = state.pwm;
+        TCCR0A |= _BV(COM0B1);
+    }
+}
 
-A sessao de pesquisa foi registrada no [relatorio de ensaios ativos](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
-Ele inclui os 12 CSVs, logs, metadados, graficos, um print do painel em reproducao,
-limites usados, comparacao dos sentidos e as equacoes do modelo local obtido.
+void motor_init(void)
+{
+    L298N_ENA_PORT &= (uint8_t)~_BV(L298N_ENA_BIT);
+    L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
+    L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
+    L298N_ENA_DDR |= _BV(L298N_ENA_BIT);
+    L298N_IN1_DDR |= _BV(L298N_IN1_BIT);
+    L298N_IN2_DDR |= _BV(L298N_IN2_BIT);
+    /* D5 / OC0B, Fast PWM 8 bits, /64: aproximadamente 977 Hz. */
+    TCCR0A = _BV(WGM01) | _BV(WGM00);
+    TCCR0B = _BV(CS01) | _BV(CS00);
+    TIMSK0 = 0;
+    motor_set(0);
+}
 
-Naquela sessao a versao de pesquisa usava telemetria de 10 ms, mas o painel
-exportava a cada 100 ms. O roteiro `research_run.py` preservou todas as amostras.
-A correcao posterior da secao 25 faz o painel tambem preservar todas elas.
-Nao confunda o modelo local PWM/RPM com constantes fisicas intrinsecas do motor.
-O estado final da placa e seus limites estao descritos no relatorio.
+void motor_set(uint8_t pwm)
+{
+    /* O ATmega e de 8 bits: proteger o estado de 16 bits contra interrupcoes. */
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        control_set(&state, pwm);
+        apply_motor_output();
+    }
+}
+
+uint8_t motor_pwm(void)
+{
+    return state.pwm;
+}
+
+void motor_tick_isr(void)
+{
+    uint8_t previous_pwm = state.pwm;
+    control_tick(&state);
+    if (previous_pwm != state.pwm) {
+        apply_motor_output();
+    }
+}
+```
+
+### 19.15. `firmware/src/timebase.c`
+
+Timer1 e interrupção de 1 ms.
+
+```c
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <util/atomic.h>
+#include "timebase.h"
+#include "motor.h"
+
+#if F_CPU != 16000000UL
+
+#error "A base de tempo exige clock de 16 MHz."
+#endif
+static volatile uint32_t ticks_ms;
+
+void timebase_init(void)
+{
+    /* Timer1 CTC /64, 250 contagens = 1 ms. OC1A/B desconectados (D9 e GPIO). */
+    TCCR1A = 0;
+    TCCR1B = 0;
+    TCNT1 = 0;
+    OCR1A = 249;
+    ticks_ms = 0;
+    TIFR1 = _BV(OCF1A);
+    TIMSK1 = _BV(OCIE1A);
+    TCCR1B = _BV(WGM12) | _BV(CS11) | _BV(CS10);
+}
+
+ISR(TIMER1_COMPA_vect)
+{
+    ++ticks_ms;
+    motor_tick_isr(); /* Timeout independente do processamento serial. */
+}
+
+uint32_t timebase_ms(void)
+{
+    uint32_t snapshot;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        snapshot = ticks_ms;
+    }
+    return snapshot;
+}
+```
+
+### 19.16. `firmware/src/sensors.c`
+
+Encoder por interrupção e média ADC.
+
+```c
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <util/atomic.h>
+#include "config.h"
+#include "sensors.h"
+#include "encoder_decode.h"
+#include "pins.h"
+
+#define ADC_SAMPLE_COUNT 8U
+
+/* volatile: o valor muda dentro das interrupcoes do encoder. */
+static volatile uint32_t encoder_count;
+static uint8_t previous_ab;
+static volatile uint16_t encoder_edges_a;
+static volatile uint16_t encoder_edges_b;
+static volatile uint16_t encoder_invalid_transitions;
+
+static inline uint8_t encoder_read_ab(void)
+{
+    /* Uma unica leitura captura A e B no mesmo instante.
+     * A decodificacao espera A no bit 0 e B no bit 1. */
+    uint8_t input_levels = ENCODER_INPUT;
+    uint8_t channel_a = (input_levels >> ENCODER_A_BIT) & 1U;
+    uint8_t channel_b = (input_levels >> ENCODER_B_BIT) & 1U;
+    return channel_a | (channel_b << 1);
+}
+
+static inline void encoder_update(void)
+{
+    uint8_t current_ab = encoder_read_ab();
+    if ((previous_ab ^ current_ab) == 3U) {
+        ++encoder_invalid_transitions;
+    }
+    encoder_count += encoder_signed_step(previous_ab, current_ab);
+    previous_ab = current_ab;
+}
+
+/* Qualquer mudanca em A ou B atualiza a contagem de quadratura. */
+ISR(INT0_vect)
+{
+    ++encoder_edges_a;
+    encoder_update();
+}
+
+ISR(INT1_vect)
+{
+    ++encoder_edges_b;
+    encoder_update();
+}
+
+void sensors_init(void)
+{
+    /* D2 / INT0 = encoder A; D3 / INT1 = encoder B. */
+    ENCODER_DDR &= (uint8_t)~(_BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT));
+#if ENCODER_PULLUPS
+    /* NPN open collector: PORT em 1, com DDR em 0, ativa o pull-up
+     * interno de cada canal. O transistor do encoder leva o sinal a zero. */
+    ENCODER_PORT |= _BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT);
+#else
+    ENCODER_PORT &= (uint8_t)~(_BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT));
+#endif
+    previous_ab = encoder_read_ab();
+    EICRA = _BV(ISC00) | _BV(ISC10);
+    EIFR = _BV(INTF0) | _BV(INTF1);
+    EIMSK = _BV(INT0) | _BV(INT1);
+    /* A0 = sensor de corrente; ADC com referencia AVcc e clock /128. */
+    CURRENT_SENSOR_DDR &= (uint8_t)~_BV(CURRENT_SENSOR_BIT);
+    CURRENT_SENSOR_PORT &= (uint8_t)~_BV(CURRENT_SENSOR_BIT);
+    ADMUX = _BV(REFS0) | CURRENT_SENSOR_ADC_CHANNEL;
+    ADCSRB = 0;
+    DIDR0 = _BV(CURRENT_SENSOR_ADC_DIDR_BIT);
+    ADCSRA = _BV(ADEN) | _BV(ADPS2) | _BV(ADPS1) | _BV(ADPS0);
+}
+
+uint32_t encoder_snapshot(void)
+{
+    uint32_t count_snapshot;
+    /* A leitura dos quatro bytes deve acontecer sem uma interrupcao no meio. */
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        count_snapshot = encoder_count;
+    }
+    return count_snapshot;
+}
+
+encoder_diagnostics_t encoder_diagnostics(void)
+{
+    encoder_diagnostics_t diagnostics;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        diagnostics.edges_a = encoder_edges_a;
+        diagnostics.edges_b = encoder_edges_b;
+        diagnostics.invalid_transitions = encoder_invalid_transitions;
+        diagnostics.levels_ab = encoder_read_ab();
+        uint8_t pullup_register = ENCODER_PORT;
+        diagnostics.pullups_ab = ((pullup_register >> ENCODER_A_BIT) & 1U)
+                              | (((pullup_register >> ENCODER_B_BIT) & 1U) << 1);
+    }
+    return diagnostics;
+}
+
+uint16_t current_adc(void)
+{
+    uint16_t adc_sum = 0;
+    /* Media de 8 leituras; interrupcoes do encoder continuam ativas. */
+    for (uint8_t sample = 0; sample < ADC_SAMPLE_COUNT; ++sample) {
+        ADCSRA |= _BV(ADSC);
+        while (ADCSRA & _BV(ADSC)) {
+            /* Esperar a conversao terminar; o encoder continua sendo atendido. */
+        }
+        adc_sum += ADC;
+    }
+    /* Somar metade do divisor faz o arredondamento para o inteiro mais proximo. */
+    return (adc_sum + ADC_SAMPLE_COUNT / 2) / ADC_SAMPLE_COUNT;
+}
+```
+
+### 19.17. `firmware/src/uart.c`
+
+Recepção e transmissão com filas circulares.
+
+```c
+/* UART com buffers circulares: o programa principal nao espera cada byte sair.
+ * Os tamanhos sao potencias de dois; a mascara faz o indice voltar ao inicio. */
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <util/atomic.h>
+#include <string.h>
+#include "config.h"
+#include "uart.h"
+
+#define UART_DIVISOR ((F_CPU + 4UL * SERIAL_BAUD) / (8UL * SERIAL_BAUD) - 1UL)
+#define RX_SIZE 64U
+#define TX_SIZE 128U
+static volatile char receive_buffer[RX_SIZE];
+static char transmit_buffer[TX_SIZE];
+static volatile uint8_t receive_write_index;
+static volatile uint8_t receive_read_index;
+static volatile uint8_t receive_error;
+static volatile uint16_t transmit_write_index;
+static volatile uint16_t transmit_read_index;
+
+void uart_init(void)
+{
+    UCSR0B = 0;
+    UCSR0A = _BV(U2X0); /* Velocidade dupla para aproximar 115200 baud. */
+    UBRR0H = (uint8_t)(UART_DIVISOR >> 8);
+    UBRR0L = (uint8_t)UART_DIVISOR;
+    UCSR0C = _BV(UCSZ01) | _BV(UCSZ00); /* 8 bits, sem paridade, 1 stop. */
+    UCSR0B = _BV(TXEN0) | _BV(RXEN0) | _BV(RXCIE0);
+}
+
+ISR(USART_RX_vect)
+{
+    uint8_t status = UCSR0A;
+    char received_byte = UDR0;
+    uint8_t next_write_index = (receive_write_index + 1U) & (RX_SIZE - 1U);
+    if ((status & (_BV(FE0) | _BV(DOR0) | _BV(UPE0))) || next_write_index == receive_read_index) {
+        receive_error = 1;
+        return;
+    }
+    receive_buffer[receive_write_index] = received_byte;
+    receive_write_index = next_write_index;
+}
+
+ISR(USART_UDRE_vect)
+{
+    if (transmit_read_index == transmit_write_index) {
+        UCSR0B &= (uint8_t)~_BV(UDRIE0);
+    } else {
+        UDR0 = transmit_buffer[transmit_read_index];
+        transmit_read_index = (transmit_read_index + 1U) & (TX_SIZE - 1U);
+    }
+}
+
+uint8_t uart_read(char *received_byte)
+{
+    if (receive_read_index == receive_write_index) {
+        return 0;
+    }
+    *received_byte = receive_buffer[receive_read_index];
+    receive_read_index = (receive_read_index + 1U) & (RX_SIZE - 1U);
+    return 1;
+}
+
+uint8_t uart_take_error(void)
+{
+    uint8_t error;
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        error = receive_error;
+        receive_error = 0;
+        if (error) {
+            receive_read_index = receive_write_index;
+        }
+    }
+    return error;
+}
+
+uint8_t uart_send(const char *text)
+{
+    uint16_t write_index;
+    uint16_t read_index;
+    uint16_t length = strlen(text);
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        write_index = transmit_write_index;
+        read_index = transmit_read_index;
+    }
+
+    uint16_t free_space = (read_index - write_index - 1U) & (TX_SIZE - 1U);
+    if (length > free_space) {
+        return 0;
+    }
+    /* Copia com IRQs ativas; publica a nova cabeca apenas apos a linha completa. */
+    for (uint16_t i = 0; i < length; ++i) {
+        transmit_buffer[write_index] = text[i];
+        write_index = (write_index + 1U) & (TX_SIZE - 1U);
+    }
+    ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        transmit_write_index = write_index;
+        UCSR0B |= _BV(UDRIE0);
+    }
+    return 1;
+}
+```
+
+### 19.18. `firmware/src/connection_led.c`
+
+Atividade, expiração e desconexão do LED.
+
+```c
+#include "config.h"
+#include "connection_led.h"
+#include "pins.h"
+
+static uint8_t connection_active;
+static uint32_t last_command_ms;
+
+void connection_led_init(void)
+{
+    CONNECTION_LED_PORT &= (uint8_t)~_BV(CONNECTION_LED_BIT);
+    CONNECTION_LED_DDR |= _BV(CONNECTION_LED_BIT);
+    connection_active = 0;
+}
+
+void connection_led_refresh(uint32_t now_ms)
+{
+    last_command_ms = now_ms;
+    connection_active = 1;
+    CONNECTION_LED_PORT |= _BV(CONNECTION_LED_BIT);
+}
+
+void connection_led_disconnect(void)
+{
+    connection_active = 0;
+    CONNECTION_LED_PORT &= (uint8_t)~_BV(CONNECTION_LED_BIT);
+}
+
+void connection_led_update(uint32_t now_ms)
+{
+    /* O USB pode cair sem enviar DISCONNECT; nesse caso, usar o timeout. */
+    if (connection_active && (uint32_t)(now_ms - last_command_ms) >= LINK_TIMEOUT_MS) {
+        connection_led_disconnect();
+    }
+}
+```
+
+### 19.19. `firmware/src/main.c`
+
+Integração dos módulos e protocolo.
+
+```c
+/* Fluxo principal: receber PWM, medir sensores e transmitir uma amostra. */
+#include <avr/interrupt.h>
+#include <avr/pgmspace.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "command.h"
+#include "config.h"
+#include "connection_led.h"
+#include "motor.h"
+#include "sensors.h"
+#include "timebase.h"
+#include "uart.h"
+
+#define COMMAND_BUFFER_SIZE 20U
+#define TELEMETRY_BUFFER_SIZE 110U
+#define MAX_BYTES_PER_LOOP 64U
+
+static char command_buffer[COMMAND_BUFFER_SIZE];
+static uint8_t command_length;
+static uint8_t discarding_command;
+#if RESEARCH_MODE
+/* A sobrecorrente fica travada ate reiniciar a placa. */
+static uint8_t research_current_trip;
+#endif
+
+static void send_firmware_status(void)
+{
+    char output[80];
+#if RESEARCH_MODE
+    uint8_t pwm_limit = RESEARCH_MAX_PWM;
+    uint8_t current_trip = research_current_trip;
+#else
+    uint8_t pwm_limit = 255;
+    uint8_t current_trip = 0;
+#endif
+    /* Limites e falha ficam explicitos para o painel. STATUS nao aciona o motor. */
+    snprintf_P(output, sizeof(output),
+        PSTR("STATUS,1,%u,%u,%u,%d,%d,%lu,%u\n"),
+        pwm_limit, RESEARCH_MODE, current_trip, ENCODER_SIGN, MOTOR_DIRECTION,
+        (unsigned long)SAMPLE_PERIOD_MS, LINK_TIMEOUT_MS);
+    uart_send(output);
+}
+
+static void send_encoder_diagnostics(void)
+{
+    char output[80];
+    encoder_diagnostics_t diagnostics = encoder_diagnostics();
+
+    /* Niveis A/B, bordas A/B, transicoes invalidas e pull-ups A/B. */
+    snprintf_P(output, sizeof(output),
+        PSTR("ENCODER,%u,%u,%u,%u,%u,%u,%u\n"),
+        diagnostics.levels_ab & 1U,
+        (diagnostics.levels_ab >> 1) & 1U,
+        diagnostics.edges_a,
+        diagnostics.edges_b,
+        diagnostics.invalid_transitions,
+        diagnostics.pullups_ab & 1U,
+        (diagnostics.pullups_ab >> 1) & 1U);
+    uart_send(output);
+}
+
+static void execute_command(void)
+{
+    uint8_t requested_pwm;
+    command_buffer[command_length] = '\0';
+
+    if (strcmp(command_buffer, "STATUS") == 0) {
+        send_firmware_status();
+        return;
+    }
+
+    if (strcmp(command_buffer, "DIAG") == 0) {
+        /* Diagnostico sempre realizado com a saida do motor desligada. */
+        motor_set(0);
+        send_encoder_diagnostics();
+        return;
+    }
+
+    if (strcmp(command_buffer, "PING") == 0) {
+        /* Mantem a indicacao de conexao mesmo com o motor parado.
+         * Nao renova o timeout de PWM nem altera o acionamento. */
+        connection_led_refresh(timebase_ms());
+        return;
+    }
+
+    if (strcmp(command_buffer, "DISCONNECT") == 0) {
+        motor_set(0);
+        connection_led_disconnect();
+        return;
+    }
+
+    if (command_parse(command_buffer, &requested_pwm)) {
+#if RESEARCH_MODE
+        if (requested_pwm > RESEARCH_MAX_PWM || (requested_pwm > 0 && research_current_trip)) {
+            motor_set(0);
+            send_firmware_status();
+            return;
+        }
+#endif
+        motor_set(requested_pwm);
+        connection_led_refresh(timebase_ms());
+    } else {
+        /* Um comando invalido interrompe o acionamento. */
+        motor_set(0);
+        connection_led_disconnect();
+    }
+}
+
+static void receive_commands(void)
+{
+    char received_byte;
+
+    if (uart_take_error()) {
+        motor_set(0);
+        connection_led_disconnect();
+        command_length = 0;
+        discarding_command = 1;
+    }
+
+    /* Limitar a leitura permite atender os sensores mesmo com muito trafego. */
+    for (uint8_t bytes_read = 0; bytes_read < MAX_BYTES_PER_LOOP; ++bytes_read) {
+        if (!uart_read(&received_byte)) {
+            break;
+        }
+
+        if (received_byte == '\n') {
+            if (!discarding_command && command_length > 0) {
+                execute_command();
+            }
+            command_length = 0;
+            discarding_command = 0;
+            continue;
+        }
+
+        if (received_byte == '\r' || discarding_command) {
+            continue;
+        }
+
+        uint8_t invalid_character = received_byte < 32 || received_byte > 126;
+        uint8_t buffer_full = command_length >= COMMAND_BUFFER_SIZE - 1;
+        if (invalid_character || buffer_full) {
+            motor_set(0);
+            connection_led_disconnect();
+            /* Ignorar o restante desta linha; a proxima comeca normalmente. */
+            discarding_command = 1;
+            continue;
+        }
+
+        command_buffer[command_length] = received_byte;
+        ++command_length;
+    }
+}
+
+static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t encoder_count, int32_t encoder_delta)
+{
+    char telemetry_buffer[TELEMETRY_BUFFER_SIZE];
+    uint16_t adc_reading = current_adc();
+#if RESEARCH_MODE
+    if (!research_current_trip && (adc_reading < RESEARCH_ADC_MIN || adc_reading > RESEARCH_ADC_MAX)) {
+        research_current_trip = 1;
+        motor_set(0);
+        send_firmware_status();
+    }
+#endif
+
+    /* Ordem: identificacao, versao, tempo, intervalo, encoder, delta, ADC, PWM, CPR.
+     * PSTR guarda o formato na Flash. No Nano, a RAM disponivel e de apenas 2 KB.
+     * O Python converte os inteiros para graus, RPM e amperes. */
+    snprintf_P(telemetry_buffer, sizeof(telemetry_buffer),
+        PSTR("MOTOR,1,%lu,%lu,%ld,%ld,%u,%u,%lu\n"),
+        (unsigned long)now_ms,
+        (unsigned long)elapsed_ms,
+        (long)(int32_t)encoder_count,
+        (long)encoder_delta,
+        adc_reading,
+        motor_pwm(),
+        (unsigned long)ENCODER_CPR);
+
+    uart_send(telemetry_buffer);
+}
+
+int main(void)
+{
+    uint32_t previous_status_ms = (uint32_t)-1000;
+    uint32_t previous_sample_ms = 0;
+    uint32_t previous_encoder_count = 0;
+
+    cli(); /* Configurar o hardware antes de permitir interrupcoes. */
+    connection_led_init();
+    motor_init();
+    sensors_init();
+    uart_init();
+    timebase_init();
+    sei();
+
+    for (;;) {
+        receive_commands();
+
+        uint32_t now_ms = timebase_ms();
+        connection_led_update(now_ms);
+        if ((uint32_t)(now_ms - previous_status_ms) >= 1000) {
+            send_firmware_status();
+            previous_status_ms = now_ms;
+        }
+        /* Subtracao sem sinal tambem funciona quando o relogio volta a zero. */
+        uint32_t elapsed_ms = now_ms - previous_sample_ms;
+        if (elapsed_ms < SAMPLE_PERIOD_MS) {
+            continue;
+        }
+
+        uint32_t encoder_count = encoder_snapshot();
+        int32_t encoder_delta = (int32_t)(encoder_count - previous_encoder_count);
+        previous_sample_ms = now_ms;
+        previous_encoder_count = encoder_count;
+
+        send_measurements(now_ms, elapsed_ms, encoder_count, encoder_delta);
+    }
+}
+```
+
+### 19.20. `dashboard/requirements.txt`
+
+Dependências Python do painel e dos gráficos.
+
+```text
+pyserial>=3.5,<4
+matplotlib>=3.6,<4
+```
+
+### 19.21. `dashboard/requirements-plot.txt`
+
+Dependência suficiente para plotar arquivos sem o painel.
+
+```text
+# Graficos ao vivo no painel e visualizacao/exportacao de CSVs.
+matplotlib>=3.6,<4
+```
+
+### 19.22. `dashboard/protocol.py`
+
+Validação dos campos e conversões em unidades físicas.
+
+```python
+"""Validacao da telemetria e conversoes para unidades fisicas.
+
+Linha: MOTOR,1,tempo_ms,intervalo_ms,contagem,delta,adc,pwm,cpr
+Os nomes curtos do dicionario correspondem aos campos enviados pelo firmware.
+"""
+import math
+
+UINT32_MAX = 0xFFFFFFFF
+INT32_MIN = -0x80000000
+INT32_MAX = 0x7FFFFFFF
+ADC_MAX = 1023
+PWM_MAX = 255
 
 
-## 24. Corrigir o sinal sem inverter a ponte e liberar PWM completo
+def decode_line(line):
+    """Converte uma linha completa em uma amostra; rejeita campos invalidos."""
+    fields = line.decode('ascii').strip().split(',')
+    if len(fields) != 9 or fields[:2] != ['MOTOR', '1']:
+        raise ValueError('Telemetria MOTOR,1 esperada')
 
-Consulte [CORRECAO_PWM_E_SENTIDO.md](docs/CORRECAO_PWM_E_SENTIDO.md) para as
-alteracoes posteriores aos ensaios. O sentido fisico validado usa IN1 alto/IN2
-baixo; o sinal e corrigido por `ENCODER_SIGN=-1`. O firmware normal atual permite
-0..255 e anuncia o limite ao painel por STATUS. O modo de pesquisa e separado.
-O documento inclui os comandos para compilar/gravar, verificacoes e o estado
-atual, sem alterar os CSVs historicos.
+    field_names = ('t', 'dt', 'enc', 'delta', 'adc', 'pwm', 'cpr')
+    measurement = dict(zip(field_names, map(int, fields[2:])))
+    validate_measurement(measurement)
 
+    counts_per_revolution = measurement['cpr']
+    position_counts = measurement['enc'] % counts_per_revolution
+    elapsed_ms = measurement['dt']
+    delta_counts = measurement['delta']
 
-## 25. Preservar a amostragem de 10 ms e ampliar o transitorio
-
-O procedimento completo esta em [AMOSTRAGEM_E_TRANSITORIO.md](docs/AMOSTRAGEM_E_TRANSITORIO.md),
-com um grafico de dados reais e as verificacoes executadas.
-
-Para refazer: em `dashboard/csv_recorder.py`, retire a selecao obrigatoria de
-100 ms e grave cada amostra recebida com seu instante real. O padrao atual e
-`interval_ms=None`; valores inteiros permitem decimacao explicita em ferramentas
-antigas. Acrescente `intervalo_amostra_ms` e `encoder_delta` ao cabecalho e a linha.
-Nao preencha falhas com amostras inventadas. Em `app.py`, indique a taxa anunciada
-pelo firmware e mantenha a gravacao dentro do processamento de cada linha serial.
-
-Em `plot_csv.py`, detecte o intervalo predominante pelos tempos do CSV para
-interromper curvas nas lacunas. Localize mudancas de `pwm_aplicado`, recorte as
-amostras ao redor da mudanca e subtraia o instante dessa amostra do eixo de tempo.
-O argumento `--degrau 2 --antes 0.2 --depois 0.8` exibe um desses recortes.
-O firmware atual ja usa `SAMPLE_PERIOD_MS=10UL`; esta correcao nao exige regravacao.
-Reinicie o painel e grave um CSV novo: arquivos antigos de 100 ms nao recuperam
-os pontos descartados. Esta secao substitui os intervalos antigos descritos
-nas secoes de implementacao inicial do CSV e dos graficos.
+    measurement['angle'] = position_counts * 360 / counts_per_revolution
+    measurement['rpm'] = delta_counts * 60000 / (elapsed_ms * counts_per_revolution)
+    return measurement
 
 
-## 26. Adicionar o grafico em tempo real
+def validate_measurement(measurement):
+    """Confere os limites dos inteiros e evita divisoes por zero."""
+    valid_time = 0 <= measurement['t'] <= UINT32_MAX
+    valid_interval = 1 <= measurement['dt'] <= UINT32_MAX
+    valid_encoder = INT32_MIN <= measurement['enc'] <= INT32_MAX
+    valid_delta = INT32_MIN <= measurement['delta'] <= INT32_MAX
+    valid_adc = 0 <= measurement['adc'] <= ADC_MAX
+    valid_pwm = 0 <= measurement['pwm'] <= PWM_MAX
+    valid_resolution = 1 <= measurement['cpr'] <= UINT32_MAX
 
-O modulo `dashboard/live_plot.py` separa o historico (`LiveSamples`) da janela
-Tkinter com Matplotlib (`LivePlot`). Instale `matplotlib` junto com `pyserial`
-pelo arquivo `dashboard/requirements.txt`.
-
-Em `app.py`, crie o historico ao iniciar o painel. Dentro de
-`process_telemetry_line()`, depois de registrar a amostra no CSV, acrescente
-seu tempo, PWM enviado/aplicado, RPM e corrente no historico. Use a calibracao
-fixada no gravador enquanto ele estiver ativo. A funcao
-`read_current_calibration()` e compartilhada para manter a mesma conversao.
-
-Adicione o botao que abre a janela com tres eixos e uma barra de zoom. Um
-`after(100, ...)` atualiza as curvas usando todos os pontos da janela temporal;
-nao desenhe a cada linha da serial. Mantenha a coleta independente da pausa
-da visualizacao. Ao comecar um CSV, limpe o historico para alinhar os tempos.
-Fechar a janela cancela seu temporizador; fechar o painel tambem fecha a janela.
-
-O [registro de amostragem](docs/AMOSTRAGEM_E_TRANSITORIO.md#visualizacao-em-tempo-real-no-painel)
-inclui o print do teste com dados simulados e a comparacao numerica com o CSV.
+    if not all((valid_time, valid_interval, valid_encoder, valid_delta,
+                valid_adc, valid_pwm, valid_resolution)):
+        raise ValueError('Telemetria fora da faixa')
 
 
-## 27. Sobrepor RPM e PWM com unidades independentes
+def current_amperes(adc, vref, zero, sensitivity):
+    """I = (tensao medida - tensao sem corrente) / sensibilidade em V/A."""
+    calibration_is_finite = all(
+        math.isfinite(value) for value in (vref, zero, sensitivity)
+    )
+    if not calibration_is_finite or vref <= 0 or sensitivity <= 0:
+        raise ValueError('Vref e sensibilidade devem ser positivas e finitas')
 
-Em `dashboard/live_plot.py` e `dashboard/plot_csv.py`, crie apenas dois paineis
-verticais com tempo compartilhado. Use o painel superior para RPM e crie nele
-um segundo eixo com `pwm_axis = rpm_axis.twinx()`. Desenhe os dois PWM nesse eixo
-direito, mantendo sua escala de 0 a 255, e a rotacao no eixo esquerdo. A corrente
-permanece no painel inferior. Combine as tres linhas na legenda e identifique
-unidades e cores dos eixos para evitar confusao entre as escalas.
+    sensor_voltage = adc * vref / ADC_MAX
+    voltage_above_zero = sensor_voltage - zero
+    return voltage_above_zero / sensitivity
 
-Na atualizacao ao vivo, ajuste automaticamente a escala de RPM e corrente,
-preservando a escala fixa de PWM. O historico, a conversao de corrente, a
-resolucao temporal e a gravacao CSV continuam com o mesmo funcionamento.
-O [registro de amostragem](docs/AMOSTRAGEM_E_TRANSITORIO.md#rpm-e-pwm-sobrepostos)
-mostra a figura exportada e as verificacoes. Quando implementar PID, acrescente
-a referencia de RPM ao eixo esquerdo para comparar referencia e velocidade.
+
+def decode_firmware_status(line):
+    """Configuracao/falha enviada pelo Nano; nao altera o formato do CSV."""
+    fields = line.decode('ascii').strip().split(',')
+    if len(fields) != 9 or fields[:2] != ['STATUS', '1']:
+        raise ValueError('STATUS,1 esperado')
+    names = ('pwm_max', 'research', 'current_trip', 'encoder_sign',
+             'motor_direction', 'sample_ms', 'timeout_ms')
+    status = dict(zip(names, map(int, fields[2:])))
+    if not (1 <= status['pwm_max'] <= 255
+            and status['research'] in (0, 1) and status['current_trip'] in (0, 1)
+            and status['encoder_sign'] in (-1, 1) and status['motor_direction'] in (-1, 1)
+            and 1 <= status['sample_ms'] <= UINT32_MAX
+            and 1 <= status['timeout_ms'] <= 65535):
+        raise ValueError('Configuracao do firmware invalida')
+    return status
+```
+
+### 19.23. `dashboard/csv_recorder.py`
+
+Registro de todas as amostras e calibração fixa.
+
+```python
+"""Grava todas as amostras recebidas; usa o tempo real do Arduino."""
+import csv
+
+from protocol import current_amperes
+
+SAMPLE_INTERVAL_MS = None  # None: preservar a taxa real; inteiro: decimacao opcional.
+CSV_COLUMNS = (
+    'tempo_s', 'tempo_arduino_ms', 'pwm_enviado', 'pwm_aplicado',
+    'corrente_adc', 'tensao_sensor_v', 'corrente_a',
+    'encoder_contagens', 'angulo_graus', 'velocidade_rpm',
+    'intervalo_amostra_ms', 'encoder_delta',
+)
+
+
+class CsvRecorder:
+    def __init__(self, path, calibration=None, vref=None, interval_ms=SAMPLE_INTERVAL_MS):
+        if interval_ms is not None and (type(interval_ms) is not int or interval_ms <= 0):
+            raise ValueError("O intervalo deve ser None ou um inteiro positivo em ms.")
+        self.interval_ms = interval_ms
+        # A calibracao e fixada no inicio para manter a mesma escala no arquivo.
+        self.calibration = calibration
+        self.vref = vref
+        self.rows_written = 0
+        self.previous_time_ms = None
+        self.elapsed_ms = 0
+        self.next_sample_ms = 0
+        self.file = open(path, 'w', newline='', encoding='utf-8')
+        try:
+            self.writer = csv.writer(self.file)
+            self.writer.writerow(CSV_COLUMNS)
+            self.file.flush()
+        except Exception:
+            self.file.close()
+            raise
+
+    def record(self, measurement, sent_pwm):
+        now_ms = measurement['t']
+        if self.previous_time_ms is not None:
+            elapsed = (now_ms - self.previous_time_ms) & 0xffffffff
+            if elapsed >= 0x80000000:
+                raise ValueError('Relogio do Arduino reiniciou; inicie outro arquivo.')
+            if elapsed == 0:
+                return False  # Nao repetir a mesma amostra no mesmo instante.
+            self.elapsed_ms += elapsed
+        self.previous_time_ms = now_ms
+
+        if self.interval_ms is not None and self.elapsed_ms < self.next_sample_ms:
+            return False
+
+        # Em uma falha de comunicacao, manter o tempo real e nao inventar linhas.
+        if self.interval_ms is not None:
+            self.next_sample_ms = (self.elapsed_ms // self.interval_ms + 1) * self.interval_ms
+        voltage = ''
+        amps = ''
+        if self.vref is not None:
+            voltage = f'{measurement["adc"] * self.vref / 1023:.6f}'
+        if self.calibration is not None:
+            amps = f'{current_amperes(measurement["adc"], *self.calibration):.6f}'
+        self.writer.writerow((
+            f'{self.elapsed_ms / 1000:.3f}', now_ms, sent_pwm, measurement['pwm'],
+            measurement['adc'], voltage, amps, measurement['enc'],
+            f'{measurement["angle"]:.6f}', f'{measurement["rpm"]:.6f}',
+            measurement['dt'], measurement['delta'],
+        ))
+        self.file.flush()
+        self.rows_written += 1
+        return True
+
+    def close(self):
+        self.file.close()
+```
+
+### 19.24. `dashboard/live_plot.py`
+
+Histórico, RPM/PWM sobrepostos e corrente embaixo.
+
+```python
+"""Grafico ao vivo: guarda as amostras e redesenha em ritmo separado da serial."""
+from collections import deque
+import math
+import tkinter as tk
+from tkinter import ttk
+
+
+class LiveSamples:
+    """Historico limitado em memoria, com o relogio real do Arduino."""
+    def __init__(self):
+        self.rows = deque(maxlen=5000)
+        self.previous_ms = None
+        self.elapsed_ms = 0
+
+    def clear(self):
+        self.rows.clear()
+        self.previous_ms = None
+        self.elapsed_ms = 0
+
+    def append(self, measurement, sent_pwm, current):
+        timestamp = measurement['t']
+        if self.previous_ms is not None:
+            interval = (timestamp - self.previous_ms) & 0xffffffff
+            if interval == 0:
+                return
+            if interval >= 0x80000000:
+                self.clear()  # A placa reiniciou: comecar outra linha do tempo.
+            else:
+                self.elapsed_ms += interval
+        self.previous_ms = timestamp
+        self.rows.append((self.elapsed_ms / 1000, sent_pwm, measurement['pwm'],
+                          measurement['rpm'], current, measurement['dt'] / 1000))
+
+    def window(self, seconds):
+        """Retorna pontos reais, interrompendo linhas onde faltam amostras."""
+        if not self.rows:
+            return []
+        start = self.rows[-1][0] - seconds
+        result = []
+        previous = None
+        for row in self.rows:
+            if row[0] < start:
+                continue
+            if previous is not None and row[0] - previous[0] > 1.5 * row[5] + 1e-9:
+                result.append((previous[0] + previous[5],) + (math.nan,) * 5)
+            result.append(row)
+            previous = row
+        return result
+
+
+class LivePlot(tk.Toplevel):
+    """Janela independente: fechar ou pausar o desenho nao altera a aquisicao."""
+    def __init__(self, parent, samples):
+        # Importacao tardia: o controle do motor funciona sem Matplotlib.
+        from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+        from matplotlib.figure import Figure
+
+        super().__init__(parent)
+        self.title('Motor DC — gráfico em tempo real')
+        self.geometry('920x740')
+        self.minsize(680, 540)
+        self.samples = samples
+        self.paused = False
+        self.dirty = True
+        self.after_id = None
+        self.seconds = tk.StringVar(value='5')
+
+        actions = ttk.Frame(self, padding=10)
+        actions.pack(fill='x')
+        ttk.Label(actions, text='Janela (s)').pack(side='left')
+        selector = ttk.Combobox(actions, textvariable=self.seconds,
+                                values=('1', '2', '5', '10'), width=5, state='readonly')
+        selector.pack(side='left', padx=8)
+        selector.bind('<<ComboboxSelected>>', lambda event: self.request_draw())
+        self.pause_button = ttk.Button(actions, text='Pausar visualização', command=self.toggle_pause)
+        self.pause_button.pack(side='left')
+        ttk.Label(actions, text='Pausar o gráfico mantém a gravação CSV.').pack(side='right')
+
+        figure = Figure(figsize=(9, 6), dpi=100, layout='constrained')
+        rpm_axis, current_axis = figure.subplots(2, 1, sharex=True)
+        pwm_axis = rpm_axis.twinx()
+        # PWM e RPM compartilham o tempo, mas mantem suas unidades e escalas.
+        self.axes = (pwm_axis, rpm_axis, current_axis)
+        for axis, label in ((rpm_axis, 'Rotação (RPM)'), (current_axis, 'Corrente (A)')):
+            axis.set_ylabel(label)
+            axis.grid(True, color='#dddddd', linewidth=.6)
+            axis.spines[['top', 'right']].set_visible(False)
+        rpm_axis.set_title('Rotação e comando aplicado', loc='left', fontsize=10)
+        rpm_axis.yaxis.label.set_color('#26734d')
+        rpm_axis.tick_params(axis='y', colors='#26734d')
+        pwm_axis.set_ylabel('PWM (0–255)', color='#1f77b4')
+        pwm_axis.tick_params(axis='y', colors='#1f77b4')
+        pwm_axis.spines['top'].set_visible(False)
+        self.lines = [
+            pwm_axis.step([], [], where='post', label='PWM enviado', color='#1f77b4')[0],
+            pwm_axis.step([], [], where='post', label='PWM aplicado', color='#d97706', linestyle='--')[0],
+            rpm_axis.plot([], [], label='Rotação', color='#26734d', marker='.', markersize=3, linewidth=1)[0],
+            current_axis.plot([], [], color='#b63636', marker='.', markersize=3, linewidth=1)[0],
+        ]
+        rpm_axis.legend(handles=self.lines[:3], loc='upper left', frameon=True, facecolor='white',
+                        edgecolor='none', framealpha=.95, ncol=3, fontsize=9)
+        pwm_axis.set_ylim(-8, 263)
+        current_axis.set_xlabel('Tempo do ensaio (s)')
+        self.current_note = current_axis.text(.5, .5, 'Preencha a calibração para visualizar amperes.',
+                                             ha='center', transform=current_axis.transAxes)
+        self.canvas = FigureCanvasTkAgg(figure, master=self)
+        toolbar = NavigationToolbar2Tk(self.canvas, self, pack_toolbar=False)
+        toolbar.pack(side='bottom', fill='x')
+        self.canvas.get_tk_widget().pack(fill='both', expand=True)
+        ttk.Label(self, text='Todas as amostras recebidas · desenho até 10 vezes/s · ao iniciar CSV, tempo volta a zero',
+                  padding=(10, 4)).pack(side='bottom', fill='x')
+        self.protocol('WM_DELETE_WINDOW', self.close)
+        self.refresh()
+
+    def request_draw(self):
+        self.dirty = True
+
+    def toggle_pause(self):
+        self.paused = not self.paused
+        self.pause_button.configure(text='Retomar visualização' if self.paused else 'Pausar visualização')
+        self.dirty = True
+
+    def refresh(self):
+        if not self.paused:
+            rows = self.samples.window(float(self.seconds.get()))
+            # Sem dados novos, conservar tambem o zoom manual da barra de ferramentas.
+            if rows and (self.dirty or rows[-1] != getattr(self, 'last_row', None)):
+                times = [row[0] for row in rows]
+                for column, line in enumerate(self.lines, start=1):
+                    line.set_data(times, [row[column] for row in rows])
+                end = rows[-1][0]
+                self.axes[0].set_xlim(max(0, end-float(self.seconds.get())), max(end, .01))
+                for axis in self.axes[1:]:
+                    axis.relim()
+                    axis.autoscale_view(scalex=False)
+                self.current_note.set_visible(not any(math.isfinite(row[4]) for row in rows))
+                self.last_row = rows[-1]
+                self.dirty = False
+                self.canvas.draw_idle()
+        self.after_id = self.after(100, self.refresh)
+
+    def close(self):
+        if self.after_id is not None:
+            self.after_cancel(self.after_id)
+        self.destroy()
+```
+
+### 19.25. `dashboard/app.py`
+
+Painel completo; callbacks coordenam serial, arquivo e gráficos.
+
+```python
+"""Painel de PWM manual.
+
+Fluxo: abrir a serial -> receber telemetria -> liberar Iniciar -> repetir PWM.
+O Tkinter chama poll() periodicamente, sem uma thread adicional.
+"""
+import time
+import math
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+
+import serial
+from serial.tools import list_ports
+from protocol import decode_line, current_amperes, decode_firmware_status
+from csv_recorder import CsvRecorder
+from live_plot import LiveSamples, LivePlot
+
+SERIAL_BAUD = 115200
+POLL_INTERVAL_MS = 20
+COMMAND_INTERVAL_SECONDS = 0.1
+TELEMETRY_TIMEOUT_SECONDS = 1.0
+MAX_SERIAL_READ_BYTES = 2048
+MAX_TELEMETRY_LINE_BYTES = 160
+
+
+class Dashboard(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title('Motor DC — PWM manual')
+        self.geometry('680x770')
+        self.minsize(620, 760)
+        self.connection = None
+        self.firmware_info = None
+        self.running = False
+        self.last_sent_pwm = 0
+        self.recorder = None
+        self.live_samples = LiveSamples()
+        self.live_plot = None
+        self.last_telemetry_at = 0
+        self.last_command_at = 0
+        self.receive_buffer = bytearray()
+        self.discarding_line = False
+        self.latest_measurement = None
+        self.status = tk.StringVar(value='Selecione a porta e conecte.')
+        self.pwm = tk.IntVar(value=0)
+        measurement_names = ('current', 'angle', 'rpm', 'adc', 'applied')
+        self.values = {
+            name: tk.StringVar(value='—') for name in measurement_names
+        }
+        self.control_description = tk.StringVar(value='PWM desejado (aguardando placa)')
+        self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
+        self.link_description = tk.StringVar(value='115200 baud · 8N1')
+        self.connection_state = tk.StringVar(value='DESCONECTADO')
+        self.recording_status = tk.StringVar(value='Gravação parada · todas as amostras')
+        self.current_note = tk.StringVar(value='Preencha a calibração abaixo')
+        self.build_ui()
+        self.pwm.trace_add('write', self.update_pwm_description)
+        self.refresh_ports()
+        self.protocol('WM_DELETE_WINDOW', self.close)
+        self.poll_id = self.after(POLL_INTERVAL_MS, self.poll)
+
+    def build_ui(self):
+        """Interface compacta com controles padrao e secoes bem delimitadas."""
+        page = ttk.Frame(self, padding=16)
+        page.pack(fill='both', expand=True)
+        page.columnconfigure(0, weight=1)
+        page.rowconfigure(5, weight=1)
+
+        self.build_connection_section(page)
+        self.build_measurement_section(page)
+        self.build_control_section(page)
+        self.build_calibration_section(page)
+        self.build_recording_section(page)
+
+        ttk.Separator(page).grid(row=6, column=0, sticky='ew', pady=(12, 8))
+        self.status_label = ttk.Label(page, textvariable=self.status, wraplength=600)
+        self.status_label.grid(row=7, column=0, sticky='w')
+        page.bind('<Configure>', self.resize_status_text)
+
+    def resize_status_text(self, event):
+        self.status_label.configure(wraplength=max(200, event.width - 32))
+
+    def build_connection_section(self, page):
+        section = ttk.LabelFrame(page, text='Conexão', padding=10)
+        section.grid(row=0, column=0, sticky='ew', pady=(0, 10))
+        section.columnconfigure(1, weight=1)
+        ttk.Label(section, text='Porta').grid(row=0, column=0, padx=(0, 8))
+        self.port = ttk.Combobox(section, width=22)
+        self.port.grid(row=0, column=1, sticky='ew', padx=(0, 8))
+        ttk.Button(section, text='Atualizar', command=self.refresh_ports).grid(
+            row=0, column=2, padx=(0, 8)
+        )
+        self.connect_button = ttk.Button(
+            section, text='Conectar', command=self.toggle_connection
+        )
+        self.connect_button.grid(row=0, column=3)
+        ttk.Label(section, textvariable=self.link_description).grid(
+            row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
+        )
+        ttk.Label(section, textvariable=self.connection_state).grid(
+            row=1, column=2, columnspan=2, sticky='e', pady=(8, 0)
+        )
+
+    def build_measurement_section(self, page):
+        section = ttk.LabelFrame(page, text='Medições', padding=10)
+        section.grid(row=1, column=0, sticky='ew', pady=(0, 10))
+        section.columnconfigure(1, weight=1)
+        measurements = (
+            ('current', 'Corrente', 'A'),
+            ('angle', 'Ângulo', '°'),
+            ('rpm', 'Velocidade', 'RPM'),
+            ('applied', 'PWM aplicado', ''),
+            ('adc', 'Entrada do sensor', ''),
+        )
+        for row, (key, label, unit) in enumerate(measurements):
+            ttk.Label(section, text=label, width=20).grid(
+                row=row, column=0, sticky='w', pady=4
+            )
+            ttk.Label(section, textvariable=self.values[key], anchor='e').grid(
+                row=row, column=1, sticky='ew', padx=(12, 10), pady=4
+            )
+            ttk.Label(section, text=unit, width=4).grid(
+                row=row, column=2, sticky='w', pady=4
+            )
+
+    def build_control_section(self, page):
+        section = ttk.LabelFrame(page, text='Controle manual de PWM', padding=10)
+        section.grid(row=2, column=0, sticky='ew', pady=(0, 10))
+        section.columnconfigure(0, weight=1)
+        ttk.Label(section, textvariable=self.control_description).grid(row=0, column=0, sticky='w')
+        ttk.Label(section, textvariable=self.pwm_description).grid(
+            row=0, column=1, sticky='e'
+        )
+        self.slider = tk.Scale(
+            section, from_=0, to=255, orient='horizontal', variable=self.pwm,
+            showvalue=False, resolution=1, tickinterval=51,
+            highlightthickness=0, state='disabled',
+        )
+        self.slider.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(4, 8))
+        actions = ttk.Frame(section)
+        actions.grid(row=2, column=0, columnspan=2, sticky='e')
+        self.start_button = ttk.Button(
+            actions, text='Iniciar', command=self.start, state='disabled'
+        )
+        self.start_button.pack(side='left', padx=(0, 8))
+        ttk.Button(actions, text='PARAR', command=self.stop).pack(side='left')
+
+    def build_calibration_section(self, page):
+        section = ttk.LabelFrame(page, text='Calibração da corrente', padding=10)
+        section.grid(row=3, column=0, sticky='ew')
+        self.calibration = {}
+        self.calibration_entries = []
+        fields = (
+            ('vref', 'Referência ADC (V)', '5.0'),
+            ('zero', 'Zero (V)', ''),
+            ('sensitivity', 'Sensibilidade (V/A)', ''),
+        )
+        for column, (key, label, default) in enumerate(fields):
+            section.columnconfigure(column, weight=1, uniform='calibration')
+            field = ttk.Frame(section)
+            field.grid(row=0, column=column, sticky='ew',
+                       padx=(0 if column == 0 else 6, 0 if column == 2 else 6))
+            ttk.Label(field, text=label).pack(anchor='w')
+            field_value = tk.StringVar(value=default)
+            entry = ttk.Entry(field, textvariable=field_value, width=12)
+            entry.pack(fill='x', pady=(5, 0))
+            self.calibration_entries.append(entry)
+            self.calibration[key] = field_value
+        ttk.Label(section, textvariable=self.current_note, wraplength=560).grid(
+            row=1, column=0, columnspan=3, sticky='w', pady=(8, 0)
+        )
+
+    def build_recording_section(self, page):
+        section = ttk.Frame(page)
+        section.grid(row=4, column=0, sticky='ew', pady=(12, 0))
+        section.columnconfigure(1, weight=1)
+        self.record_button = ttk.Button(
+            section, text='Gravar CSV', command=self.toggle_recording
+        )
+        self.record_button.grid(row=0, column=0, sticky='w', padx=(0, 12))
+        ttk.Label(section, textvariable=self.recording_status, wraplength=410).grid(
+            row=0, column=1, sticky='w'
+        )
+        ttk.Button(section, text='Gráfico em tempo real', command=self.open_live_plot).grid(
+            row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
+        )
+
+    def open_live_plot(self):
+        if self.live_plot is not None and self.live_plot.winfo_exists():
+            self.live_plot.deiconify()
+            self.live_plot.lift()
+            return
+        try:
+            self.live_plot = LivePlot(self, self.live_samples)
+        except ImportError:
+            messagebox.showerror(
+                'Gráfico em tempo real',
+                'Instale as dependências no ambiente do painel:\n'
+                'python3 -m pip install -r dashboard/requirements.txt', parent=self,
+            )
+
+    def read_current_calibration(self):
+        """Mesma calibracao para o CSV e as curvas ao vivo."""
+        calibration = None
+        vref = None
+        try:
+            vref = float(self.calibration['vref'].get().replace(',', '.'))
+            if not math.isfinite(vref) or vref <= 0:
+                vref = None
+            zero = float(self.calibration['zero'].get().replace(',', '.'))
+            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
+            current_amperes(0, vref if vref is not None else 0, zero, sensitivity)
+            calibration = (vref, zero, sensitivity)
+        except ValueError:
+            pass  # ADC continua sendo gravado mesmo sem conversao para amperes.
+
+        return calibration, vref
+
+    def toggle_recording(self):
+        if self.recorder is not None:
+            self.stop_recording()
+            return
+        if (not self.connection or self.latest_measurement is None
+                or time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS):
+            self.recording_status.set('Conecte e aguarde a telemetria antes de gravar.')
+            return
+
+        path = filedialog.asksaveasfilename(
+            parent=self, title='Salvar dados dos sensores',
+            defaultextension='.csv', filetypes=[('Arquivo CSV', '*.csv')],
+            initialfile=time.strftime('motor_%Y%m%d_%H%M%S.csv'),
+        )
+        if not path:
+            return
+
+        calibration, vref = self.read_current_calibration()
+
+        try:
+            self.recorder = CsvRecorder(path, calibration, vref)
+        except OSError as error:
+            self.recording_status.set(f'Erro ao abrir CSV: {error}')
+            return
+        for entry in self.calibration_entries:
+            entry.configure(state='disabled')
+        self.live_samples.clear()  # Primeira linha do grafico e do CSV terao tempo zero.
+        self.record_button.configure(text='Parar gravação')
+        note = ' · sem calibração em A' if calibration is None else ''
+        sample_ms = (self.firmware_info['sample_ms'] if self.firmware_info
+                     else self.latest_measurement['dt'])
+        self.recording_status.set(f'Gravando: {Path(path).name} · {sample_ms} ms · todas{note}')
+
+    def stop_recording(self, message=None):
+        if self.recorder is None:
+            return
+        recorder = self.recorder
+        self.recorder = None
+        try:
+            recorder.close()
+        except OSError as error:
+            message = f'Erro ao fechar CSV: {error}'
+        for entry in self.calibration_entries:
+            entry.configure(state='normal')
+        self.record_button.configure(text='Gravar CSV')
+        self.recording_status.set(
+            message or f'CSV salvo · {recorder.rows_written} linhas gravadas'
+        )
+
+    def update_pwm_description(self, *_):
+        requested_pwm = self.pwm.get()
+        percent = requested_pwm * 100 / 255
+        self.pwm_description.set(f'{requested_pwm} / 255  ·  {percent:.0f}%')
+
+    def update_connection_state(self):
+        if not self.connection:
+            label = 'Desconectado'
+        elif time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS:
+            label = 'Aguardando dados'
+        elif self.running:
+            label = 'Controle ativo'
+        else:
+            label = 'Conectado'
+        self.connection_state.set(label)
+
+    def refresh_ports(self):
+        # As portas USB aparecem primeiro; as portas internas continuam na lista.
+        devices = sorted(
+            list_ports.comports(),
+            key=lambda port: (port.vid is None, port.device),
+        )
+        ports = [port.device for port in devices]
+        self.port['values'] = ports
+        if not self.port.get() and ports:
+            self.port.set(ports[0])
+
+    def send(self, command):
+        """Envia um comando ASCII completo, incluindo a quebra de linha."""
+        payload = (command + '\n').encode('ascii')
+        if self.connection.write(payload) != len(payload):
+            raise OSError('Envio serial incompleto')
+        # Registrar o comando enviado de fato, em vez da posicao da barra.
+        if command.startswith('PWM,'):
+            self.last_sent_pwm = int(command.split(',')[1])
+        elif command in ('STOP', 'DISCONNECT'):
+            self.last_sent_pwm = 0
+
+    def toggle_connection(self):
+        if self.connection:
+            self.disconnect()
+            return
+        try:
+            self.connection = serial.Serial(
+                self.port.get().strip(),
+                baudrate=SERIAL_BAUD,
+                timeout=0,  # Ler apenas os bytes ja disponiveis.
+                write_timeout=0.1,
+            )
+            self.send('STOP')
+            self.send('STATUS')
+        except (OSError, serial.SerialException, ValueError) as exc:
+            self.disconnect(f'Falha ao conectar: {exc}')
+            return
+        self.receive_buffer.clear()
+        self.discarding_line = False
+        self.live_samples.clear()
+        self.last_telemetry_at = 0
+        self.last_command_at = 0
+        self.latest_measurement = None
+        self.firmware_info = None
+        self.slider.configure(state='disabled')
+        self.link_description.set('115200 baud · aguardando configuração')
+        self.connect_button.configure(text='Desconectar')
+        self.status.set('Aguardando firmware simples. O Nano pode reiniciar ao abrir a porta.')
+
+    def start(self):
+        telemetry_is_recent = (
+            self.last_telemetry_at > 0
+            and time.monotonic() - self.last_telemetry_at < TELEMETRY_TIMEOUT_SECONDS
+        )
+        if (self.connection and telemetry_is_recent and self.firmware_info
+                and not self.firmware_info['current_trip']):
+            self.running = True
+            self.last_command_at = 0
+            self.start_button.configure(state='disabled')
+
+    def stop(self):
+        self.running = False
+        self.pwm.set(0)
+        if self.connection:
+            try:
+                self.send('STOP')
+            except (OSError, serial.SerialException) as exc:
+                self.disconnect(f'Falha serial: {exc}')
+        self.status.set('Motor parado; PWM desejado zerado.')
+
+    def disconnect(self, message='Desconectado'):
+        self.stop_recording()
+        self.running = False
+        self.pwm.set(0)
+        if self.connection:
+            try:
+                self.send('DISCONNECT')
+            except (OSError, serial.SerialException):
+                pass
+            self.connection.close()
+        self.connection = None
+        self.firmware_info = None
+        self.slider.configure(state='disabled')
+        self.link_description.set('115200 baud · 8N1')
+        self.control_description.set('PWM desejado (aguardando placa)')
+        self.last_telemetry_at = 0
+        self.latest_measurement = None
+        self.start_button.configure(state='disabled')
+        self.connect_button.configure(text='Conectar')
+        for var in self.values.values():
+            var.set('—')
+        self.current_note.set('Preencha a calibração abaixo')
+        self.status.set(message)
+
+    def measurements(self, data):
+        """Atualiza os indicadores; corrente depende da calibracao preenchida."""
+        self.values['angle'].set(f'{data["angle"]:.2f}')
+        self.values['rpm'].set(f'{data["rpm"]:.2f}')
+        self.values['applied'].set(
+            f'{data["pwm"]} / 255  ·  {data["pwm"] * 100 / 255:.0f}%'
+        )
+        self.values['adc'].set(f'ADC {data["adc"]}')
+        try:
+            vref = float(self.calibration['vref'].get().replace(',', '.'))
+            sensor_voltage = data['adc'] * vref / 1023
+            self.values['adc'].set(f'ADC {data["adc"]}  ·  {sensor_voltage:.3f} V')
+            zero = float(self.calibration['zero'].get().replace(',', '.'))
+            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
+            amps = current_amperes(data['adc'], vref, zero, sensitivity)
+            self.values['current'].set(f'{amps:.3f}')
+            self.current_note.set('Calculada com a calibração informada')
+        except ValueError:
+            self.values['current'].set('—')
+            self.current_note.set('Preencha zero e sensibilidade válidos')
+
+    def receive_telemetry(self):
+        """Acumula fragmentos USB ate receber uma quebra de linha."""
+        received_bytes = self.connection.read(MAX_SERIAL_READ_BYTES)
+        for received_byte in received_bytes:
+            if received_byte == ord('\n'):
+                self.process_telemetry_line()
+                self.receive_buffer.clear()
+                self.discarding_line = False
+                continue
+
+            if self.discarding_line:
+                continue
+
+            self.receive_buffer.append(received_byte)
+            if len(self.receive_buffer) > MAX_TELEMETRY_LINE_BYTES:
+                self.receive_buffer.clear()
+                self.discarding_line = True
+
+    def apply_firmware_status(self, info):
+        """Sincroniza a barra e mostra cortes do firmware sem esconder a causa."""
+        self.firmware_info = info
+        mode = 'Pesquisa' if info['research'] else 'Manual'
+        self.link_description.set(f'115200 baud · {mode} · PWM 0–{info["pwm_max"]}')
+        self.control_description.set(f'PWM desejado (0 a {info["pwm_max"]})')
+        previous_reference = self.pwm.get()
+        self.slider.configure(to=info['pwm_max'], tickinterval=max(1, info['pwm_max']//5))
+        if previous_reference > info['pwm_max']:
+            self.stop()  # Nao transformar uma referencia antiga em movimento inesperado.
+        if info['current_trip']:
+            self.start_button.configure(state='disabled')
+            if self.running:
+                self.stop()
+            self.pwm.set(0)
+            self.slider.configure(state='disabled')
+        else:
+            self.slider.configure(state='normal')
+
+    def process_telemetry_line(self):
+        """Uma linha invalida e ignorada; a proxima pode ser lida normalmente."""
+        if self.discarding_line:
+            return
+
+        if self.receive_buffer.startswith(b'STATUS,'):
+            try:
+                info = decode_firmware_status(bytes(self.receive_buffer))
+            except (ValueError, UnicodeError):
+                return
+            self.apply_firmware_status(info)
+            return
+
+        try:
+            measurement = decode_line(bytes(self.receive_buffer))
+        except (ValueError, UnicodeError):
+            return
+
+        self.latest_measurement = measurement
+        self.last_telemetry_at = time.monotonic()
+        if self.recorder is not None:
+            try:
+                self.recorder.record(measurement, self.last_sent_pwm)
+            except (OSError, ValueError) as error:
+                self.stop_recording(f'Gravação interrompida: {error}')
+        if self.recorder is not None:
+            calibration = self.recorder.calibration
+        else:
+            calibration, _ = self.read_current_calibration()
+        amps = current_amperes(measurement['adc'], *calibration) if calibration else math.nan
+        self.live_samples.append(measurement, self.last_sent_pwm, amps)
+
+    def update_motor_command(self, now, telemetry_is_recent):
+        """Repete PWM em movimento ou PING para manter o LED de conexao aceso."""
+        if self.running and not telemetry_is_recent:
+            self.stop()
+            self.status.set(
+                'Telemetria perdida. Motor parado; pressione Iniciar para retomar.'
+            )
+
+        elapsed_since_send = now - self.last_command_at
+        if telemetry_is_recent and elapsed_since_send >= COMMAND_INTERVAL_SECONDS:
+            if self.running:
+                self.send(f'PWM,{self.pwm.get()}')
+            else:
+                self.send('PING')
+            self.last_command_at = now
+
+    def poll(self):
+        """Executa um ciclo curto e agenda o proximo, sem bloquear a interface."""
+        try:
+            if self.connection:
+                self.receive_telemetry()
+
+                now = time.monotonic()
+                telemetry_is_recent = (
+                    self.last_telemetry_at > 0
+                    and now - self.last_telemetry_at < TELEMETRY_TIMEOUT_SECONDS
+                )
+                if not telemetry_is_recent and self.recorder is not None:
+                    self.stop_recording('CSV encerrado: telemetria interrompida.')
+                self.update_motor_command(now, telemetry_is_recent)
+
+                can_start = (telemetry_is_recent and self.firmware_info is not None
+                             and not self.firmware_info['current_trip'] and not self.running)
+                self.start_button.configure(
+                    state='normal' if can_start else 'disabled'
+                )
+                if self.latest_measurement:
+                    self.measurements(self.latest_measurement)
+
+                if telemetry_is_recent:
+                    if self.firmware_info and self.firmware_info['current_trip']:
+                        self.status.set('Corte por corrente do firmware. Desconecte e reconecte para reiniciar a placa.')
+                    elif self.firmware_info is None:
+                        self.status.set('Telemetria recebida; aguardando limites do firmware atualizado.')
+                    elif self.running:
+                        self.status.set('PWM manual ativo')
+                    else:
+                        self.status.set(
+                            'Conectado. Ajuste o PWM e pressione Iniciar.'
+                        )
+        except (OSError, serial.SerialException) as error:
+            self.disconnect(f'Conexão perdida: {error}')
+        finally:
+            self.update_connection_state()
+            # Mesmo sem conexao, o Tkinter precisa continuar atendendo a tela.
+            self.poll_id = self.after(POLL_INTERVAL_MS, self.poll)
+
+    def close(self):
+        self.after_cancel(self.poll_id)
+        self.disconnect()
+        if self.live_plot is not None and self.live_plot.winfo_exists():
+            self.live_plot.close()
+        self.destroy()
+
+
+if __name__ == '__main__':
+    Dashboard().mainloop()
+```
+
+### 19.26. `dashboard/plot_csv.py`
+
+Gráficos completos, recorte e exportação do transitório.
+
+```python
+"""Plota o ensaio do motor: PWM, rotacao e corrente em funcao do tempo.
+
+Exemplos, a partir da raiz do projeto:
+    python dashboard/plot_csv.py dados/ensaio.csv
+    python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png
+    python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png --sem-janela
+
+Sem caminho, abre uma janela para selecionar o CSV. Nao acessa a serial.
+"""
+import argparse
+import csv
+from collections import Counter
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class ExperimentData:
+    time_s: list = field(default_factory=list)
+    sent_pwm: list = field(default_factory=list)
+    applied_pwm: list = field(default_factory=list)
+    speed_rpm: list = field(default_factory=list)
+    current_a: list = field(default_factory=list)
+
+
+REQUIRED_COLUMNS = (
+    'tempo_s', 'pwm_enviado', 'pwm_aplicado', 'velocidade_rpm', 'corrente_a',
+)
+
+
+def read_number(row, column, line_number):
+    try:
+        value = float(row[column])
+    except (ValueError, TypeError):
+        raise ValueError(f'Linha {line_number}: valor invalido em {column}.') from None
+    if not math.isfinite(value):
+        raise ValueError(f'Linha {line_number}: valor nao finito em {column}.')
+    return value
+
+
+def read_csv(path):
+    """Le o formato gravado pelo app. Corrente vazia significa dado ausente."""
+    data = ExperimentData()
+    with Path(path).open(newline='', encoding='utf-8-sig') as file:
+        reader = csv.DictReader(file)
+        missing = set(REQUIRED_COLUMNS) - set(reader.fieldnames or ())
+        if missing:
+            raise ValueError('Colunas ausentes: ' + ', '.join(sorted(missing)))
+
+        for row in reader:
+            line_number = reader.line_num
+            time_s = read_number(row, 'tempo_s', line_number)
+            sent_pwm = read_number(row, 'pwm_enviado', line_number)
+            applied_pwm = read_number(row, 'pwm_aplicado', line_number)
+            speed_rpm = read_number(row, 'velocidade_rpm', line_number)
+            current_text = row.get('corrente_a')
+            if current_text is None:
+                raise ValueError(f'Linha {line_number}: linha incompleta.')
+            current_a = (
+                read_number(row, 'corrente_a', line_number)
+                if current_text.strip() else math.nan
+            )
+            if time_s < 0 or (data.time_s and time_s <= data.time_s[-1]):
+                raise ValueError(f'Linha {line_number}: tempo deve ser crescente e nao negativo.')
+            if not 0 <= sent_pwm <= 255 or not 0 <= applied_pwm <= 255:
+                raise ValueError(f'Linha {line_number}: PWM fora de 0 a 255.')
+
+            data.time_s.append(time_s)
+            data.sent_pwm.append(sent_pwm)
+            data.applied_pwm.append(applied_pwm)
+            data.speed_rpm.append(speed_rpm)
+            data.current_a.append(current_a)
+
+    if not data.time_s:
+        raise ValueError('O CSV nao contem amostras.')
+    return data
+
+
+def observed_sample_interval(time_s):
+    """Intervalo mais frequente; empates usam o menor, sem confundir lacuna com taxa."""
+    intervals = [round(b-a, 6) for a,b in zip(time_s, time_s[1:]) if b > a]
+    if not intervals:
+        return None
+    counts = Counter(intervals)
+    return min(counts, key=lambda interval: (-counts[interval], interval))
+
+
+def break_at_missing_samples(time_s, values):
+    """Interrompe a curva nas lacunas, adaptando-se a 10, 50 ou 100 ms."""
+    interval = observed_sample_interval(time_s)
+    plot_time = []
+    plot_values = []
+    for index, (timestamp, value) in enumerate(zip(time_s, values)):
+        if index > 0 and interval and timestamp-time_s[index-1] > 1.5*interval + 1e-9:
+            plot_time.append(time_s[index-1]+interval)
+            plot_values.append(math.nan)
+        plot_time.append(timestamp)
+        plot_values.append(value)
+    return plot_time, plot_values
+
+
+def subset_data(data, indices, time_origin=0):
+    return ExperimentData(
+        [data.time_s[i]-time_origin for i in indices],
+        [data.sent_pwm[i] for i in indices],
+        [data.applied_pwm[i] for i in indices],
+        [data.speed_rpm[i] for i in indices],
+        [data.current_a[i] for i in indices],
+    )
+
+
+def crop_data(data, start, end):
+    if not math.isfinite(start) or not math.isfinite(end) or start >= end:
+        raise ValueError('Inicio/fim devem ser finitos e inicio deve ser menor que fim.')
+    indices = [i for i,t in enumerate(data.time_s) if start <= t <= end]
+    if not indices:
+        raise ValueError('Nao ha amostras no intervalo solicitado.')
+    return subset_data(data, indices)
+
+
+def zoom_step(data, number=1, before=.2, after=.8):
+    if number < 1 or not all(math.isfinite(v) and v > 0 for v in (before, after)):
+        raise ValueError('Numero do degrau e janelas devem ser positivos.')
+    changes = [i for i in range(1,len(data.time_s))
+               if data.applied_pwm[i] != data.applied_pwm[i-1]]
+    if number > len(changes):
+        raise ValueError(f'O CSV possui {len(changes)} mudancas de PWM aplicado.')
+    step_time = data.time_s[changes[number-1]]
+    indices = [i for i,t in enumerate(data.time_s)
+               if step_time-before-1e-9 <= t <= step_time+after+1e-9]
+    return subset_data(data, indices, step_time), step_time
+
+
+def create_figure(data, title, relative_step=False):
+    """RPM e PWM sobrepostos, cada um com sua escala; corrente abaixo."""
+    import matplotlib.pyplot as plt
+
+    figure, (rpm_axis, current_axis) = plt.subplots(
+        2, 1, sharex=True, figsize=(10, 7), constrained_layout=True)
+    pwm_axis = rpm_axis.twinx()
+    figure.suptitle(title, fontsize=13)
+
+    time_s, sent_pwm = break_at_missing_samples(data.time_s, data.sent_pwm)
+    _, applied_pwm = break_at_missing_samples(data.time_s, data.applied_pwm)
+    sent_line, = pwm_axis.step(time_s, sent_pwm, where='post', label='PWM enviado',
+                               color='#1f77b4', linewidth=1.5)
+    applied_line, = pwm_axis.step(time_s, applied_pwm, where='post', label='PWM aplicado',
+                                  color='#d97706', linestyle='--', linewidth=1.2)
+    pwm_axis.set_ylabel('PWM (0–255)', color='#1f77b4')
+    pwm_axis.tick_params(axis='y', colors='#1f77b4')
+    pwm_axis.set_ylim(-8, 263)
+    pwm_axis.spines['top'].set_visible(False)
+
+    _, speed_rpm = break_at_missing_samples(data.time_s, data.speed_rpm)
+    speed_line, = rpm_axis.plot(time_s, speed_rpm, label='Rotação', color='#26734d',
+                                linewidth=1.3, marker='.', markersize=3)
+    rpm_axis.set_title('Rotação e comando aplicado', loc='left', fontsize=10)
+    rpm_axis.set_ylabel('Rotação (RPM)', color='#26734d')
+    rpm_axis.tick_params(axis='y', colors='#26734d')
+    rpm_axis.legend(handles=[sent_line, applied_line, speed_line], loc='upper left',
+                    frameon=True, facecolor='white', edgecolor='none', framealpha=.95, fontsize=9, ncol=3)
+
+    _, current_a = break_at_missing_samples(data.time_s, data.current_a)
+    current_axis.plot(time_s, current_a, color='#b63636', linewidth=1.3, marker='.', markersize=3)
+    current_axis.set_title('Resposta de corrente', loc='left', fontsize=10)
+    current_axis.set_ylabel('Corrente (A)')
+    current_axis.set_xlabel('Tempo em relação ao degrau (s)' if relative_step else 'Tempo (s)')
+    if all(math.isnan(value) for value in data.current_a):
+        current_axis.text(.5, .5, 'Sem corrente em ampères no CSV.\nCalibre o sensor antes de gravar.',
+                          transform=current_axis.transAxes, ha='center', va='center', fontsize=10)
+
+    for axis in (rpm_axis, current_axis):
+        if relative_step:
+            axis.axvline(0, color='#555555', linestyle=':', linewidth=.9)
+        axis.grid(True, color='#dddddd', linewidth=.6)
+        axis.set_axisbelow(True)
+        axis.spines['top'].set_visible(False)
+        axis.spines['right'].set_visible(False)
+        axis.margins(x=.01)
+    if len(data.time_s) == 1:
+        current_axis.set_xlim(data.time_s[0] - .05, data.time_s[0] + .05)
+    return figure
+
+
+def select_csv():
+    import tkinter as tk
+    from tkinter import filedialog
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        return filedialog.askopenfilename(
+            parent=root, title='Selecionar ensaio do motor',
+            filetypes=[('Arquivo CSV', '*.csv')],
+        )
+    finally:
+        root.destroy()
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Graficos de PWM, RPM e corrente, com zoom do transitorio.')
+    parser.add_argument('arquivo', nargs='?', type=Path, help='CSV gerado pelo painel')
+    parser.add_argument('--salvar', type=Path, help='Exportar figura para PNG, PDF ou SVG')
+    parser.add_argument('--sem-janela', action='store_true', help='Somente exportar a figura')
+    parser.add_argument('--degrau', type=int, help='Mostrar apenas a N-esima mudanca de PWM, contando a partir de 1')
+    parser.add_argument('--antes', type=float, default=.2, help='Segundos antes do degrau (padrao: 0.2)')
+    parser.add_argument('--depois', type=float, default=.8, help='Segundos apos o degrau (padrao: 0.8)')
+    parser.add_argument('--inicio', type=float, help='Recortar o grafico a partir deste tempo absoluto em segundos')
+    parser.add_argument('--fim', type=float, help='Recortar o grafico ate este tempo absoluto em segundos')
+    arguments = parser.parse_args()
+    if arguments.sem_janela and (arguments.salvar is None or arguments.arquivo is None):
+        parser.error('--sem-janela exige o caminho do CSV e --salvar.')
+    if arguments.degrau is not None and (arguments.inicio is not None or arguments.fim is not None):
+        parser.error('Use --degrau ou --inicio/--fim, separadamente.')
+    path = arguments.arquivo
+    if path is None:
+        selected = select_csv()
+        if not selected:
+            return
+        path = Path(selected)
+    if arguments.salvar and arguments.salvar.resolve() == path.resolve():
+        parser.error('O destino da figura deve ser diferente do CSV de origem.')
+
+    figures = []
+    try:
+        data = read_csv(path)
+        if arguments.sem_janela:
+            import matplotlib
+            matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        title = f'Ensaio do motor DC — {path.name}'
+        if arguments.degrau is not None:
+            zoom, step_time = zoom_step(data, arguments.degrau, arguments.antes, arguments.depois)
+            title += f'\nDegrau {arguments.degrau}, observado em t={step_time:.3f} s'
+            figures.append((create_figure(zoom, title, relative_step=True), arguments.salvar))
+        else:
+            cropped = arguments.inicio is not None or arguments.fim is not None
+            shown = crop_data(data,
+                              data.time_s[0] if arguments.inicio is None else arguments.inicio,
+                              data.time_s[-1] if arguments.fim is None else arguments.fim) if cropped else data
+            figures.append((create_figure(shown, title), arguments.salvar))
+            if not cropped and any(a != b for a,b in zip(data.applied_pwm, data.applied_pwm[1:])):
+                zoom, step_time = zoom_step(data, 1, arguments.antes, arguments.depois)
+                destination = None
+                if arguments.salvar:
+                    destination = arguments.salvar.with_name(
+                        arguments.salvar.stem+'_transitorio'+arguments.salvar.suffix)
+                figures.append((create_figure(zoom,
+                    f'Transitório do primeiro degrau — {path.name}\nt={step_time:.3f} s no CSV',
+                    relative_step=True), destination))
+        for figure, destination in figures:
+            if destination:
+                figure.savefig(destination, dpi=200)
+                print(f'Figura salva em: {destination.resolve()}')
+        print(f'{len(data.time_s)} amostras · tempo: {data.time_s[0]:.3f} a {data.time_s[-1]:.3f} s')
+        interval = observed_sample_interval(data.time_s)
+        if interval:
+            print(f'Intervalo observado: {interval*1000:g} ms ({1/interval:g} Hz).')
+        if any(math.isnan(value) for value in data.current_a):
+            print('Aviso: faltam valores de corrente em A; o grafico preserva essas lacunas.')
+        if not arguments.sem_janela:
+            plt.show()
+    except (OSError, ValueError, ImportError) as error:
+        parser.exit(1, f'Erro: {error}\n')
+    finally:
+        if figures:
+            for figure, _ in figures:
+                plt.close(figure)
+
+
+if __name__ == '__main__':
+    main()
+```
+
+### 19.27. `tests/test_control.c`
+
+Teste de comandos, timeout e quadratura sem acessar a placa.
+
+```c
+#include <assert.h>
+#include "control.h"
+#include "command.h"
+#include "config.h"
+#include "encoder_decode.h"
+int main(void)
+{
+    control_t s = {0};
+    uint8_t pwm;
+    assert(command_parse("PWM,255", &pwm) && pwm == 255);
+    assert(command_parse("STOP", &pwm) && pwm == 0);
+    const char *bad[] = {"PWM,256", "PWM,-1", "PWM,", "PWM,20x", "PWM,65536", "SET 1 100"};
+    for (unsigned i = 0; i < sizeof(bad)/sizeof(*bad); ++i) assert(!command_parse(bad[i], &pwm));
+    control_set(&s, 255);
+    assert(s.pwm == 255); /* Sem rampa. */
+    for (unsigned i = 0; i < LINK_TIMEOUT_MS - 1; ++i) control_tick(&s);
+    assert(s.pwm == 255);
+    control_set(&s, 80); /* Renova o prazo. */
+    for (unsigned i = 0; i < LINK_TIMEOUT_MS; ++i) control_tick(&s);
+    assert(s.pwm == 0);
+    control_set(&s, 255); control_set(&s, 0); assert(s.pwm == 0);
+    assert(encoder_step(0, 3) == 0);
+    assert(encoder_step(0, 2) + encoder_step(2, 3) + encoder_step(3, 1) + encoder_step(1, 0) == 4);
+    assert(encoder_signed_step(0, 2) + encoder_signed_step(2, 3) + encoder_signed_step(3, 1) + encoder_signed_step(1, 0) == 4 * ENCODER_SIGN);
+    return 0;
+}
+```
+
+## 20. Verificacoes deste documento
+
+A consolidação foi feita conferindo o guia com os arquivos ativos, e os blocos
+completos foram extraídos desses próprios arquivos para evitar versões de código
+incompatíveis entre si. O guia não pede retornar a 50 ms nem descartar nove em
+cada dez amostras no CSV.
+
+Nesta revisão, foram executadas as seguintes verificações:
+
+- Extração dos 27 arquivos do apêndice para uma pasta temporária vazia e
+  comparação de cada bloco com o arquivo ativo correspondente: todos iguais.
+- Compilação de sintaxe dos cinco módulos Python essenciais extraídos do guia.
+- Execução dos exemplos autocontidos de parser/conversões e CSV: passaram.
+  O exemplo CSV preservou 100 amostras sintéticas entre 0,000 e 0,990 s.
+- Compilação com GCC e execução do teste C extraído do guia: passou.
+- Compilação do firmware reconstruído do Markdown pelo PlatformIO, ambiente
+  `nano_novo`, para ATmega328P: passou, com 4092 bytes de Flash e 298 bytes de
+  SRAM estática declarada. Esse número de SRAM não inclui o uso de pilha em execução.
+
+Não foi feito upload nem acionamento durante essa revisão. Uma validação de
+software não substitui repetir na sua montagem os passos de encoder,
+calibração e acionamento da seção 16.
+Os ensaios e prints de etapas anteriores estão em
+[AMOSTRAGEM_E_TRANSITORIO.md](docs/AMOSTRAGEM_E_TRANSITORIO.md) e no
+[relatório de pesquisa](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
+
+Esta atualização é de documentação: não aciona o motor, não grava o Nano e não
+altera os arquivos CSV dos ensaios.

@@ -5,7 +5,10 @@ validado com leitura positiva do encoder, telemetria de 10 ms. Cortes
 experimentais de PWM/corrente desativados conforme solicitado; PARAR e timeout
 de comunicacao mantidos. Veja a [correcao de PWM e sentido](docs/CORRECAO_PWM_E_SENTIDO.md).
 
-Para reconstruir o projeto por etapas, consulte o [guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md).
+Para reconstruir o projeto do zero em C puro e Python, consulte o
+[guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md). Ele inclui
+explicacoes por etapa, os 27 arquivos essenciais completos e comandos de
+verificacao testados a partir do proprio Markdown.
 
 Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
 Tkinter. O painel envia PWM direto de 0 a 255. **Sem PID, rampa ou controle de
@@ -71,7 +74,7 @@ aparecerem: abrir a porta pode reiniciar o Nano. Ajuste o PWM e clique em
 **PARAR** zera a barra e envia parada imediatamente. Desconectar ou fechar o
 painel também solicita parada. Abrir ou reconectar nunca inicia o motor.
 
-O painel repete o comando a cada 200 ms. Se a telemetria ficar ausente por 1 s,
+O painel repete o comando a cada 100 ms. Se a telemetria ficar ausente por 1 s,
 solicita parada e exige novo clique em Iniciar. Se o programa fechar abruptamente
 ou o USB cair, o timeout do firmware zera PWM em até 1 s após o último comando.
 Ao parar, PWM, IN1 e IN2 ficam baixos; isso não garante parada mecânica imediata.
@@ -79,7 +82,7 @@ Ao parar, PWM, IN1 e IN2 ficam baixos; isso não garante parada mecânica imedia
 ## LED L: estado da conexao
 
 O LED L integrado ao Nano (D13 / PB5) acende ao receber comandos validos do
-painel. Com o motor parado, o painel envia `PING` a cada 200 ms enquanto recebe
+painel. Com o motor parado, o painel envia `PING` a cada 100 ms enquanto recebe
 telemetria recente; em movimento, os comandos PWM mantem a indicacao acesa.
 **PARAR** interrompe o motor e mantem a indicacao de conexao.
 
@@ -113,13 +116,13 @@ já inclua a quadratura. O firmware informa essa configuração ao painel.
 
 Não há referência absoluta, homing ou compensação de redutor. O sentido do sinal
 depende da ligação A/B. Confirme a contagem girando o eixo uma volta antes de
-confiar nas unidades. RPM é a média por janela de aproximadamente 50 ms e pode
+confiar nas unidades. RPM é a média por janela nominal de 10 ms e pode
 oscilar em baixa rotação. A contagem por interrupções depende da frequência das
 bordas e ainda precisa ser validada na rotação máxima do motor real.
 
 ## Corrente HW-872A/B/C — variante de 20 A
 
-O firmware lê A0 e envia a média de oito amostras a cada janela de 50 ms. O painel
+O firmware lê A0 e envia a média de oito amostras a cada janela nominal de 10 ms. O painel
 mostra ADC e tensão; para exibir ampères, preencha:
 
 - **Vref (V):** referência do ADC, nominalmente 5 V; prefira o valor medido.
