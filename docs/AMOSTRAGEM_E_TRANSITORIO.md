@@ -110,3 +110,60 @@ Verificacoes desta alteracao:
 O Arduino nao estava disponivel em `/dev/ttyUSB*` durante esta alteracao.
 Nao houve novo acionamento ou captura fisica. Para verificar a aquisicao atual
 na bancada, grave um novo CSV e confira `tempo_s` e `intervalo_amostra_ms`.
+
+
+## Visualizacao em tempo real no painel
+
+O botao **Grafico em tempo real** abre uma janela com tres eixos compartilhando
+o tempo: PWM enviado/aplicado, velocidade em RPM e corrente em amperes. A janela
+fica separada dos comandos do motor para manter o painel simples.
+
+- Escolha 1, 2, 5 ou 10 segundos para acompanhar as amostras mais recentes.
+- **Pausar visualizacao** congela as curvas para usar zoom, deslocamento e
+  salvamento pela barra do Matplotlib. A aquisicao e o CSV continuam ativos.
+- **Retomar visualizacao** volta a acompanhar as amostras mais recentes.
+- Fechar o grafico mantem o painel e o gravador funcionando; o botao reabre a janela.
+- Ao iniciar um CSV, o historico do grafico e limpo. A primeira amostra gravada
+  passa a ser t=0 nos dois. Se a visualizacao estiver pausada, retome para ver
+  o novo ensaio.
+
+O historico em memoria usa uma fila limitada a 5000 amostras, suficiente para as
+janelas oferecidas na taxa atual de 100 Hz. O arquivo CSV continua completo e
+nao tem esse limite. O desenho ocorre ate dez vezes por segundo, enquanto todas
+as linhas recebidas continuam sendo processadas e gravadas. A tela inclui cada
+ponto de 10 ms da janela, sem suavizacao ou interpolacao. Lacunas interrompem
+as curvas; nao recebem pontos inventados. O historico reinicia na reconexao
+ou se detectar reinicio do relogio da placa, e trata a volta natural do contador.
+
+Enquanto ha gravacao, a corrente do grafico usa a calibracao fixada no gravador.
+Sem gravacao, usa os campos do painel no momento de cada amostra. Sem calibracao
+valida, a curva em amperes fica vazia e aparece uma orientacao. Os indicadores
+numericos e as outras curvas continuam funcionando.
+
+Implementacao: `dashboard/live_plot.py`, integracao em `dashboard/app.py` e
+Matplotlib acrescentado a `dashboard/requirements.txt`. A importacao do Matplotlib
+so acontece quando a janela e aberta; se faltar a dependencia, o painel orienta
+a instalacao. Nao houve alteracao no firmware.
+
+### Verificacao da janela
+
+Os 32 testes Python passaram, incluindo tres novos testes de historico, lacunas,
+retorno do contador e reinicio. Tambem foi executado um teste com Tkinter e
+Matplotlib reais e serial simulada, sem acessar o Arduino:
+
+1. Envio de 300 amostras de 10 ms ao longo de aproximadamente tres segundos,
+   com o grafico aberto e gravacao CSV ativa.
+2. Pausa e retomada da visualizacao durante a aquisicao, sem perda de linhas.
+3. Comparacao de tempo, PWM enviado/aplicado, RPM e corrente entre os pontos
+   do historico e as linhas do CSV, com igualdade dentro do arredondamento
+   de seis casas decimais do arquivo.
+4. Fechamento do grafico e recebimento de mais uma amostra: o CSV preservou
+   todas as 301 linhas. A reabertura da janela tambem passou.
+5. Inspecao do print abaixo. As curvas sao **dados simulados para testar o
+   software**, e nao uma medicao ou um modelo identificado do motor.
+
+![Janela real do Tkinter com dados SIMULADOS para verificacao](amostragem/grafico_tempo_real_simulado.png)
+
+A placa continuava indisponivel em `/dev/ttyUSB*` durante esta verificacao.
+O proximo ensaio fisico pode ser acompanhado abrindo essa janela no painel,
+sem necessidade de recompilar ou regravar o firmware.

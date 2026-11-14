@@ -1059,3 +1059,25 @@ O firmware atual ja usa `SAMPLE_PERIOD_MS=10UL`; esta correcao nao exige regrava
 Reinicie o painel e grave um CSV novo: arquivos antigos de 100 ms nao recuperam
 os pontos descartados. Esta secao substitui os intervalos antigos descritos
 nas secoes de implementacao inicial do CSV e dos graficos.
+
+
+## 26. Adicionar o grafico em tempo real
+
+O modulo `dashboard/live_plot.py` separa o historico (`LiveSamples`) da janela
+Tkinter com Matplotlib (`LivePlot`). Instale `matplotlib` junto com `pyserial`
+pelo arquivo `dashboard/requirements.txt`.
+
+Em `app.py`, crie o historico ao iniciar o painel. Dentro de
+`process_telemetry_line()`, depois de registrar a amostra no CSV, acrescente
+seu tempo, PWM enviado/aplicado, RPM e corrente no historico. Use a calibracao
+fixada no gravador enquanto ele estiver ativo. A funcao
+`read_current_calibration()` e compartilhada para manter a mesma conversao.
+
+Adicione o botao que abre a janela com tres eixos e uma barra de zoom. Um
+`after(100, ...)` atualiza as curvas usando todos os pontos da janela temporal;
+nao desenhe a cada linha da serial. Mantenha a coleta independente da pausa
+da visualizacao. Ao comecar um CSV, limpe o historico para alinhar os tempos.
+Fechar a janela cancela seu temporizador; fechar o painel tambem fecha a janela.
+
+O [registro de amostragem](docs/AMOSTRAGEM_E_TRANSITORIO.md#visualizacao-em-tempo-real-no-painel)
+inclui o print do teste com dados simulados e a comparacao numerica com o CSV.

@@ -270,6 +270,21 @@ A logica esta em `dashboard/csv_recorder.py`. Os testes em
 falhas na sequencia de amostras e retorno do contador de tempo a zero.
 Nao foi necessario alterar ou regravar o firmware para adicionar o CSV.
 
+## Grafico em tempo real
+
+No painel, clique em **Grafico em tempo real** para abrir PWM enviado/aplicado,
+rotacao e corrente alinhados no tempo. Escolha a janela de 1, 2, 5 ou 10 segundos.
+Para examinar o transitorio, pause a visualizacao e use o zoom da barra inferior.
+Pausar ou fechar essa janela mantem a gravacao CSV e o controle do motor.
+
+O grafico usa todas as amostras recebidas (atualmente 100 Hz); apenas o desenho
+atualiza ate 10 vezes por segundo. Ao iniciar a gravacao, o tempo do grafico
+volta a zero junto com o CSV. A corrente utiliza a mesma calibracao do arquivo.
+Sem calibracao valida, a curva de amperes fica ausente.
+
+Instale `dashboard/requirements.txt` no ambiente do painel para ter Matplotlib.
+Consulte o [registro com print e verificacoes](docs/AMOSTRAGEM_E_TRANSITORIO.md#visualizacao-em-tempo-real-no-painel).
+
 ## Plotar o ensaio de controle a partir do CSV
 
 O script `dashboard/plot_csv.py` abre tres graficos alinhados pelo mesmo tempo:

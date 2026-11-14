@@ -7,12 +7,13 @@ import time
 import math
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, filedialog
+from tkinter import ttk, filedialog, messagebox
 
 import serial
 from serial.tools import list_ports
 from protocol import decode_line, current_amperes, decode_firmware_status
 from csv_recorder import CsvRecorder
+from live_plot import LiveSamples, LivePlot
 
 SERIAL_BAUD = 115200
 POLL_INTERVAL_MS = 20
@@ -33,6 +34,8 @@ class Dashboard(tk.Tk):
         self.running = False
         self.last_sent_pwm = 0
         self.recorder = None
+        self.live_samples = LiveSamples()
+        self.live_plot = None
         self.last_telemetry_at = 0
         self.last_command_at = 0
         self.receive_buffer = bytearray()
@@ -178,6 +181,40 @@ class Dashboard(tk.Tk):
         ttk.Label(section, textvariable=self.recording_status, wraplength=410).grid(
             row=0, column=1, sticky='w'
         )
+        ttk.Button(section, text='Gráfico em tempo real', command=self.open_live_plot).grid(
+            row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
+        )
+
+    def open_live_plot(self):
+        if self.live_plot is not None and self.live_plot.winfo_exists():
+            self.live_plot.deiconify()
+            self.live_plot.lift()
+            return
+        try:
+            self.live_plot = LivePlot(self, self.live_samples)
+        except ImportError:
+            messagebox.showerror(
+                'Gráfico em tempo real',
+                'Instale as dependências no ambiente do painel:\n'
+                'python3 -m pip install -r dashboard/requirements.txt', parent=self,
+            )
+
+    def read_current_calibration(self):
+        """Mesma calibracao para o CSV e as curvas ao vivo."""
+        calibration = None
+        vref = None
+        try:
+            vref = float(self.calibration['vref'].get().replace(',', '.'))
+            if not math.isfinite(vref) or vref <= 0:
+                vref = None
+            zero = float(self.calibration['zero'].get().replace(',', '.'))
+            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
+            current_amperes(0, vref if vref is not None else 0, zero, sensitivity)
+            calibration = (vref, zero, sensitivity)
+        except ValueError:
+            pass  # ADC continua sendo gravado mesmo sem conversao para amperes.
+
+        return calibration, vref
 
     def toggle_recording(self):
         if self.recorder is not None:
@@ -196,18 +233,7 @@ class Dashboard(tk.Tk):
         if not path:
             return
 
-        calibration = None
-        vref = None
-        try:
-            vref = float(self.calibration['vref'].get().replace(',', '.'))
-            if not math.isfinite(vref) or vref <= 0:
-                vref = None
-            zero = float(self.calibration['zero'].get().replace(',', '.'))
-            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
-            current_amperes(0, vref if vref is not None else 0, zero, sensitivity)
-            calibration = (vref, zero, sensitivity)
-        except ValueError:
-            pass  # ADC continua sendo gravado mesmo sem conversao para amperes.
+        calibration, vref = self.read_current_calibration()
 
         try:
             self.recorder = CsvRecorder(path, calibration, vref)
@@ -216,6 +242,7 @@ class Dashboard(tk.Tk):
             return
         for entry in self.calibration_entries:
             entry.configure(state='disabled')
+        self.live_samples.clear()  # Primeira linha do grafico e do CSV terao tempo zero.
         self.record_button.configure(text='Parar gravação')
         note = ' · sem calibração em A' if calibration is None else ''
         sample_ms = (self.firmware_info['sample_ms'] if self.firmware_info
@@ -294,6 +321,7 @@ class Dashboard(tk.Tk):
             return
         self.receive_buffer.clear()
         self.discarding_line = False
+        self.live_samples.clear()
         self.last_telemetry_at = 0
         self.last_command_at = 0
         self.latest_measurement = None
@@ -431,6 +459,12 @@ class Dashboard(tk.Tk):
                 self.recorder.record(measurement, self.last_sent_pwm)
             except (OSError, ValueError) as error:
                 self.stop_recording(f'Gravação interrompida: {error}')
+        if self.recorder is not None:
+            calibration = self.recorder.calibration
+        else:
+            calibration, _ = self.read_current_calibration()
+        amps = current_amperes(measurement['adc'], *calibration) if calibration else math.nan
+        self.live_samples.append(measurement, self.last_sent_pwm, amps)
 
     def update_motor_command(self, now, telemetry_is_recent):
         """Repete PWM em movimento ou PING para manter o LED de conexao aceso."""
@@ -492,6 +526,8 @@ class Dashboard(tk.Tk):
     def close(self):
         self.after_cancel(self.poll_id)
         self.disconnect()
+        if self.live_plot is not None and self.live_plot.winfo_exists():
+            self.live_plot.close()
         self.destroy()
 
 
