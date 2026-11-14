@@ -77,21 +77,32 @@ class LivePlot(tk.Toplevel):
         ttk.Label(actions, text='Pausar o gráfico mantém a gravação CSV.').pack(side='right')
 
         figure = Figure(figsize=(9, 6), dpi=100, layout='constrained')
-        self.axes = figure.subplots(3, 1, sharex=True)
-        self.lines = []
-        for axis, label in zip(self.axes, ('PWM (0–255)', 'Rotação (RPM)', 'Corrente (A)')):
+        rpm_axis, current_axis = figure.subplots(2, 1, sharex=True)
+        pwm_axis = rpm_axis.twinx()
+        # PWM e RPM compartilham o tempo, mas mantem suas unidades e escalas.
+        self.axes = (pwm_axis, rpm_axis, current_axis)
+        for axis, label in ((rpm_axis, 'Rotação (RPM)'), (current_axis, 'Corrente (A)')):
             axis.set_ylabel(label)
             axis.grid(True, color='#dddddd', linewidth=.6)
             axis.spines[['top', 'right']].set_visible(False)
-        self.lines.append(self.axes[0].step([], [], where='post', label='Enviado', color='#1f77b4')[0])
-        self.lines.append(self.axes[0].step([], [], where='post', label='Aplicado', color='#d97706', linestyle='--')[0])
-        self.lines.append(self.axes[1].plot([], [], color='#26734d', marker='.', markersize=3, linewidth=1)[0])
-        self.lines.append(self.axes[2].plot([], [], color='#b63636', marker='.', markersize=3, linewidth=1)[0])
-        self.axes[0].legend(loc='upper left', frameon=False, ncol=2)
-        self.axes[0].set_ylim(-8, 263)
-        self.axes[2].set_xlabel('Tempo do ensaio (s)')
-        self.current_note = self.axes[2].text(.5, .5, 'Preencha a calibração para visualizar amperes.',
-                                             ha='center', transform=self.axes[2].transAxes)
+        rpm_axis.set_title('Rotação e comando aplicado', loc='left', fontsize=10)
+        rpm_axis.yaxis.label.set_color('#26734d')
+        rpm_axis.tick_params(axis='y', colors='#26734d')
+        pwm_axis.set_ylabel('PWM (0–255)', color='#1f77b4')
+        pwm_axis.tick_params(axis='y', colors='#1f77b4')
+        pwm_axis.spines['top'].set_visible(False)
+        self.lines = [
+            pwm_axis.step([], [], where='post', label='PWM enviado', color='#1f77b4')[0],
+            pwm_axis.step([], [], where='post', label='PWM aplicado', color='#d97706', linestyle='--')[0],
+            rpm_axis.plot([], [], label='Rotação', color='#26734d', marker='.', markersize=3, linewidth=1)[0],
+            current_axis.plot([], [], color='#b63636', marker='.', markersize=3, linewidth=1)[0],
+        ]
+        rpm_axis.legend(handles=self.lines[:3], loc='upper left', frameon=True, facecolor='white',
+                        edgecolor='none', framealpha=.95, ncol=3, fontsize=9)
+        pwm_axis.set_ylim(-8, 263)
+        current_axis.set_xlabel('Tempo do ensaio (s)')
+        self.current_note = current_axis.text(.5, .5, 'Preencha a calibração para visualizar amperes.',
+                                             ha='center', transform=current_axis.transAxes)
         self.canvas = FigureCanvasTkAgg(figure, master=self)
         toolbar = NavigationToolbar2Tk(self.canvas, self, pack_toolbar=False)
         toolbar.pack(side='bottom', fill='x')

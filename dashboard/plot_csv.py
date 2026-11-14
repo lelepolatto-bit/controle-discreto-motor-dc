@@ -133,37 +133,44 @@ def zoom_step(data, number=1, before=.2, after=.8):
 
 
 def create_figure(data, title, relative_step=False):
-    """Tres eixos compartilham o tempo para comparar entrada e respostas."""
+    """RPM e PWM sobrepostos, cada um com sua escala; corrente abaixo."""
     import matplotlib.pyplot as plt
 
-    figure, axes = plt.subplots(3, 1, sharex=True, figsize=(10, 8), constrained_layout=True)
+    figure, (rpm_axis, current_axis) = plt.subplots(
+        2, 1, sharex=True, figsize=(10, 7), constrained_layout=True)
+    pwm_axis = rpm_axis.twinx()
     figure.suptitle(title, fontsize=13)
 
     time_s, sent_pwm = break_at_missing_samples(data.time_s, data.sent_pwm)
     _, applied_pwm = break_at_missing_samples(data.time_s, data.applied_pwm)
-    axes[0].step(time_s, sent_pwm, where='post', label='Enviado', color='#1f77b4', linewidth=1.5)
-    axes[0].step(time_s, applied_pwm, where='post', label='Aplicado (telemetria)',
-                 color='#d97706', linestyle='--', linewidth=1.2)
-    axes[0].set_title('Entrada de controle', loc='left', fontsize=10)
-    axes[0].set_ylabel('PWM (0–255)')
-    axes[0].set_ylim(-8, 263)
-    axes[0].legend(loc='best', frameon=False, fontsize=9)
+    sent_line, = pwm_axis.step(time_s, sent_pwm, where='post', label='PWM enviado',
+                               color='#1f77b4', linewidth=1.5)
+    applied_line, = pwm_axis.step(time_s, applied_pwm, where='post', label='PWM aplicado',
+                                  color='#d97706', linestyle='--', linewidth=1.2)
+    pwm_axis.set_ylabel('PWM (0–255)', color='#1f77b4')
+    pwm_axis.tick_params(axis='y', colors='#1f77b4')
+    pwm_axis.set_ylim(-8, 263)
+    pwm_axis.spines['top'].set_visible(False)
 
     _, speed_rpm = break_at_missing_samples(data.time_s, data.speed_rpm)
-    axes[1].plot(time_s, speed_rpm, color='#26734d', linewidth=1.3, marker='.', markersize=3)
-    axes[1].set_title('Resposta de rotação', loc='left', fontsize=10)
-    axes[1].set_ylabel('Rotação (RPM)')
+    speed_line, = rpm_axis.plot(time_s, speed_rpm, label='Rotação', color='#26734d',
+                                linewidth=1.3, marker='.', markersize=3)
+    rpm_axis.set_title('Rotação e comando aplicado', loc='left', fontsize=10)
+    rpm_axis.set_ylabel('Rotação (RPM)', color='#26734d')
+    rpm_axis.tick_params(axis='y', colors='#26734d')
+    rpm_axis.legend(handles=[sent_line, applied_line, speed_line], loc='upper left',
+                    frameon=True, facecolor='white', edgecolor='none', framealpha=.95, fontsize=9, ncol=3)
 
     _, current_a = break_at_missing_samples(data.time_s, data.current_a)
-    axes[2].plot(time_s, current_a, color='#b63636', linewidth=1.3, marker='.', markersize=3)
-    axes[2].set_title('Resposta de corrente', loc='left', fontsize=10)
-    axes[2].set_ylabel('Corrente (A)')
-    axes[2].set_xlabel('Tempo em relação ao degrau (s)' if relative_step else 'Tempo (s)')
+    current_axis.plot(time_s, current_a, color='#b63636', linewidth=1.3, marker='.', markersize=3)
+    current_axis.set_title('Resposta de corrente', loc='left', fontsize=10)
+    current_axis.set_ylabel('Corrente (A)')
+    current_axis.set_xlabel('Tempo em relação ao degrau (s)' if relative_step else 'Tempo (s)')
     if all(math.isnan(value) for value in data.current_a):
-        axes[2].text(.5, .5, 'Sem corrente em ampères no CSV.\nCalibre o sensor antes de gravar.',
-                     transform=axes[2].transAxes, ha='center', va='center', fontsize=10)
+        current_axis.text(.5, .5, 'Sem corrente em ampères no CSV.\nCalibre o sensor antes de gravar.',
+                          transform=current_axis.transAxes, ha='center', va='center', fontsize=10)
 
-    for axis in axes:
+    for axis in (rpm_axis, current_axis):
         if relative_step:
             axis.axvline(0, color='#555555', linestyle=':', linewidth=.9)
         axis.grid(True, color='#dddddd', linewidth=.6)
@@ -172,7 +179,7 @@ def create_figure(data, title, relative_step=False):
         axis.spines['right'].set_visible(False)
         axis.margins(x=.01)
     if len(data.time_s) == 1:
-        axes[2].set_xlim(data.time_s[0] - .05, data.time_s[0] + .05)
+        current_axis.set_xlim(data.time_s[0] - .05, data.time_s[0] + .05)
     return figure
 
 

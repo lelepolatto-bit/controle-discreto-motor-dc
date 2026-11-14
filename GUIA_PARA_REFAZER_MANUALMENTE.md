@@ -1081,3 +1081,20 @@ Fechar a janela cancela seu temporizador; fechar o painel tambem fecha a janela.
 
 O [registro de amostragem](docs/AMOSTRAGEM_E_TRANSITORIO.md#visualizacao-em-tempo-real-no-painel)
 inclui o print do teste com dados simulados e a comparacao numerica com o CSV.
+
+
+## 27. Sobrepor RPM e PWM com unidades independentes
+
+Em `dashboard/live_plot.py` e `dashboard/plot_csv.py`, crie apenas dois paineis
+verticais com tempo compartilhado. Use o painel superior para RPM e crie nele
+um segundo eixo com `pwm_axis = rpm_axis.twinx()`. Desenhe os dois PWM nesse eixo
+direito, mantendo sua escala de 0 a 255, e a rotacao no eixo esquerdo. A corrente
+permanece no painel inferior. Combine as tres linhas na legenda e identifique
+unidades e cores dos eixos para evitar confusao entre as escalas.
+
+Na atualizacao ao vivo, ajuste automaticamente a escala de RPM e corrente,
+preservando a escala fixa de PWM. O historico, a conversao de corrente, a
+resolucao temporal e a gravacao CSV continuam com o mesmo funcionamento.
+O [registro de amostragem](docs/AMOSTRAGEM_E_TRANSITORIO.md#rpm-e-pwm-sobrepostos)
+mostra a figura exportada e as verificacoes. Quando implementar PID, acrescente
+a referencia de RPM ao eixo esquerdo para comparar referencia e velocidade.

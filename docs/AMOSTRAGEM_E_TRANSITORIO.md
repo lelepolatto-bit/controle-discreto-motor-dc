@@ -114,8 +114,9 @@ na bancada, grave um novo CSV e confira `tempo_s` e `intervalo_amostra_ms`.
 
 ## Visualizacao em tempo real no painel
 
-O botao **Grafico em tempo real** abre uma janela com tres eixos compartilhando
-o tempo: PWM enviado/aplicado, velocidade em RPM e corrente em amperes. A janela
+O botao **Grafico em tempo real** abre uma janela com RPM e PWM enviado/aplicado
+sobrepostos no painel superior (RPM a esquerda, PWM a direita), e corrente
+em amperes no painel inferior. Os dois paineis compartilham o tempo. A janela
 fica separada dos comandos do motor para manter o painel simples.
 
 - Escolha 1, 2, 5 ou 10 segundos para acompanhar as amostras mais recentes.
@@ -167,3 +168,27 @@ Matplotlib reais e serial simulada, sem acessar o Arduino:
 A placa continuava indisponivel em `/dev/ttyUSB*` durante esta verificacao.
 O proximo ensaio fisico pode ser acompanhado abrindo essa janela no painel,
 sem necessidade de recompilar ou regravar o firmware.
+
+
+## RPM e PWM sobrepostos
+
+O painel ao vivo e o script de CSV agora sobrepoem as curvas de RPM e PWM no
+mesmo painel, usando `twinx()` do Matplotlib. O eixo esquerdo, verde, mostra
+RPM; o direito, azul, mostra PWM de 0 a 255. A corrente permanece abaixo,
+compartilhando o tempo. A legenda identifica PWM enviado, PWM aplicado e rotacao.
+As imagens das etapas anteriores deste documento registram o layout anterior.
+
+A sobreposicao ajuda a comparar o instante da mudanca de entrada com o inicio
+e a evolucao da resposta, preservando as unidades originais. Alturas iguais
+na tela nao representam valores fisicos iguais, pois as escalas sao independentes.
+Quando houver PID de velocidade, a referencia de RPM devera ser desenhada
+junto com a velocidade medida no eixo de RPM; o PWM sera o esforco de controle
+no outro eixo. Esta alteracao nao implementa PID nem modifica o CSV ou a taxa.
+
+Os 32 testes existentes passaram. Foi exportado o segundo degrau do ensaio
+historico de 100 Hz, e a janela ao vivo foi verificada com a reproducao de
+81 amostras reais do mesmo intervalo. Os pontos foram preservados, RPM e PWM
+ocuparam a mesma area, os tempos dos paineis coincidiram e a escala PWM se
+manteve fixa. Nao houve acesso a serial fisica ou novo acionamento.
+
+![RPM e PWM sobrepostos: segundo degrau do ensaio historico, anterior a correcao do sinal do encoder](amostragem/transitorio_sobreposto.png)

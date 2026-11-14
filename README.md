@@ -273,7 +273,9 @@ Nao foi necessario alterar ou regravar o firmware para adicionar o CSV.
 ## Grafico em tempo real
 
 No painel, clique em **Grafico em tempo real** para abrir PWM enviado/aplicado,
-rotacao e corrente alinhados no tempo. Escolha a janela de 1, 2, 5 ou 10 segundos.
+rotacao e corrente alinhados no tempo. RPM e PWM ficam sobrepostos no painel
+superior, com escalas independentes: RPM a esquerda e PWM a direita. A corrente
+fica abaixo. Escolha a janela de 1, 2, 5 ou 10 segundos.
 Para examinar o transitorio, pause a visualizacao e use o zoom da barra inferior.
 Pausar ou fechar essa janela mantem a gravacao CSV e o controle do motor.
 
@@ -287,7 +289,8 @@ Consulte o [registro com print e verificacoes](docs/AMOSTRAGEM_E_TRANSITORIO.md#
 
 ## Plotar o ensaio de controle a partir do CSV
 
-O script `dashboard/plot_csv.py` abre tres graficos alinhados pelo mesmo tempo:
+O script `dashboard/plot_csv.py` abre dois paineis alinhados pelo mesmo tempo.
+O superior sobrepoe RPM (eixo esquerdo) e PWM (eixo direito); o inferior mostra corrente:
 
 - PWM enviado e aplicado: entrada de controle, em degraus.
 - Rotacao em RPM: resposta de velocidade do motor.
