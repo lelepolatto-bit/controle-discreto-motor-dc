@@ -461,3 +461,20 @@ frequencia, a equacao eletrica pode ser aproximada sem o termo La*di/dt
 quando a separacao de escalas justificar isso. Trata-se de uma simplificacao
 de modelo e nao de uma medicao de La=0; nao usar essa aproximacao para afirmar
 que os picos de corrente ou a dinamica eletrica foram identificados.
+
+
+## Medicoes adicionais ja executadas
+
+Foram obtidos tres arquivos novos de patamares/dinamica, totalizando 15037
+amostras em aproximadamente 150 s, com aquisicao de 10 ms e motor parado ao
+fim. Veja [relatorio completo](modelagem/bancada_20261114/RELATORIO_MEDICOES.md).
+A curva de regime e o modelo PWM/RPM local foram medidos/ajustados e validados
+em ensaios distintos. O ajuste local em PWM96..160 obteve ganho de 1,0744
+RPM_saida/PWM, tau de aproximadamente 36 ms e atraso efetivo de 20 ms; a
+validacao teve RMSE de 7,46 RPM. Tau/atraso ainda tem precisao limitada por 10 ms.
+
+A tentativa integral de J/b/torque constante nao foi robusta entre janelas.
+Uma aproximacao impondo apenas atrito viscoso produziu parametros condicionais,
+mas a divergencia entre metodos foi preservada no relatorio. Nao declarar
+J/b intrinsecos confirmados. Nenhum Va novo foi medido automaticamente;
+Ra confirmado, La, Ke multiponto e a separacao da carga continuam pendentes.

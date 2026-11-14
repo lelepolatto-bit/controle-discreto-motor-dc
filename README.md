@@ -397,3 +397,13 @@ e reducao. A duracao padrao e 20 s; ao concluir, o painel para o motor.
 Veja o [ensaio real e o procedimento](docs/modelagem/ENSAIO_KE_KT_APP.md).
 Va e uma leitura manual, Kt e uma estimativa ideal em SI, e Ra continua sujeito
 a verificacao. A janela nao identifica La, inercia ou atrito.
+
+
+## Medicoes da bancada e modelo local validado
+
+Foram registrados tres ensaios novos de 5 s por patamar, com 15037 amostras a
+100 Hz. A curva PWM/RPM/corrente, o modelo local de velocidade, a validacao e
+as limitacoes da tentativa de obter inercia/atrito estao no
+[relatorio das medicoes](docs/modelagem/bancada_20261114/RELATORIO_MEDICOES.md).
+`dashboard/bench_measure.py` executa os perfis pelo painel e **aciona o motor**;
+`dashboard/analyze_bench.py` apenas analisa os arquivos.

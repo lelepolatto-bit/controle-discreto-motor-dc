@@ -47,6 +47,7 @@ e cálculos: uma mudança por vez facilita descobrir a causa de um problema.
 18. [Guardar a versão e continuar depois](#18-guardar-a-versao-e-continuar-depois)
 19. [Código completo dos arquivos essenciais](#19-codigo-completo-dos-arquivos-essenciais)
 20. [Verificações deste documento](#20-verificacoes-deste-documento)
+21. [Ensaios adicionais e análise](#21-ensaios-adicionais-e-analise)
 
 ## 1. Resultado esperado e parametros atuais
 
@@ -3544,3 +3545,505 @@ Os ensaios e prints de etapas anteriores estão em
 
 O ensaio novo criou CSV/JSON próprios. Os arquivos históricos não foram
 alterados e não houve regravação do Nano para esta funcionalidade.
+
+
+## 21. Ensaios adicionais e analise
+
+O [relatorio das medicoes reais](docs/modelagem/bancada_20261114/RELATORIO_MEDICOES.md)
+registra tres coletas com a bancada atual: patamares, ajuste e validacao, com
+15037 amostras reais a 100 Hz. O firmware e os arquivos essenciais anteriores
+permaneceram com o mesmo funcionamento. Os scripts abaixo sao ferramentas
+adicionais de pesquisa; instale `dashboard/requirements-research.txt` para usar
+NumPy/SciPy, alem das dependencias do painel.
+
+Para escrever por conta propria:
+
+1. Em `bench_measure.py`, derive `BenchRun` de `Dashboard` para usar os mesmos
+   metodos de recepcao serial, PWM, parada e timeout do painel.
+2. Defina perfis explicitos, todos iniciando e terminando em zero, com patamares
+   de aproximadamente 5 s. Confira STATUS antes de movimentar o motor.
+3. Obtenha o zero ADC com eixo parado e fixe a calibracao por arquivo. Use o
+   gravador ja existente para salvar cada linha MOTOR recebida.
+4. Avance de etapa pelo tempo real do Arduino, mantendo o ciclo Tkinter livre.
+   Uma parada ou mudanca manual deve cancelar, em vez de ser desfeita pela
+   proxima etapa automatica. Termine enviando STOP e fechando o arquivo.
+5. Guarde metadados, eventos, hashes e o perfil executado. Uma sequencia
+   interrompida deve ficar identificada como tal, com seus dados parciais.
+6. Em `analyze_bench.py`, separe patamares pelo PWM efetivamente informado.
+   Descarte o primeiro segundo de cada patamar apenas para calcular as medias;
+   mantenha o CSV bruto completo para estudar o transitorio.
+7. Ajuste um modelo PWM/RPM em um ensaio e congele seus parametros. Use outro
+   ensaio para verificar o erro de previsao. Nao reajuste usando a validacao.
+8. Para investigar J/b, declare Kt e as hipoteses de transmissao/carga. Compare
+   metodos e janelas; um numero que varia fortemente com o metodo nao deve ser
+   apresentado como constante fisica identificada. O caso atual foi registrado
+   dessa forma no relatorio, sem ocultar as tentativas que nao foram robustas.
+
+Os comandos de execucao estao no relatorio. O coletor **aciona o motor**;
+o analisador somente le CSVs e exporta resultados. O antigo `research_run.py`
+continua reservado ao firmware limitado de pesquisa e nao foi alterado para
+contornar sua verificacao de modo.
+
+### Codigo completo: `dashboard/bench_measure.py`
+
+```python
+"""Patamares de 5 s pela mesma classe Dashboard do painel, firmware normal.
+
+Exemplo: python dashboard/bench_measure.py --perfil patamares --saida dados/ensaio
+PARAR, alteracao manual do PWM ou perda de comunicacao interrompem a sequencia.
+"""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+from statistics import mean, pstdev
+import subprocess
+import time
+
+from app import Dashboard
+from csv_recorder import CsvRecorder
+
+PROFILES = {
+    'patamares': [0, 48, 64, 96, 128, 160, 192, 224, 255, 192, 128, 64, 0],
+    'ajuste': [0, 96, 128, 160, 112, 144, 96, 160, 0],
+    'validacao': [0, 96, 144, 112, 160, 128, 96, 0],
+}
+
+
+class BenchRun(Dashboard):
+    def __init__(self, port, profile, output):
+        self.automating = False
+        self.internal_stop = False
+        super().__init__()
+        self.title(f'Motor DC — ensaio {profile}; PARAR cancela a sequência')
+        self.prefix = Path(output)
+        self.prefix.parent.mkdir(parents=True, exist_ok=True)
+        self.csv_path = self.prefix.with_suffix('.csv')
+        self.json_path = self.prefix.with_suffix('.json')
+        if self.csv_path.exists() or self.json_path.exists():
+            self.destroy()
+            raise ValueError('Escolha um nome novo; nao substituir ensaio existente.')
+        self.profile = profile
+        self.targets = PROFILES[profile]
+        self.phase = 'conexao'
+        self.zero_samples = []
+        self.failure = None
+        self.stage = None
+        self.stage_start_ms = None
+        self.last_t = None
+        self.opened_at = time.monotonic()
+        self.metadata = {
+            'inicio_utc': datetime.now(timezone.utc).isoformat(),
+            'perfil': profile, 'sequencia_pwm': self.targets, 'patamar_nominal_s': 5,
+            'fonte_v_informada': 12, 'va_medida_neste_ensaio': None,
+            'reducao_informada': 6, 'encoder_posicao': 'saida', 'encoder_cpr': 1440,
+            'carga': 'disco PLA; massa/geometria nao medidas',
+            'vref_nominal_v': 5, 'sensibilidade_nominal_v_a': .1,
+            'calibracao_ganho_verificada': False, 'eventos': [],
+            'git_base': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+            'sha256_fontes': {},
+        }
+        root = Path(__file__).resolve().parents[1]
+        for name in ('dashboard/bench_measure.py', 'dashboard/app.py', 'dashboard/csv_recorder.py',
+                     'firmware/include/config.h', 'firmware/src/main.c'):
+            self.metadata['sha256_fontes'][name] = hashlib.sha256((root/name).read_bytes()).hexdigest()
+        self.port.set(port)
+        self.toggle_connection()
+        self.automating = True
+        self.advance_id = self.after(50, self.advance)
+
+    def stop(self):
+        if getattr(self, 'automating', False) and not self.internal_stop:
+            self.failure = 'PARAR ou interrupcao do painel durante a sequencia.'
+        super().stop()
+
+    def process_telemetry_line(self):
+        previous = self.latest_measurement
+        super().process_telemetry_line()
+        sample = self.latest_measurement
+        if sample is None or (previous and previous['t'] == sample['t']):
+            return
+        if self.phase == 'zero':
+            self.zero_samples.append(dict(sample))
+        if self.phase == 'sequencia':
+            if self.last_t is not None and (sample['t']-self.last_t) & 0xffffffff >= 0x80000000:
+                self.failure = 'Relogio da placa reiniciou.'
+            self.last_t = sample['t']
+            if sample['delta'] != 0:
+                self.last_movement_at = time.monotonic()
+
+    def set_stage(self, index):
+        self.stage = index
+        target = self.targets[index]
+        self.stage_start_ms = self.latest_measurement['t']
+        self.last_movement_at = time.monotonic()
+        if target == 0:
+            self.internal_stop = True
+            self.stop()
+            self.internal_stop = False
+        else:
+            self.pwm.set(target)
+            self.start()
+            if not self.running:
+                raise RuntimeError('Painel recusou o inicio do acionamento.')
+            self.send(f'PWM,{target}')
+            self.last_command_at = time.monotonic()
+        self.metadata['eventos'].append({
+            'etapa': index, 'pwm': target, 'ultimo_t_arduino_ms': self.stage_start_ms,
+            'utc': datetime.now(timezone.utc).isoformat(),
+        })
+        print(f'{self.profile}: etapa {index+1}/{len(self.targets)}, PWM={target}, 5 s', flush=True)
+
+    def advance(self):
+        try:
+            if self.failure:
+                raise RuntimeError(self.failure)
+            if not self.connection:
+                raise RuntimeError(self.status.get())
+            if time.monotonic()-self.opened_at > 12+len(self.targets)*6:
+                raise RuntimeError('Prazo total excedido.')
+            if self.phase == 'conexao':
+                if self.firmware_info and self.latest_measurement:
+                    info = self.firmware_info
+                    if (info['research'] or info['current_trip'] or info['pwm_max'] != 255
+                            or info['sample_ms'] != 10 or info['encoder_sign'] != -1
+                            or info['motor_direction'] != 1):
+                        raise RuntimeError(f'Firmware diferente do perfil normal validado: {info}')
+                    self.metadata['firmware_status'] = info
+                    self.phase = 'zero'
+                elif time.monotonic()-self.opened_at > 8:
+                    raise RuntimeError('STATUS/telemetria ausentes.')
+            elif self.phase == 'zero' and len(self.zero_samples) >= 200:
+                samples = self.zero_samples[-150:]
+                adc = [row['adc'] for row in samples]
+                if any(row['pwm'] or abs(row['delta']) > 1 for row in samples):
+                    raise RuntimeError('Movimento/acionamento durante calibracao de zero.')
+                if not 480 < mean(adc) < 540 or max(adc)-min(adc) > 12:
+                    raise RuntimeError('Zero ADC inesperado ou instavel.')
+                zero_v = mean(adc)*5/1023
+                self.metadata.update(zero_adc=mean(adc), zero_adc_desvio=pstdev(adc),
+                                     zero_v=zero_v, amostras_zero=len(adc))
+                self.calibration['vref'].set('5')
+                self.calibration['zero'].set(str(zero_v))
+                self.calibration['sensitivity'].set('.100')
+                self.recorder = CsvRecorder(self.csv_path, (5, zero_v, .1), 5)
+                for entry in self.calibration_entries:
+                    entry.configure(state='disabled')
+                self.phase = 'sequencia'
+                self.last_movement_at = time.monotonic()
+                print(f'Zero ADC={mean(adc):.4f}; iniciando aquisicao 100 Hz.', flush=True)
+                self.set_stage(0)
+            elif self.phase == 'sequencia':
+                target = self.targets[self.stage]
+                if self.recorder is None:
+                    raise RuntimeError('Arquivo de aquisicao encerrado antes do fim.')
+                if self.pwm.get() != target or bool(self.running) != bool(target):
+                    raise RuntimeError('Comando manual/estado alterado; sequencia interrompida.')
+                if target and time.monotonic()-self.last_movement_at > 2:
+                    raise RuntimeError('Ausencia de movimento por 2 s; ensaio interrompido.')
+                elapsed = (self.latest_measurement['t']-self.stage_start_ms) & 0xffffffff
+                if elapsed >= 5000:
+                    if self.stage+1 == len(self.targets):
+                        self.finish_run()
+                        return
+                    self.set_stage(self.stage+1)
+            self.advance_id = self.after(25, self.advance)
+        except Exception as error:
+            self.finish_run(str(error))
+
+    def finish_run(self, error=None):
+        if self.phase == 'fim':
+            return
+        self.phase = 'fim'
+        self.failure = error
+        self.automating = False
+        self.stop()
+        self.stop_recording()
+        self.metadata['status'] = 'interrompido' if error else 'concluido'
+        self.metadata['motivo'] = error
+        self.metadata['fim_utc'] = datetime.now(timezone.utc).isoformat()
+        if self.csv_path.exists():
+            self.metadata['sha256_csv'] = hashlib.sha256(self.csv_path.read_bytes()).hexdigest()
+        self.metadata['limites'] = ('Firmware normal mantido. Sem medicao automatica de Va; '
+                                   'nenhuma nova constante eletrica atribuida por PWM.')
+        self.json_path.write_text(json.dumps(self.metadata, ensure_ascii=False, indent=2)+'\n')
+        print(f"Ensaio {self.metadata['status']}: {self.csv_path}; {error or 'STOP enviado.'}", flush=True)
+        self.after(500, self.quit)
+
+    def close(self):
+        if getattr(self, '_closed', False):
+            return
+        self._closed = True
+        self.after_cancel(self.advance_id)
+        if self.phase != 'fim':
+            self.finish_run('Janela fechada durante ensaio.')
+        super().close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--porta', default='/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0')
+    parser.add_argument('--perfil', choices=PROFILES, required=True)
+    parser.add_argument('--saida', type=Path, required=True)
+    args = parser.parse_args()
+    app = BenchRun(args.porta, args.perfil, args.saida)
+    try:
+        app.mainloop()
+    finally:
+        app.close()
+    if app.failure:
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()
+```
+
+### Codigo completo: `dashboard/analyze_bench.py`
+
+```python
+"""Resume ensaios reais e verifica modelos locais sem inventar tensao terminal."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import mean, pstdev
+
+import numpy as np
+from scipy.optimize import lsq_linear, least_squares
+from scipy.signal import lfilter
+
+from identify_motor import fit_model, metrics, model_prediction
+from plot_csv import read_csv
+
+
+def segments(data):
+    boundaries = [0]+[i for i in range(1,len(data.time_s))
+                      if data.applied_pwm[i] != data.applied_pwm[i-1]]+[len(data.time_s)]
+    return list(zip(boundaries, boundaries[1:]))
+
+
+def summarize(data):
+    result = []
+    for start, end in segments(data):
+        selected = [i for i in range(start,end) if data.time_s[i] >= data.time_s[start]+1]
+        if len(selected) < 10:
+            continue
+        rpm = [data.speed_rpm[i] for i in selected]
+        amps = [data.current_a[i] for i in selected]
+        result.append({'pwm': data.applied_pwm[start], 'inicio_s':data.time_s[start],
+                       'fim_s':data.time_s[end-1], 'amostras_regime':len(selected),
+                       'rpm_saida_media':mean(rpm), 'rpm_saida_desvio':pstdev(rpm),
+                       'corrente_media_a':mean(amps), 'corrente_desvio_a':pstdev(amps)})
+    return result
+
+
+def step_times(data):
+    result = []
+    parts = segments(data)
+    for index in range(1,len(parts)):
+        start,end = parts[index]
+        prev_start,prev_end = parts[index-1]
+        before = [data.speed_rpm[i] for i in range(prev_start,prev_end)
+                  if data.time_s[i] >= data.time_s[start]-1]
+        after = [data.speed_rpm[i] for i in range(start,end)
+                 if data.time_s[i] >= data.time_s[end-1]-1]
+        if not before or not after:
+            continue
+        initial, final = mean(before),mean(after)
+        change = final-initial
+        if abs(change)<10:
+            continue
+        threshold = initial+.632*change
+        crossing = next((i for i in range(start,end)
+                         if (data.speed_rpm[i]-threshold)*change >= 0),None)
+        result.append({'pwm_inicial':data.applied_pwm[prev_start],
+                       'pwm_final':data.applied_pwm[start], 'inicio_degrau_s':data.time_s[start],
+                       'rpm_inicial_media':initial, 'rpm_final_media':final,
+                       'nivel_63_rpm':threshold,
+                       't63_desde_degrau_s':None if crossing is None else data.time_s[crossing]-data.time_s[start],
+                       'metodo':'Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao.'})
+    return result
+
+
+def motion_window(data):
+    moving = [i for i,u in enumerate(data.applied_pwm) if u>0]
+    start = next(i for i in moving if data.time_s[i] >= data.time_s[moving[0]]+1)
+    end = moving[-1]+1
+    times = np.asarray(data.time_s[start:end])
+    pwm = np.asarray(data.applied_pwm[start:end])
+    speed = np.asarray(data.speed_rpm[start:end])
+    amps = np.asarray(data.current_a[start:end])
+    dt = float(np.median(np.diff(times)))
+    if np.max(np.abs(np.diff(times)-dt)) > 1e-6:
+        raise ValueError('Ajuste exige janela uniforme; nao preencher lacunas.')
+    if not np.all(np.isfinite(amps)) or np.any(speed <= 0):
+        raise ValueError('Corrente ausente ou giro nao continuo na janela.')
+    return times, pwm, speed, amps, dt
+
+
+def mechanical_fit(speed, amps, dt, kt, ratio, window_s):
+    """Regressao integral; coeficientes referidos a saida, transmissao ideal."""
+    omega = np.asarray(speed)*2*np.pi/60
+    torque = ratio*kt*np.asarray(amps)
+    width = max(3, round(window_s/dt))
+    rows, targets = [], []
+    for i in range(0, len(omega)-width, max(1,width//4)):
+        section = slice(i,i+width+1)
+        # Trapezios explicitos para compatibilidade com NumPy 1.x e 2.x.
+        integral_w = dt*np.sum((omega[section][1:]+omega[section][:-1])/2)
+        integral_t = dt*np.sum((torque[section][1:]+torque[section][:-1])/2)
+        rows.append([omega[i+width]-omega[i], integral_w, width*dt])
+        targets.append(integral_t)
+    x, y = np.asarray(rows), np.asarray(targets)
+    scale = np.linalg.norm(x,axis=0)
+    if np.any(scale == 0):
+        raise ValueError('Excitacao insuficiente para regressao mecanica.')
+    normalized = x/scale
+    unconstrained = np.linalg.lstsq(normalized,y,rcond=None)[0]/scale
+    positive = lsq_linear(normalized,y,bounds=(0,np.inf)).x/scale
+    residual = y-x@positive
+    return {'janela_integracao_s':width*dt, 'j_eq_kg_m2':float(positive[0]),
+            'b_eq_nm_s_rad':float(positive[1]), 'torque_constante_nm':float(positive[2]),
+            'sem_restricoes':unconstrained.tolist(),
+            'condicao_matriz_normalizada':float(np.linalg.cond(normalized)),
+            'rmse_integral_nm_s':float(np.sqrt(np.mean(residual**2))), 'janelas':len(y)}
+
+
+def simulate_mechanical(speed, amps, dt, model, kt, ratio):
+    j,b,c = (model[k] for k in ('j_eq_kg_m2','b_eq_nm_s_rad','torque_constante_nm'))
+    if j < 1e-8:
+        raise ValueError('Inercia no limite numerico: modelo dinamico nao identificado.')
+    omega = np.empty(len(speed))
+    omega[0] = float(np.mean(speed[:max(1,round(.3/dt))]))*2*np.pi/60
+    decay = math.exp(-b*dt/j)
+    for k in range(1,len(speed)):
+        torque = ratio*kt*(amps[k]+amps[k-1])/2-c
+        omega[k] = decay*omega[k-1]+(1-decay)*torque/b if b>1e-12 else omega[k-1]+dt*torque/j
+    return omega*60/(2*np.pi)
+
+
+def predict_viscous(values, inertia, damping, kt, ratio):
+    _, _, speed, amps, dt = values
+    initial = float(np.mean(speed[:max(1,round(.3/dt))]))*2*np.pi/60
+    mean_current = np.r_[amps[0], (amps[1:]+amps[:-1])/2]
+    decay = np.exp(-damping*dt/inertia)
+    omega, _ = lfilter([1-decay], [1,-decay], ratio*kt*mean_current/damping,
+                       zi=[decay*initial])
+    return omega*60/(2*np.pi)
+
+
+def fit_viscous(values, kt, ratio):
+    # Hipotese adicional: carga/atrito representados somente por b*omega.
+    fitted = least_squares(
+        lambda logs: predict_viscous(values,*np.exp(logs),kt,ratio)-values[2],
+        np.log([.0005,.0126]), bounds=(np.log([1e-6,1e-5]),np.log([1,1])))
+    inertia, damping = np.exp(fitted.x)
+    return {'j_eq_kg_m2':float(inertia), 'b_eq_nm_s_rad':float(damping),
+            'tau_corrente_para_velocidade_s':float(inertia/damping),
+            'hipotese':'Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.',
+            'status':'Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos.'}
+
+
+def plot_comparison(times, pwm, speed, predicted, title, output):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    figure, (response, residual) = plt.subplots(2,1,sharex=True,figsize=(10,7),layout='constrained')
+    figure.suptitle(title)
+    command = response.twinx()
+    measured, = response.plot(times,speed,color='#26734d',lw=.7,label='RPM medida')
+    modeled, = response.plot(times,predicted,color='#8b3faf',lw=1.4,label='RPM do modelo')
+    applied, = command.step(times,pwm,where='post',color='#d97706',lw=1,label='PWM aplicado')
+    response.set_ylabel('RPM da saída')
+    command.set_ylabel('PWM (0–255)')
+    command.set_ylim(-8,263)
+    response.legend(handles=[measured,modeled,applied],loc='upper left',fontsize=9,ncol=3)
+    residual.plot(times,speed-predicted,color='#9a3030',lw=.7)
+    residual.axhline(0,color='black',lw=.5)
+    residual.set_ylabel('Erro de previsão (RPM)')
+    residual.set_xlabel('Tempo do CSV (s)')
+    for axis in (response,residual):
+        axis.grid(True,alpha=.25)
+    figure.savefig(output,dpi=180)
+    plt.close(figure)
+
+
+def analyze(folder, output, kt=.046061770647127395, ratio=6):
+    output.mkdir(parents=True,exist_ok=True)
+    names = ['01_patamares','02_ajuste','03_validacao']
+    data = {name:read_csv(folder/(name+'.csv')) for name in names}
+    result = {'fontes':{}, 'patamares':summarize(data[names[0]]),
+              'degraus':step_times(data[names[0]]),
+              'kt_preliminar_usado_nm_a':kt, 'reducao_informada':ratio,
+              'tensao_automatica_disponivel':False,
+              'hipoteses_mecanicas':'Kt preliminar; transmissao ideal; torque de carga constante nao separado do atrito seco.'}
+    for name in names:
+        path = folder/(name+'.csv')
+        time_s = data[name].time_s
+        intervals = np.diff(time_s)
+        result['fontes'][name] = {'csv':str(path),'sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+            'amostras':len(time_s),'duracao_s':time_s[-1]-time_s[0],
+            'intervalo_min_s':float(min(intervals)), 'intervalo_max_s':float(max(intervals))}
+    with (output/'patamares.csv').open('w',newline='') as file:
+        writer = csv.DictWriter(file, fieldnames=list(result['patamares'][0]))
+        writer.writeheader()
+        writer.writerows(result['patamares'])
+    train = motion_window(data['02_ajuste'])
+    validation = motion_window(data['03_validacao'])
+    model = fit_model(train[1],train[2],train[4])
+    model['dt_s'] = train[4]
+    model['faixa_pwm'] = [float(min(train[1])),float(max(train[1]))]
+    model['janela_ajuste_s'] = [float(train[0][0]),float(train[0][-1])]
+    model['janela_validacao_s'] = [float(validation[0][0]),float(validation[0][-1])]
+    result['modelo_pwm_rpm'] = model
+    for name,values in (('ajuste',train),('validacao',validation)):
+        times,pwm,speed,amps,dt = values
+        predicted = model_prediction(pwm,speed,model)
+        result['modelo_pwm_rpm'][name] = metrics(speed,predicted)
+        plot_comparison(times,pwm,speed,predicted,'Modelo PWM → RPM: '+name,output/(name+'_modelo_pwm.png'))
+    candidates = []
+    for window_s in (.1,.2,.3):
+        fitted = mechanical_fit(train[2],train[3],train[4],kt,ratio,window_s)
+        try:
+            predicted = simulate_mechanical(validation[2],validation[3],validation[4],fitted,kt,ratio)
+            fitted['validacao'] = metrics(validation[2],predicted)
+        except ValueError as error:
+            fitted['erro_validacao'] = str(error)
+        candidates.append(fitted)
+    result['tentativas_mecanicas'] = candidates
+    # Criterio exploratorio declarado antes de aceitar parametros como uteis.
+    accepted = [m for m in candidates if m.get('validacao',{}).get('fit_nrmse_percent',-100) >= 50
+                and all(v>0 for v in m['sem_restricoes']) and m['j_eq_kg_m2']>1e-8]
+    spread = max(m['j_eq_kg_m2'] for m in candidates)/max(1e-15,min(m['j_eq_kg_m2'] for m in candidates))
+    result['razao_maior_menor_j_entre_janelas'] = spread
+    result['mecanica_aceita_exploratoriamente'] = len(accepted)==3 and spread <= 1.5
+    result['criterio_mecanica'] = ('Todas as tres janelas: ajuste irrestrito positivo, '
+        'validacao NRMSE>=50%, J>1e-8 e razao max/min de J<=1.5. Criterio exploratorio, nao certificacao.')
+    if result['mecanica_aceita_exploratoriamente']:
+        result['mecanica_preliminar'] = candidates[1]
+    viscous = fit_viscous(train,kt,ratio)
+    for name, values in (('ajuste',train),('validacao',validation)):
+        predicted = predict_viscous(values,viscous['j_eq_kg_m2'],viscous['b_eq_nm_s_rad'],kt,ratio)
+        viscous[name] = metrics(values[2],predicted)
+        if name == 'validacao':
+            plot_comparison(values[0],values[1],values[2],predicted,
+                            'Aproximação viscosa condicional: validação',output/'viscoso_condicional.png')
+    result['aproximacao_viscosa_condicional'] = viscous
+    result['nao_identificados'] = ['La','Ra confirmado','Ke multiponto','inercia isolada do rotor',
+                                  'inercia isolada do disco/redutor','atrito intrinseco separado da carga']
+    result['sha256_analisador'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    (output/'resultados.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+    return result
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('dados',type=Path)
+    parser.add_argument('--saida',type=Path,required=True)
+    args=parser.parse_args()
+    print(json.dumps(analyze(args.dados,args.saida),ensure_ascii=False,indent=2))
+```
