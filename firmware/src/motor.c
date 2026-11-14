@@ -2,6 +2,7 @@
 #include <avr/io.h>
 #include <util/atomic.h>
 #include "control.h"
+#include "config.h"
 #include "motor.h"
 #include "pins.h"
 
@@ -18,9 +19,15 @@ static void apply_motor_output(void)
         L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
         OCR0B = 0;
     } else {
+#if RESEARCH_MODE && RESEARCH_ORIGINAL_DIRECTION
+        /* Comparacao no sentido da versao inicial; apenas ambiente de pesquisa. */
+        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
+        L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
+#else
         /* Sentido preservado da alteracao local: D8 / IN1 baixo e D9 / IN2 alto. */
         L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
         L298N_IN2_PORT |= _BV(L298N_IN2_BIT);
+#endif
         OCR0B = state.pwm;
         TCCR0A |= _BV(COM0B1);
     }

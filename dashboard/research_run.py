@@ -48,7 +48,9 @@ def check_sample(sample, zero_voltage):
     return amps
 
 
-def run(port, prefix, stages, motion_timeout=.7):
+def run(port, prefix, stages, motion_timeout=.7, firmware_env="nano_pesquisa"):
+    if firmware_env not in ("nano_pesquisa", "nano_pesquisa_oposto"):
+        raise ValueError("Ambiente de pesquisa desconhecido.")
     if not math.isfinite(motion_timeout) or not .1 <= motion_timeout <= 6:
         raise ValueError("Prazo sem movimento deve estar entre 0,1 e 6 s.")
     prefix = Path(prefix)
@@ -59,11 +61,11 @@ def run(port, prefix, stages, motion_timeout=.7):
     prefix.parent.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1]
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
-    firmware = root/'firmware/.pio/build/nano_pesquisa/firmware.hex'
+    firmware = root/'firmware/.pio/build'/firmware_env/'firmware.hex'
     metadata = {
         'inicio_utc': datetime.now(timezone.utc).isoformat(),
         'git_commit': revision, 'firmware_sha256': hashlib.sha256(firmware.read_bytes()).hexdigest(),
-        'firmware_env': 'nano_pesquisa', 'porta': port, 'baud': 115200,
+        'firmware_env': firmware_env, 'porta': port, 'baud': 115200,
         'fonte_motor_v_informada': 12, 'fonte_limite_corrente_a': None,
         'encoder_posicao': 'saida', 'encoder_cpr': 1440, 'reducao': 6,
         'carga': 'disco PLA; massa/raio nao medidos',
@@ -208,9 +210,10 @@ def main():
     parser.add_argument('--sequencia', required=True, help='PWM:segundos separados por virgulas; iniciar/terminar em zero')
     parser.add_argument('--prazo-sem-movimento', type=float, default=.7,
                         help='Prazo limitado a 6 s para investigar a zona de partida com rampa')
+    parser.add_argument("--firmware-env", choices=("nano_pesquisa", "nano_pesquisa_oposto"), default="nano_pesquisa")
     args = parser.parse_args()
     try:
-        paths = run(args.port, args.prefixo, parse_sequence(args.sequencia), args.prazo_sem_movimento)
+        paths = run(args.port, args.prefixo, parse_sequence(args.sequencia), args.prazo_sem_movimento, args.firmware_env)
         print('Arquivos:', paths)
     except (ValueError, RuntimeError, OSError, serial.SerialException) as error:
         parser.exit(1, f'Ensaio interrompido: {error}\n')
