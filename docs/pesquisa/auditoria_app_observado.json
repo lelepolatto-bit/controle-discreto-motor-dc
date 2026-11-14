@@ -1,0 +1,79 @@
+{
+  "arquivo": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/dados/pesquisa/20261114_app_observado_01.csv",
+  "sha256": "c5fd6d136db298c6f47bd19d5e0e78b900f64fffe43addaed5162fccc239d310",
+  "amostras": 304,
+  "duracao_s": 30.3,
+  "intervalo_s": {
+    "min": 0.09999999999999787,
+    "mediana": 0.09999999999999987,
+    "max": 0.10000000000000142
+  },
+  "frequencia_nominal_observada_hz": 10.000000000000014,
+  "lacunas": 0,
+  "niveis_pwm_aplicado": [
+    0.0,
+    92.0,
+    102.0,
+    252.0,
+    253.0,
+    255.0
+  ],
+  "transicoes_pwm": [
+    {
+      "tempo_s": 4.0,
+      "de": 0.0,
+      "para": 255.0
+    },
+    {
+      "tempo_s": 23.2,
+      "de": 255.0,
+      "para": 253.0
+    },
+    {
+      "tempo_s": 23.4,
+      "de": 253.0,
+      "para": 252.0
+    },
+    {
+      "tempo_s": 23.8,
+      "de": 252.0,
+      "para": 92.0
+    },
+    {
+      "tempo_s": 24.2,
+      "de": 92.0,
+      "para": 102.0
+    },
+    {
+      "tempo_s": 29.2,
+      "de": 102.0,
+      "para": 0.0
+    }
+  ],
+  "rpm_min_max": [
+    -305.833333,
+    0.0
+  ],
+  "adc_min_max": [
+    512.0,
+    568.0
+  ],
+  "adc_no_limite": 0,
+  "amostras_com_corrente_a": 304,
+  "corrente_a_min_max": [
+    -0.045562,
+    2.691486
+  ],
+  "pwm_enviado_diferente_aplicado": 0,
+  "baseline_adc_pwm_zero_rpm_zero": {
+    "amostras": 50,
+    "media": 513.0,
+    "desvio_padrao": 0.2857142857142857
+  },
+  "limitacoes": [
+    "Faltam tensao terminal do motor e metadados de carga, alimentacao e calibracao no CSV.",
+    "Posicao do encoder em relacao ao redutor precisa ser conhecida antes de converter RPM.",
+    "RPM exportada e media da janela do firmware, nao necessariamente de todo o intervalo do CSV.",
+    "Separar dados de identificacao e dados de validacao em ensaios independentes."
+  ]
+}

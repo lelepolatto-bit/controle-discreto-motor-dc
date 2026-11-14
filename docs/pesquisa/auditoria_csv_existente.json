@@ -1,5 +1,5 @@
 {
-  "arquivo": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/motor_20261114_150226.csv",
+  "arquivo": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/docs/pesquisa/ensaio_previo_original.csv",
   "sha256": "0dfa055f1515a9eb31d1dbba7e53404eaf61847b93732378ac3b0c6db45d79f1",
   "amostras": 132,
   "duracao_s": 13.1,
@@ -51,5 +51,7 @@
     "rpm_desvio_padrao": 6.385831646740531,
     "ganho_rpm_por_unidade_pwm": -1.61104826546003,
     "observacao": "Supoe baseline de velocidade zero e patamar final estacionario; nao e identificacao validada."
-  }
+  },
+  "arquivo_origem_no_momento_da_auditoria": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/motor_20261114_150226.csv",
+  "origem_git": "v0.1.0-app-inicial:motor_20261114_150226.csv"
 }

@@ -4,9 +4,9 @@ Data: 14/11/2026. Branch de trabalho: `pesquisa/identificacao-motor`.
 
 ## Resultado desta etapa
 
-A bancada produz dados utilizáveis para exploração da relação **PWM → velocidade de saída do conjunto driver + motor + redutor + disco**. A aquisição em repouso e o arquivo já existente foram verificados. Ainda não há evidência suficiente para declarar identificados, separadamente, indutância, constante de força contraeletromotriz, constante de torque, inércia do rotor ou atrito do motor.
+A bancada produz dados utilizáveis para exploração da relação **PWM → velocidade de saída do conjunto driver + motor + redutor + disco**. A aquisição em repouso, o arquivo já existente e uma nova gravação do painel em movimento foram verificados. Ainda não há evidência suficiente para declarar identificados, separadamente, indutância, constante de força contraeletromotriz, constante de torque, inércia do rotor ou atrito do motor.
 
-Nesta etapa foi feito um **novo ensaio em repouso**, mantendo PWM zero. Não foi realizado um novo ensaio de aceleração. A resistência não estava anotada e o limite de corrente da fonte não foi confirmado. O ensaio em repouso verifica aquisição e ruído; não excita a dinâmica do motor e, portanto, não permite ajustar sua função de transferência.
+Nesta etapa foi feito um **novo ensaio em repouso**, mantendo PWM zero. Não foi comandado um novo ensaio de aceleração pela ferramenta. Durante a avaliação, o usuário gravou outro ensaio pelo painel; suas linhas completas foram copiadas e analisadas separadamente, conforme a seção 2.1. A resistência não estava anotada e o limite de corrente da fonte não foi confirmado. O ensaio em repouso verifica aquisição e ruído; não excita a dinâmica do motor e, portanto, não permite ajustar sua função de transferência.
 
 ## Versão inicial preservada
 
@@ -52,11 +52,19 @@ O disco pode ter pequeno torque resistente e ainda acrescentar inércia. Não fo
 | [Metadados do ensaio](../../dados/pesquisa/20261114_repouso_01.json) | Commit de aquisição, parâmetros nominais, zero estimado, condições e SHA-256 dos CSVs |
 | [Auditoria do repouso](auditoria_repouso.json) | Intervalos, níveis, corrente, ADC e limitações automáticas |
 | [Gráfico do repouso](repouso.png) | PWM, RPM e corrente nominal no tempo |
-| [CSV já existente](../../motor_20261114_150226.csv) | Arquivo original do usuário, preservado |
+| [Cópia imutável do CSV já existente](ensaio_previo_original.csv) | Arquivo original do usuário, preservado |
 | [Auditoria do CSV existente](auditoria_csv_existente.json) | Avaliação quantitativa do arquivo original |
 | [Gráfico do arquivo existente](ensaio_existente.png) | Resposta real registrada, com corrente em A ausente |
+| [Nova gravação observada do painel](../../dados/pesquisa/20261114_app_observado_01.csv) | Cópia das 304 linhas completas, com movimento e corrente |
+| [Proveniência da cópia observada](../../dados/pesquisa/20261114_app_observado_01.json) | Origem, hash e distinção entre comandos do usuário e observação da ferramenta |
+| [Auditoria da gravação observada](auditoria_app_observado.json) | Seis transições, intervalos e pico de corrente nominal |
+| [Gráfico da gravação observada](app_observado.png) | Entrada PWM, velocidade e corrente do novo registro |
 
-O arquivo original não foi sobrescrito. O novo ensaio armazena o zero como estimativa de repouso e declara que Vref e sensibilidade são nominais. Não transforma uma calibração sem referência em comprovação de exatidão.
+A ferramenta não sobrescreveu o arquivo original. Durante o trabalho, o painel
+aberto pelo usuário começou a regravar esse caminho; por isso os bytes da versão
+auditada foram recuperados da tag inicial e preservados em
+`docs/pesquisa/ensaio_previo_original.csv`, com o mesmo SHA-256 da análise.
+O arquivo em uso pelo painel não foi alterado pela ferramenta. O novo ensaio armazena o zero como estimativa de repouso e declara que Vref e sensibilidade são nominais. Não transforma uma calibração sem referência em comprovação de exatidão.
 
 ## 1. Resultado do novo ensaio em repouso
 
@@ -103,7 +111,8 @@ A sensibilidade nominal e a saída de zero em metade da alimentação estão doc
 
 ## 2. Resultado do CSV que já existia
 
-Arquivo: `motor_20261114_150226.csv`.
+Origem: `motor_20261114_150226.csv` na tag inicial. Cópia preservada:
+`docs/pesquisa/ensaio_previo_original.csv`.
 
 - 132 amostras em 13,1 s.
 - Intervalo de 0,1 s, sem lacunas.
@@ -135,6 +144,74 @@ A partida ficou concentrada em poucos pontos:
 | 3,7 | 102 | −178,33 |
 
 Com apenas esse registro a 10 Hz, o início real do degrau, o atraso, a filtragem da medida e a constante de tempo não estão suficientemente separados. Não foi atribuído um valor de indutância ou inércia a partir desses poucos pontos.
+
+## 2.1. Nova gravação feita pelo usuário no painel durante a avaliação
+
+O arquivo original começou a ser regravado enquanto o painel estava aberto.
+Foram copiadas **304 linhas completas**, correspondentes a **30,3 s**, sem alterar
+nem interromper a gravação em uso. A ferramenta não abriu a serial nem enviou
+PWM durante essa gravação; observou uma cópia do arquivo escrito pelo painel.
+
+A cópia tem corrente em todas as linhas, com intervalo de 0,1 s e sem lacunas.
+O instante do corte da cópia não é necessariamente o instante final do arquivo
+que permanece no painel.
+
+| Tempo (s) | Transição de PWM observada |
+|---:|---|
+| 4,0 | 0 → 255 |
+| 23,2 | 255 → 253 |
+| 23,4 | 253 → 252 |
+| 23,8 | 252 → 92 |
+| 24,2 | 92 → 102 |
+| 29,2 | 102 → 0 |
+
+| Janela analisada | PWM | RPM de saída, média ± desvio | Corrente no CSV, média ± desvio |
+|---|---:|---:|---:|
+| 6–22 s | 255 | −291,86 ± 6,17 | 1,474 ± 0,135 A |
+| 25,5–28,8 s | 102 | −169,26 ± 4,15 | 0,747 ± 0,142 A |
+
+As janelas foram escolhidas após as transições para uma comparação preliminar,
+sem afirmar estacionariedade perfeita. Com a redução informada, as médias de
+velocidade do motor correspondem aproximadamente a −1751 e −1016 RPM.
+
+Os quocientes velocidade/PWM dessas duas janelas são aproximadamente −1,145 e
+−1,659 RPM por unidade de PWM. Portanto, um ganho linear único passando pela
+origem não descreve os dois patamares com a mesma proporção. Essa observação
+não separa não linearidades do driver, carga, alimentação ou aquecimento; exige
+mais níveis e repetições para distinguir esses efeitos.
+
+### Corrente e limite do driver
+
+Na partida, em 4,0 s, o arquivo indicou **2,691486 A**. Foi a única linha dessa
+cópia acima de 2 A. Em 4,1 s a corrente registrada já era 1,420714 A. A aquisição
+a 10 Hz não permite determinar a duração ou o pico real desse transitório.
+
+A tabela de limites absolutos da L298 especifica **2 A em operação DC por canal**;
+pulsos maiores possuem condições próprias. Esse valor não é autorização para
+operar qualquer módulo a 2 A sem avaliação térmica. Ver
+[datasheet da ST](https://www.st.com/resource/en/datasheet/l298.pdf).
+
+Antes de repetir o patamar 255, verificar corrente com referência, capacidade da
+ponte, dissipação e limitação da fonte. A conversão em ampères do arquivo não
+veio acompanhada dos parâmetros de calibração em um sidecar do painel; não foi
+tratada como comprovação independente de exatidão.
+
+### Resolução insuficiente da partida para um ajuste físico
+
+Em 4,0 s a velocidade registrada era 0 RPM; em 4,1 s já era −288,33 RPM, próxima
+do patamar de regime. A dinâmica rápida ficou praticamente entre duas linhas.
+No desligamento, em 29,2 s a janela de velocidade ainda mostrava −161,67 RPM;
+em 29,3 s passou a −29,17 RPM, e em 29,4 s a zero.
+
+É possível estudar regimes, ganho aparente e respostas grossas com esse arquivo.
+Não há base para afirmar uma constante de tempo elétrica ou mecânica precisa.
+Os poucos pontos e as janelas de medição também impedem distinguir bem atraso
+de comunicação e atraso físico.
+
+Os sinais de rotação e corrente seguem convenções de orientação diferentes:
+rotação negativa e corrente positiva não devem ser usados diretamente em um
+modelo de potência/torque sem definir polaridades coerentes. Não aplique valor
+absoluto indiscriminadamente, pois isso perderia a informação de sentido.
 
 ## 3. Como aplicar a redução 6:1
 
@@ -215,7 +292,7 @@ Para a próxima etapa, proponho testar aquisição de 10 ms/100 Hz, mantendo um 
 
 ### Não há ensaio independente de validação
 
-O CSV existente contém uma única partida. Dados de entrada e saída são a base da identificação, mas uma excitação limitada pode não distinguir adequadamente os modelos. A [visão geral de identificação da MathWorks](https://www.mathworks.com/help/ident/gs/about-system-identification.html) discute escolha de entradas e suficiência da excitação.
+O CSV existente na tag inicial contém uma única partida. A nova gravação observada acrescenta outros níveis e desligamento, mas não constitui um ensaio de validação independente planejado. Dados de entrada e saída são a base da identificação, mas uma excitação limitada pode não distinguir adequadamente os modelos. A [visão geral de identificação da MathWorks](https://www.mathworks.com/help/ident/gs/about-system-identification.html) discute escolha de entradas e suficiência da excitação.
 
 ## 6. Próximo ensaio proposto
 
