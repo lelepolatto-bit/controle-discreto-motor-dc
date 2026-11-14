@@ -9,6 +9,7 @@ Sem caminho, abre uma janela para selecionar o CSV. Nao acessa a serial.
 """
 import argparse
 import csv
+from collections import Counter
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -76,20 +77,62 @@ def read_csv(path):
     return data
 
 
+def observed_sample_interval(time_s):
+    """Intervalo mais frequente; empates usam o menor, sem confundir lacuna com taxa."""
+    intervals = [round(b-a, 6) for a,b in zip(time_s, time_s[1:]) if b > a]
+    if not intervals:
+        return None
+    counts = Counter(intervals)
+    return min(counts, key=lambda interval: (-counts[interval], interval))
+
+
 def break_at_missing_samples(time_s, values):
-    """Nao desenhar uma linha continua sobre falhas na amostragem de 0,1 s."""
+    """Interrompe a curva nas lacunas, adaptando-se a 10, 50 ou 100 ms."""
+    interval = observed_sample_interval(time_s)
     plot_time = []
     plot_values = []
     for index, (timestamp, value) in enumerate(zip(time_s, values)):
-        if index > 0 and timestamp - time_s[index - 1] > 0.15:
-            plot_time.append(time_s[index - 1] + 0.1)
+        if index > 0 and interval and timestamp-time_s[index-1] > 1.5*interval + 1e-9:
+            plot_time.append(time_s[index-1]+interval)
             plot_values.append(math.nan)
         plot_time.append(timestamp)
         plot_values.append(value)
     return plot_time, plot_values
 
 
-def create_figure(data, title):
+def subset_data(data, indices, time_origin=0):
+    return ExperimentData(
+        [data.time_s[i]-time_origin for i in indices],
+        [data.sent_pwm[i] for i in indices],
+        [data.applied_pwm[i] for i in indices],
+        [data.speed_rpm[i] for i in indices],
+        [data.current_a[i] for i in indices],
+    )
+
+
+def crop_data(data, start, end):
+    if not math.isfinite(start) or not math.isfinite(end) or start >= end:
+        raise ValueError('Inicio/fim devem ser finitos e inicio deve ser menor que fim.')
+    indices = [i for i,t in enumerate(data.time_s) if start <= t <= end]
+    if not indices:
+        raise ValueError('Nao ha amostras no intervalo solicitado.')
+    return subset_data(data, indices)
+
+
+def zoom_step(data, number=1, before=.2, after=.8):
+    if number < 1 or not all(math.isfinite(v) and v > 0 for v in (before, after)):
+        raise ValueError('Numero do degrau e janelas devem ser positivos.')
+    changes = [i for i in range(1,len(data.time_s))
+               if data.applied_pwm[i] != data.applied_pwm[i-1]]
+    if number > len(changes):
+        raise ValueError(f'O CSV possui {len(changes)} mudancas de PWM aplicado.')
+    step_time = data.time_s[changes[number-1]]
+    indices = [i for i,t in enumerate(data.time_s)
+               if step_time-before-1e-9 <= t <= step_time+after+1e-9]
+    return subset_data(data, indices, step_time), step_time
+
+
+def create_figure(data, title, relative_step=False):
     """Tres eixos compartilham o tempo para comparar entrada e respostas."""
     import matplotlib.pyplot as plt
 
@@ -115,12 +158,14 @@ def create_figure(data, title):
     axes[2].plot(time_s, current_a, color='#b63636', linewidth=1.3, marker='.', markersize=3)
     axes[2].set_title('Resposta de corrente', loc='left', fontsize=10)
     axes[2].set_ylabel('Corrente (A)')
-    axes[2].set_xlabel('Tempo (s)')
+    axes[2].set_xlabel('Tempo em relação ao degrau (s)' if relative_step else 'Tempo (s)')
     if all(math.isnan(value) for value in data.current_a):
         axes[2].text(.5, .5, 'Sem corrente em ampères no CSV.\nCalibre o sensor antes de gravar.',
                      transform=axes[2].transAxes, ha='center', va='center', fontsize=10)
 
     for axis in axes:
+        if relative_step:
+            axis.axvline(0, color='#555555', linestyle=':', linewidth=.9)
         axis.grid(True, color='#dddddd', linewidth=.6)
         axis.set_axisbelow(True)
         axis.spines['top'].set_visible(False)
@@ -147,13 +192,20 @@ def select_csv():
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Graficos de PWM, RPM e corrente por tempo.')
+    parser = argparse.ArgumentParser(description='Graficos de PWM, RPM e corrente, com zoom do transitorio.')
     parser.add_argument('arquivo', nargs='?', type=Path, help='CSV gerado pelo painel')
     parser.add_argument('--salvar', type=Path, help='Exportar figura para PNG, PDF ou SVG')
     parser.add_argument('--sem-janela', action='store_true', help='Somente exportar a figura')
+    parser.add_argument('--degrau', type=int, help='Mostrar apenas a N-esima mudanca de PWM, contando a partir de 1')
+    parser.add_argument('--antes', type=float, default=.2, help='Segundos antes do degrau (padrao: 0.2)')
+    parser.add_argument('--depois', type=float, default=.8, help='Segundos apos o degrau (padrao: 0.8)')
+    parser.add_argument('--inicio', type=float, help='Recortar o grafico a partir deste tempo absoluto em segundos')
+    parser.add_argument('--fim', type=float, help='Recortar o grafico ate este tempo absoluto em segundos')
     arguments = parser.parse_args()
     if arguments.sem_janela and (arguments.salvar is None or arguments.arquivo is None):
         parser.error('--sem-janela exige o caminho do CSV e --salvar.')
+    if arguments.degrau is not None and (arguments.inicio is not None or arguments.fim is not None):
+        parser.error('Use --degrau ou --inicio/--fim, separadamente.')
     path = arguments.arquivo
     if path is None:
         selected = select_csv()
@@ -163,24 +215,51 @@ def main():
     if arguments.salvar and arguments.salvar.resolve() == path.resolve():
         parser.error('O destino da figura deve ser diferente do CSV de origem.')
 
+    figures = []
     try:
         data = read_csv(path)
         if arguments.sem_janela:
             import matplotlib
             matplotlib.use('Agg')
         import matplotlib.pyplot as plt
-        figure = create_figure(data, f'Ensaio do motor DC — {path.name}')
-        if arguments.salvar:
-            figure.savefig(arguments.salvar, dpi=200)
-            print(f'Figura salva em: {arguments.salvar.resolve()}')
+        title = f'Ensaio do motor DC — {path.name}'
+        if arguments.degrau is not None:
+            zoom, step_time = zoom_step(data, arguments.degrau, arguments.antes, arguments.depois)
+            title += f'\nDegrau {arguments.degrau}, observado em t={step_time:.3f} s'
+            figures.append((create_figure(zoom, title, relative_step=True), arguments.salvar))
+        else:
+            cropped = arguments.inicio is not None or arguments.fim is not None
+            shown = crop_data(data,
+                              data.time_s[0] if arguments.inicio is None else arguments.inicio,
+                              data.time_s[-1] if arguments.fim is None else arguments.fim) if cropped else data
+            figures.append((create_figure(shown, title), arguments.salvar))
+            if not cropped and any(a != b for a,b in zip(data.applied_pwm, data.applied_pwm[1:])):
+                zoom, step_time = zoom_step(data, 1, arguments.antes, arguments.depois)
+                destination = None
+                if arguments.salvar:
+                    destination = arguments.salvar.with_name(
+                        arguments.salvar.stem+'_transitorio'+arguments.salvar.suffix)
+                figures.append((create_figure(zoom,
+                    f'Transitório do primeiro degrau — {path.name}\nt={step_time:.3f} s no CSV',
+                    relative_step=True), destination))
+        for figure, destination in figures:
+            if destination:
+                figure.savefig(destination, dpi=200)
+                print(f'Figura salva em: {destination.resolve()}')
         print(f'{len(data.time_s)} amostras · tempo: {data.time_s[0]:.3f} a {data.time_s[-1]:.3f} s')
+        interval = observed_sample_interval(data.time_s)
+        if interval:
+            print(f'Intervalo observado: {interval*1000:g} ms ({1/interval:g} Hz).')
         if any(math.isnan(value) for value in data.current_a):
             print('Aviso: faltam valores de corrente em A; o grafico preserva essas lacunas.')
         if not arguments.sem_janela:
             plt.show()
-        plt.close(figure)
     except (OSError, ValueError, ImportError) as error:
         parser.exit(1, f'Erro: {error}\n')
+    finally:
+        if figures:
+            for figure, _ in figures:
+                plt.close(figure)
 
 
 if __name__ == '__main__':

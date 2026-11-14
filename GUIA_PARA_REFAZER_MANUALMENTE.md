@@ -1022,8 +1022,9 @@ A sessao de pesquisa foi registrada no [relatorio de ensaios ativos](docs/pesqui
 Ele inclui os 12 CSVs, logs, metadados, graficos, um print do painel em reproducao,
 limites usados, comparacao dos sentidos e as equacoes do modelo local obtido.
 
-A versao de pesquisa usa telemetria de 10 ms; o painel continua exportando a cada
-100 ms por padrao, e o roteiro `research_run.py` preserva todas as amostras.
+Naquela sessao a versao de pesquisa usava telemetria de 10 ms, mas o painel
+exportava a cada 100 ms. O roteiro `research_run.py` preservou todas as amostras.
+A correcao posterior da secao 25 faz o painel tambem preservar todas elas.
 Nao confunda o modelo local PWM/RPM com constantes fisicas intrinsecas do motor.
 O estado final da placa e seus limites estao descritos no relatorio.
 
@@ -1036,3 +1037,25 @@ baixo; o sinal e corrigido por `ENCODER_SIGN=-1`. O firmware normal atual permit
 0..255 e anuncia o limite ao painel por STATUS. O modo de pesquisa e separado.
 O documento inclui os comandos para compilar/gravar, verificacoes e o estado
 atual, sem alterar os CSVs historicos.
+
+
+## 25. Preservar a amostragem de 10 ms e ampliar o transitorio
+
+O procedimento completo esta em [AMOSTRAGEM_E_TRANSITORIO.md](docs/AMOSTRAGEM_E_TRANSITORIO.md),
+com um grafico de dados reais e as verificacoes executadas.
+
+Para refazer: em `dashboard/csv_recorder.py`, retire a selecao obrigatoria de
+100 ms e grave cada amostra recebida com seu instante real. O padrao atual e
+`interval_ms=None`; valores inteiros permitem decimacao explicita em ferramentas
+antigas. Acrescente `intervalo_amostra_ms` e `encoder_delta` ao cabecalho e a linha.
+Nao preencha falhas com amostras inventadas. Em `app.py`, indique a taxa anunciada
+pelo firmware e mantenha a gravacao dentro do processamento de cada linha serial.
+
+Em `plot_csv.py`, detecte o intervalo predominante pelos tempos do CSV para
+interromper curvas nas lacunas. Localize mudancas de `pwm_aplicado`, recorte as
+amostras ao redor da mudanca e subtraia o instante dessa amostra do eixo de tempo.
+O argumento `--degrau 2 --antes 0.2 --depois 0.8` exibe um desses recortes.
+O firmware atual ja usa `SAMPLE_PERIOD_MS=10UL`; esta correcao nao exige regravacao.
+Reinicie o painel e grave um CSV novo: arquivos antigos de 100 ms nao recuperam
+os pontos descartados. Esta secao substitui os intervalos antigos descritos
+nas secoes de implementacao inicial do CSV e dos graficos.

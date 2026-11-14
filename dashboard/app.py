@@ -48,7 +48,7 @@ class Dashboard(tk.Tk):
         self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
         self.link_description = tk.StringVar(value='115200 baud · 8N1')
         self.connection_state = tk.StringVar(value='DESCONECTADO')
-        self.recording_status = tk.StringVar(value='Gravação parada · intervalo de 0,1 s')
+        self.recording_status = tk.StringVar(value='Gravação parada · todas as amostras')
         self.current_note = tk.StringVar(value='Preencha a calibração abaixo')
         self.build_ui()
         self.pwm.trace_add('write', self.update_pwm_description)
@@ -183,7 +183,8 @@ class Dashboard(tk.Tk):
         if self.recorder is not None:
             self.stop_recording()
             return
-        if not self.connection or time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS:
+        if (not self.connection or self.latest_measurement is None
+                or time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS):
             self.recording_status.set('Conecte e aguarde a telemetria antes de gravar.')
             return
 
@@ -217,7 +218,9 @@ class Dashboard(tk.Tk):
             entry.configure(state='disabled')
         self.record_button.configure(text='Parar gravação')
         note = ' · sem calibração em A' if calibration is None else ''
-        self.recording_status.set(f'Gravando: {Path(path).name} · 0,1 s{note}')
+        sample_ms = (self.firmware_info['sample_ms'] if self.firmware_info
+                     else self.latest_measurement['dt'])
+        self.recording_status.set(f'Gravando: {Path(path).name} · {sample_ms} ms · todas{note}')
 
     def stop_recording(self, message=None):
         if self.recorder is None:

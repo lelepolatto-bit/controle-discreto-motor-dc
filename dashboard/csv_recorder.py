@@ -1,20 +1,21 @@
-"""Gravacao a 10 Hz, usando o relogio das amostras do Arduino."""
+"""Grava todas as amostras recebidas; usa o tempo real do Arduino."""
 import csv
 
 from protocol import current_amperes
 
-SAMPLE_INTERVAL_MS = 100
+SAMPLE_INTERVAL_MS = None  # None: preservar a taxa real; inteiro: decimacao opcional.
 CSV_COLUMNS = (
     'tempo_s', 'tempo_arduino_ms', 'pwm_enviado', 'pwm_aplicado',
     'corrente_adc', 'tensao_sensor_v', 'corrente_a',
     'encoder_contagens', 'angulo_graus', 'velocidade_rpm',
+    'intervalo_amostra_ms', 'encoder_delta',
 )
 
 
 class CsvRecorder:
     def __init__(self, path, calibration=None, vref=None, interval_ms=SAMPLE_INTERVAL_MS):
-        if not isinstance(interval_ms, int) or interval_ms <= 0:
-            raise ValueError("O intervalo deve ser um inteiro positivo em ms.")
+        if interval_ms is not None and (type(interval_ms) is not int or interval_ms <= 0):
+            raise ValueError("O intervalo deve ser None ou um inteiro positivo em ms.")
         self.interval_ms = interval_ms
         # A calibracao e fixada no inicio para manter a mesma escala no arquivo.
         self.calibration = calibration
@@ -38,14 +39,17 @@ class CsvRecorder:
             elapsed = (now_ms - self.previous_time_ms) & 0xffffffff
             if elapsed >= 0x80000000:
                 raise ValueError('Relogio do Arduino reiniciou; inicie outro arquivo.')
+            if elapsed == 0:
+                return False  # Nao repetir a mesma amostra no mesmo instante.
             self.elapsed_ms += elapsed
         self.previous_time_ms = now_ms
 
-        if self.elapsed_ms < self.next_sample_ms:
+        if self.interval_ms is not None and self.elapsed_ms < self.next_sample_ms:
             return False
 
         # Em uma falha de comunicacao, manter o tempo real e nao inventar linhas.
-        self.next_sample_ms = (self.elapsed_ms // self.interval_ms + 1) * self.interval_ms
+        if self.interval_ms is not None:
+            self.next_sample_ms = (self.elapsed_ms // self.interval_ms + 1) * self.interval_ms
         voltage = ''
         amps = ''
         if self.vref is not None:
@@ -56,6 +60,7 @@ class CsvRecorder:
             f'{self.elapsed_ms / 1000:.3f}', now_ms, sent_pwm, measurement['pwm'],
             measurement['adc'], voltage, amps, measurement['enc'],
             f'{measurement["angle"]:.6f}', f'{measurement["rpm"]:.6f}',
+            measurement['dt'], measurement['delta'],
         ))
         self.file.flush()
         self.rows_written += 1

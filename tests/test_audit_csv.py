@@ -25,10 +25,10 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(result['baseline_adc_pwm_zero_rpm_zero']['media'], 512.5)
             self.assertEqual(len(result['sha256']), 64)
 
-    def test_sampling_can_preserve_50ms_without_changing_app_default(self):
+    def test_full_rate_and_optional_100ms_decimation(self):
         with tempfile.TemporaryDirectory() as directory:
-            raw = CsvRecorder(Path(directory)/'raw.csv', interval_ms=50)
-            normal = CsvRecorder(Path(directory)/'normal.csv')
+            raw = CsvRecorder(Path(directory)/'raw.csv')
+            normal = CsvRecorder(Path(directory)/'normal.csv', interval_ms=100)
             try:
                 for t in (50, 100, 150, 200):
                     sample = decode_line(f'MOTOR,1,{t},50,0,0,512,0,1440'.encode())

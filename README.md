@@ -186,7 +186,7 @@ Nano → PC: MOTOR,1,tempo_ms,intervalo_ms,contagem,delta,adc,pwm,cpr\n
 `\n` representa a quebra de linha real. `PWM` aceita somente inteiros de 0 a 255;
 comando inválido ou erro de recepção zera a saída. Não há confirmação separada:
 o painel mostra o PWM efetivamente informado pela telemetria. O painel permite
-gravação CSV a cada 100 ms. Não há reconexão automática ou suporte ao protocolo anterior.
+gravação CSV de todas as amostras recebidas (atualmente 10 ms, 100 Hz). Não há reconexão automática ou suporte ao protocolo anterior.
 
 ## Verificação
 
@@ -240,17 +240,20 @@ Atividade intensa com eixo parado exige investigar o sinal e a ligacao.
 4. Clique em **Parar gravacao** para finalizar. Isso nao para o motor;
    o botao **PARAR** continua sendo o comando de parada do acionamento.
 
-O CSV usa virgulas como separador e ponto decimal. Uma linha e selecionada a cada
-100 ms do relogio do Arduino, com tempo relativo iniciado em `0.000`:
+O CSV usa virgulas como separador e ponto decimal. Todas as amostras recebidas
+sao gravadas: atualmente a cada 10 ms (100 Hz), com tempo relativo iniciado em
+`0.000`. A versao anterior do painel selecionava apenas uma linha a cada 100 ms.
 
 ```text
-tempo_s,tempo_arduino_ms,pwm_enviado,pwm_aplicado,corrente_adc,tensao_sensor_v,corrente_a,encoder_contagens,angulo_graus,velocidade_rpm
+tempo_s,tempo_arduino_ms,pwm_enviado,pwm_aplicado,corrente_adc,tensao_sensor_v,corrente_a,encoder_contagens,angulo_graus,velocidade_rpm,intervalo_amostra_ms,encoder_delta
 ```
 
 `pwm_enviado` e o ultimo valor transmitido com sucesso pelo app, e nao simplesmente
 a posicao da barra. `pwm_aplicado` e o valor retornado na telemetria. O tempo e o
 do Arduino; os comandos enviados sao observados no computador ao receber a amostra.
 As colunas permitem acompanhar a diferenca entre comando e estado informado.
+`intervalo_amostra_ms` e `encoder_delta` preservam o intervalo real de medicao
+e a variacao bruta da contagem usada para calcular RPM.
 
 Sem calibracao valida, `corrente_a` fica vazia e o ADC bruto continua sendo salvo.
 A tensao e salva quando a referencia ADC e valida. A calibracao fica fixada e os
@@ -306,10 +309,23 @@ zoom, deslocamento e salvamento da figura.
 
 O eixo horizontal utiliza `tempo_s`, sem substituir o tempo por um numero de
 amostra. As curvas preservam o sinal de RPM/corrente, sem suavizacao. Intervalos
-maiores que 0,15 s sao mostrados com interrupcao da linha, considerando a
-amostragem nominal de 0,1 s. Campos vazios em `corrente_a` aparecem como lacunas;
+maiores que 1,5 vezes o intervalo predominante do arquivo sao mostrados com
+interrupcao da linha. O intervalo e detectado a partir dos tempos reais,
+inclusive para arquivos antigos de 100 ms. Campos vazios em `corrente_a` aparecem como lacunas;
 se toda a coluna estiver vazia, o grafico pede calibracao. O script nao converte
 ADC em amperes usando valores presumidos.
+
+Por padrao, tambem abre uma segunda figura ampliando o primeiro degrau de PWM.
+Para selecionar outra mudanca de PWM (contagem a partir de 1):
+
+```bash
+python3 dashboard/plot_csv.py dados/ensaio.csv --degrau 2 --antes 0.2 --depois 0.8
+```
+
+O tempo zero dessa figura corresponde a primeira amostra com o novo PWM aplicado.
+Ao exportar a visao completa, o zoom automatico e salvo em `ensaio_transitorio.png`.
+Veja [amostragem e estimativa de tau](docs/AMOSTRAGEM_E_TRANSITORIO.md), com um
+exemplo real ampliado e o procedimento para encontrar 63,2% da variacao de RPM.
 
 O PWM e a variavel manipulada; a rotacao e uma resposta da planta. Os graficos
 mostram o ensaio medido, sem estimar automaticamente uma funcao de transferencia.

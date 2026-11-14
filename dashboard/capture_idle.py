@@ -96,7 +96,7 @@ def capture(port, prefix, duration, vref, sensitivity):
                     'zero_amostras': len(adc),
                 })
                 calibration = (vref, zero_voltage, sensitivity)
-                recorders.append(CsvRecorder(paths['csv_100ms'], calibration, vref))
+                recorders.append(CsvRecorder(paths['csv_100ms'], calibration, vref, interval_ms=100))
                 recorders.append(CsvRecorder(paths['csv_50ms'], calibration, vref, interval_ms=50))
                 deadline = time.monotonic() + duration
                 while time.monotonic() < deadline:
