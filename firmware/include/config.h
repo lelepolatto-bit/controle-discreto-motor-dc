@@ -11,14 +11,14 @@
 #endif
 
 /* Limites adicionais usados apenas pelo ambiente nano_pesquisa.
- * ADC 492..534 corresponde aproximadamente a +/-1 A perto do zero ADC 513.
+ * ADC 487..539 corresponde aproximadamente a +/-1,27 A perto do zero ADC 513.
  * Sao limites nominais do software, nao protecao eletrica independente. */
 #ifndef RESEARCH_MODE
 #define RESEARCH_MODE 0
 #endif
-#define RESEARCH_MAX_PWM 80U
-#define RESEARCH_ADC_MIN 492U
-#define RESEARCH_ADC_MAX 534U
+#define RESEARCH_MAX_PWM 110U
+#define RESEARCH_ADC_MIN 487U
+#define RESEARCH_ADC_MAX 539U
 
 /* Encoder NPN open collector: habilitar pull-ups internos em A e B.
  * Manter em 1 para a ligacao atual, que depende desses pull-ups. */

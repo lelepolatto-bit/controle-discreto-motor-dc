@@ -19,8 +19,8 @@ from csv_recorder import CsvRecorder
 from protocol import decode_line, current_amperes
 
 
-MAX_PWM = 80
-CURRENT_LIMIT_A = .85
+MAX_PWM = 110
+CURRENT_LIMIT_A = 1.25
 MOTOR_SPEED_LIMIT_RPM = 1500
 
 
@@ -30,7 +30,7 @@ def parse_sequence(text):
         pwm_text, duration_text = item.split(':')
         pwm, duration = int(pwm_text), float(duration_text)
         if not 0 <= pwm <= MAX_PWM or not math.isfinite(duration) or not .1 <= duration <= 5:
-            raise ValueError('Cada estagio exige PWM 0..80 e duracao 0,1..5 segundos.')
+            raise ValueError('Cada estagio exige PWM 0..110 e duracao 0,1..5 segundos.')
         stages.append((pwm, duration))
     if not stages or stages[0][0] != 0 or stages[-1][0] != 0 or sum(d for _, d in stages) > 45:
         raise ValueError('Inicie/termine em zero; duracao total maxima de 45 s.')
