@@ -49,8 +49,8 @@ def check_sample(sample, zero_voltage):
 
 
 def run(port, prefix, stages, motion_timeout=.7):
-    if not math.isfinite(motion_timeout) or not .1 <= motion_timeout <= 3:
-        raise ValueError("Prazo sem movimento deve estar entre 0,1 e 3 s.")
+    if not math.isfinite(motion_timeout) or not .1 <= motion_timeout <= 6:
+        raise ValueError("Prazo sem movimento deve estar entre 0,1 e 6 s.")
     prefix = Path(prefix)
     paths = {name: prefix.with_suffix(extension)
              for name, extension in (('csv', '.csv'), ('metadata', '.json'), ('log', '.log'))}
@@ -207,7 +207,7 @@ def main():
     parser.add_argument('--prefixo', type=Path, required=True)
     parser.add_argument('--sequencia', required=True, help='PWM:segundos separados por virgulas; iniciar/terminar em zero')
     parser.add_argument('--prazo-sem-movimento', type=float, default=.7,
-                        help='Prazo limitado a 3 s para investigar a zona de partida com rampa')
+                        help='Prazo limitado a 6 s para investigar a zona de partida com rampa')
     args = parser.parse_args()
     try:
         paths = run(args.port, args.prefixo, parse_sequence(args.sequencia), args.prazo_sem_movimento)
