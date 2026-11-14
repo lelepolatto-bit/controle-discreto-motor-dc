@@ -4,7 +4,7 @@
 /* Configuracao geral do Nano. Pinagem centralizada em pins.h. */
 #define SERIAL_BAUD 115200UL
 #ifndef SAMPLE_PERIOD_MS
-#define SAMPLE_PERIOD_MS 50UL
+#define SAMPLE_PERIOD_MS 10UL
 #endif
 #ifndef LINK_TIMEOUT_MS
 #define LINK_TIMEOUT_MS 1000U
@@ -14,7 +14,7 @@
  * ADC 487..539 corresponde aproximadamente a +/-1,27 A perto do zero ADC 513.
  * Sao limites nominais do software, nao protecao eletrica independente. */
 #ifndef RESEARCH_MODE
-#define RESEARCH_MODE 0
+#define RESEARCH_MODE 0 /* Uso normal: PWM 0..255, sem corte experimental de corrente. */
 #endif
 /* Sentido fisico validado: +1 = IN1 alto/IN2 baixo; -1 = sentido contrario. */
 #ifndef MOTOR_DIRECTION

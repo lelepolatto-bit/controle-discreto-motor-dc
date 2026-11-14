@@ -1,5 +1,10 @@
 # Controle simples de motor DC — Arduino Nano
 
+**Estado atual da placa:** modo manual `nano_novo`, PWM **0–255**, sentido fisico
+validado com leitura positiva do encoder, telemetria de 10 ms. Cortes
+experimentais de PWM/corrente desativados conforme solicitado; PARAR e timeout
+de comunicacao mantidos. Veja a [correcao de PWM e sentido](docs/CORRECAO_PWM_E_SENTIDO.md).
+
 Para reconstruir o projeto por etapas, consulte o [guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md).
 
 Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
@@ -330,9 +335,18 @@ independente. O [relatorio com graficos e print do painel](docs/pesquisa/ensaios
 explica os 12 CSVs, os cortes e o modelo local obtido. A sessao ficou na branch
 `pesquisa/identificacao-motor`.
 
-**Estado final da placa:** ambiente `nano_pesquisa`, telemetria de 10 ms,
+**Estado ao final daquela sessao, posteriormente atualizado:** ambiente `nano_pesquisa`, telemetria de 10 ms,
 PWM limitado a 110 e timeout de 300 ms. O painel conserva sua escala de 0 a 255;
 valores acima do limite sao recusados pelo firmware de pesquisa. Motor parado e
 serial liberada ao terminar. O modelo obtido vale no sentido da versao inicial,
 ensaiado com `nano_pesquisa_oposto`; o sentido local do usuario foi preservado
 como padrao e apresentou comportamento diferente.
+
+
+## Atualizacao: sentido positivo e PWM completo
+
+O [registro da correcao](docs/CORRECAO_PWM_E_SENTIDO.md) explica a separacao entre
+sentido fisico e sinal do encoder, o teste real com RPM positiva e a liberacao
+atual de 0 a 255. A interface recebe o limite diretamente do firmware. Reinicie
+o app depois da atualizacao. Os relatorios anteriores preservam as configuracoes
+historicas dos ensaios; o estado atual e o descrito no inicio deste README.

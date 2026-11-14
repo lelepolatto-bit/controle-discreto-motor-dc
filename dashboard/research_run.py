@@ -16,12 +16,18 @@ from pathlib import Path
 import serial
 
 from csv_recorder import CsvRecorder
-from protocol import decode_line, current_amperes
+from protocol import decode_line, current_amperes, decode_firmware_status
 
 
 MAX_PWM = 110
 CURRENT_LIMIT_A = 1.25
 MOTOR_SPEED_LIMIT_RPM = 1500
+
+
+def validate_research_firmware(info):
+    if (info is None or info['research'] != 1 or info['pwm_max'] != MAX_PWM
+            or info['sample_ms'] != 10 or info['timeout_ms'] != 300):
+        raise RuntimeError('Pesquisa exige nano_pesquisa com os limites ativos; a placa esta em outro modo.')
 
 
 def parse_sequence(text):
@@ -81,6 +87,7 @@ def run(port, prefix, stages, motion_timeout=.7, firmware_env="nano_pesquisa"):
     log = paths['log'].open('x', encoding='utf-8')
     experiment_start = None
     last_sample = None
+    firmware_info = None
     target = 0
     last_send = 0
     last_movement = None
@@ -111,12 +118,19 @@ def run(port, prefix, stages, motion_timeout=.7, firmware_env="nano_pesquisa"):
                     note(command)
 
             def receive(deadline, scheduled_pwm):
-                nonlocal last_sample
+                nonlocal last_sample, firmware_info
                 while time.monotonic() < deadline:
                     if time.monotonic() - last_send >= .05:
                         send('STOP' if scheduled_pwm == 0 else f'PWM,{scheduled_pwm}')
+                    raw_line = connection.readline()
+                    if raw_line.startswith(b'STATUS,'):
+                        try:
+                            firmware_info = decode_firmware_status(raw_line)
+                        except (ValueError, UnicodeError):
+                            continue
+                        continue
                     try:
-                        sample = decode_line(connection.readline())
+                        sample = decode_line(raw_line)
                     except (ValueError, UnicodeError):
                         continue
                     last_sample = sample
@@ -140,6 +154,8 @@ def run(port, prefix, stages, motion_timeout=.7, firmware_env="nano_pesquisa"):
                         idle.append(sample)
                     if now-first_idle >= 3:
                         break
+                validate_research_firmware(firmware_info)
+                metadata['firmware_info_recebida'] = firmware_info
                 if any(row['rpm'] != 0 for row in idle):
                     raise RuntimeError('Movimento durante a calibracao do zero.')
                 zero_adc = statistics.mean(row['adc'] for row in idle)

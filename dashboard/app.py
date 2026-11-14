@@ -44,6 +44,7 @@ class Dashboard(tk.Tk):
         self.values = {
             name: tk.StringVar(value='—') for name in measurement_names
         }
+        self.control_description = tk.StringVar(value='PWM desejado (aguardando placa)')
         self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
         self.link_description = tk.StringVar(value='115200 baud · 8N1')
         self.connection_state = tk.StringVar(value='DESCONECTADO')
@@ -123,7 +124,7 @@ class Dashboard(tk.Tk):
         section = ttk.LabelFrame(page, text='Controle manual de PWM', padding=10)
         section.grid(row=2, column=0, sticky='ew', pady=(0, 10))
         section.columnconfigure(0, weight=1)
-        ttk.Label(section, text='Valor desejado').grid(row=0, column=0, sticky='w')
+        ttk.Label(section, textvariable=self.control_description).grid(row=0, column=0, sticky='w')
         ttk.Label(section, textvariable=self.pwm_description).grid(
             row=0, column=1, sticky='e'
         )
@@ -334,6 +335,7 @@ class Dashboard(tk.Tk):
         self.firmware_info = None
         self.slider.configure(state='disabled')
         self.link_description.set('115200 baud · 8N1')
+        self.control_description.set('PWM desejado (aguardando placa)')
         self.last_telemetry_at = 0
         self.latest_measurement = None
         self.start_button.configure(state='disabled')
@@ -387,6 +389,7 @@ class Dashboard(tk.Tk):
         self.firmware_info = info
         mode = 'Pesquisa' if info['research'] else 'Manual'
         self.link_description.set(f'115200 baud · {mode} · PWM 0–{info["pwm_max"]}')
+        self.control_description.set(f'PWM desejado (0 a {info["pwm_max"]})')
         previous_reference = self.pwm.get()
         self.slider.configure(to=info['pwm_max'], tickinterval=max(1, info['pwm_max']//5))
         if previous_reference > info['pwm_max']:

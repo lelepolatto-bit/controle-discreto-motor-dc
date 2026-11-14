@@ -1026,3 +1026,13 @@ A versao de pesquisa usa telemetria de 10 ms; o painel continua exportando a cad
 100 ms por padrao, e o roteiro `research_run.py` preserva todas as amostras.
 Nao confunda o modelo local PWM/RPM com constantes fisicas intrinsecas do motor.
 O estado final da placa e seus limites estao descritos no relatorio.
+
+
+## 24. Corrigir o sinal sem inverter a ponte e liberar PWM completo
+
+Consulte [CORRECAO_PWM_E_SENTIDO.md](docs/CORRECAO_PWM_E_SENTIDO.md) para as
+alteracoes posteriores aos ensaios. O sentido fisico validado usa IN1 alto/IN2
+baixo; o sinal e corrigido por `ENCODER_SIGN=-1`. O firmware normal atual permite
+0..255 e anuncia o limite ao painel por STATUS. O modo de pesquisa e separado.
+O documento inclui os comandos para compilar/gravar, verificacoes e o estado
+atual, sem alterar os CSVs historicos.
