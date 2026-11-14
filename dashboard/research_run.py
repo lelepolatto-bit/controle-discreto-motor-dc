@@ -48,7 +48,9 @@ def check_sample(sample, zero_voltage):
     return amps
 
 
-def run(port, prefix, stages):
+def run(port, prefix, stages, motion_timeout=.7):
+    if not math.isfinite(motion_timeout) or not .1 <= motion_timeout <= 3:
+        raise ValueError("Prazo sem movimento deve estar entre 0,1 e 3 s.")
     prefix = Path(prefix)
     paths = {name: prefix.with_suffix(extension)
              for name, extension in (('csv', '.csv'), ('metadata', '.json'), ('log', '.log'))}
@@ -69,7 +71,7 @@ def run(port, prefix, stages):
         'vref_nominal_v': 5.0, 'sensibilidade_nominal_v_a': .100,
         'calibracao_verificada_com_referencia': False,
         'max_pwm': MAX_PWM, 'corte_corrente_nominal_a': CURRENT_LIMIT_A,
-        'corte_rpm_motor': MOTOR_SPEED_LIMIT_RPM,
+        'corte_rpm_motor': MOTOR_SPEED_LIMIT_RPM, 'prazo_sem_movimento_s': motion_timeout,
         'sequencia': stages, 'eventos': [], 'status': 'iniciado',
     }
     recorder = None
@@ -169,8 +171,8 @@ def run(port, prefix, stages):
                         last_count = sample['enc']
                         if target > 0 and now-last_target_change > .12 and sample['pwm'] != target:
                             raise RuntimeError('Corte: PWM informado difere do alvo; possivel trava do firmware.')
-                        if target >= 32 and nonzero_since and now-last_movement > .7:
-                            raise RuntimeError('Corte: sem movimento detectado por 0,7 s.')
+                        if target >= 32 and nonzero_since and now-last_movement > motion_timeout:
+                            raise RuntimeError(f'Corte: sem movimento detectado por {motion_timeout:g} s.')
                     note(f'Estagio {index}: PWM {target}, {duration:.2f} s concluido; RPM saida={sample["rpm"]:.2f}.')
                 metadata['status'] = 'concluido'
             finally:
@@ -204,9 +206,11 @@ def main():
     parser.add_argument('--port', default='/dev/ttyUSB0')
     parser.add_argument('--prefixo', type=Path, required=True)
     parser.add_argument('--sequencia', required=True, help='PWM:segundos separados por virgulas; iniciar/terminar em zero')
+    parser.add_argument('--prazo-sem-movimento', type=float, default=.7,
+                        help='Prazo limitado a 3 s para investigar a zona de partida com rampa')
     args = parser.parse_args()
     try:
-        paths = run(args.port, args.prefixo, parse_sequence(args.sequencia))
+        paths = run(args.port, args.prefixo, parse_sequence(args.sequencia), args.prazo_sem_movimento)
         print('Arquivos:', paths)
     except (ValueError, RuntimeError, OSError, serial.SerialException) as error:
         parser.exit(1, f'Ensaio interrompido: {error}\n')
