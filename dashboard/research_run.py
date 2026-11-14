@@ -173,7 +173,7 @@ def run(port, prefix, stages, motion_timeout=.7, firmware_env="nano_pesquisa"):
                         last_count = sample['enc']
                         if target > 0 and now-last_target_change > .12 and sample['pwm'] != target:
                             raise RuntimeError('Corte: PWM informado difere do alvo; possivel trava do firmware.')
-                        if target >= 32 and nonzero_since and now-last_movement > motion_timeout:
+                        if target >= 32 and nonzero_since and now-max(last_movement, last_target_change) > motion_timeout:
                             raise RuntimeError(f'Corte: sem movimento detectado por {motion_timeout:g} s.')
                     note(f'Estagio {index}: PWM {target}, {duration:.2f} s concluido; RPM saida={sample["rpm"]:.2f}.')
                 metadata['status'] = 'concluido'
