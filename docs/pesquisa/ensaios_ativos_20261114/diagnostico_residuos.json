@@ -1,0 +1,13 @@
+{
+  "N": 2501,
+  "acf_residuos": {
+    "1": 0.7402871234803574,
+    "2": 0.6073437993524927,
+    "5": 0.40718453202412114,
+    "10": 0.038387637716835704,
+    "20": -0.1957343431140936
+  },
+  "banda_aproximada_ruido_branco_95": 0.039192162351216274,
+  "correlacao_residuo_entrada": -0.04428253908174757,
+  "nota": "Banda apenas indicativa sob hipotese de ruido branco; nao e intervalo de confianca dos parametros."
+}

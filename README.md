@@ -321,3 +321,18 @@ reais, os CSVs de repouso, as condicoes informadas (12 V, reducao 6:1 e encoder
 na saida), os limites de identificacao e o proximo ensaio proposto. A captura
 nova desta etapa foi feita somente com PWM zero. O arquivo original com degrau
 foi preservado e analisado; ainda nao ha modelo fisico completo identificado.
+
+
+## Sessao de ensaios ativos a 100 Hz
+
+Foram realizados ensaios reais com rampas, patamares de 5 s e validacao
+independente. O [relatorio com graficos e print do painel](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md)
+explica os 12 CSVs, os cortes e o modelo local obtido. A sessao ficou na branch
+`pesquisa/identificacao-motor`.
+
+**Estado final da placa:** ambiente `nano_pesquisa`, telemetria de 10 ms,
+PWM limitado a 110 e timeout de 300 ms. O painel conserva sua escala de 0 a 255;
+valores acima do limite sao recusados pelo firmware de pesquisa. Motor parado e
+serial liberada ao terminar. O modelo obtido vale no sentido da versao inicial,
+ensaiado com `nano_pesquisa_oposto`; o sentido local do usuario foi preservado
+como padrao e apresentou comportamento diferente.

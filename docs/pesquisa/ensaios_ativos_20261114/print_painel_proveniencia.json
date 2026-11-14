@@ -1,0 +1,7 @@
+{
+  "tipo": "captura_de_tela_real_do_painel_em_reproducao_sem_serial",
+  "arquivo_csv": "dados/pesquisa/ativos_20261114/10_identificacao_local.csv",
+  "sha256_csv": "f94c1c3a39744bc488cfa14820495867fb5b43e14325010d45ee5d137c13ad19",
+  "linha_tempo_s": "18.000",
+  "nota": "A captura mostra dados reais previamente coletados, nao e uma foto do motor nem uma leitura ao vivo."
+}

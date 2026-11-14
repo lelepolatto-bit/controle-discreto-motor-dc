@@ -1,0 +1,133 @@
+{
+  "inicio_utc": "2026-11-14T18:41:51.351432+00:00",
+  "git_commit": "d07e241cb38375beea6f788e6071a39aa7b973f4",
+  "firmware_sha256": "a155e05c0d5dc17476cf6504edd00555bb6a842a2c1ebf81477908614afb13d0",
+  "firmware_env": "nano_pesquisa_oposto",
+  "porta": "/dev/ttyUSB0",
+  "baud": 115200,
+  "fonte_motor_v_informada": 12,
+  "fonte_limite_corrente_a": null,
+  "encoder_posicao": "saida",
+  "encoder_cpr": 1440,
+  "reducao": 6,
+  "carga": "disco PLA; massa/raio nao medidos",
+  "resistencia_armadura_ohm": null,
+  "vref_nominal_v": 5.0,
+  "sensibilidade_nominal_v_a": 0.1,
+  "calibracao_verificada_com_referencia": false,
+  "max_pwm": 110,
+  "corte_corrente_nominal_a": 1.25,
+  "corte_rpm_motor": 1500,
+  "prazo_sem_movimento_s": 5.5,
+  "sequencia": [
+    [
+      0,
+      5.0
+    ],
+    [
+      40,
+      5.0
+    ],
+    [
+      44,
+      5.0
+    ],
+    [
+      48,
+      5.0
+    ],
+    [
+      52,
+      5.0
+    ],
+    [
+      56,
+      5.0
+    ],
+    [
+      60,
+      5.0
+    ],
+    [
+      64,
+      5.0
+    ],
+    [
+      0,
+      5.0
+    ]
+  ],
+  "eventos": [
+    {
+      "comando": "STOP",
+      "pc_s": null,
+      "ultimo_t_arduino_ms": null
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 0.0001009700008580694,
+      "ultimo_t_arduino_ms": 3010
+    },
+    {
+      "comando": "PWM,40",
+      "pc_s": 5.003597479999371,
+      "ultimo_t_arduino_ms": 8000
+    },
+    {
+      "comando": "PWM,44",
+      "pc_s": 10.009681347000878,
+      "ultimo_t_arduino_ms": 12990
+    },
+    {
+      "comando": "PWM,48",
+      "pc_s": 15.014717440000823,
+      "ultimo_t_arduino_ms": 17980
+    },
+    {
+      "comando": "PWM,52",
+      "pc_s": 20.0191384940008,
+      "ultimo_t_arduino_ms": 22970
+    },
+    {
+      "comando": "PWM,56",
+      "pc_s": 25.0236827610006,
+      "ultimo_t_arduino_ms": 27960
+    },
+    {
+      "comando": "PWM,60",
+      "pc_s": 30.027882712000064,
+      "ultimo_t_arduino_ms": 32950
+    },
+    {
+      "comando": "PWM,64",
+      "pc_s": 35.03237956900011,
+      "ultimo_t_arduino_ms": 37940
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 40.03674343500097,
+      "ultimo_t_arduino_ms": 42930
+    },
+    {
+      "comando": "DISCONNECT",
+      "pc_s": 45.040872010000385,
+      "ultimo_t_arduino_ms": 47920
+    }
+  ],
+  "status": "concluido",
+  "zero_adc": 512.9950248756219,
+  "zero_tensao_v": 2.507307061953186,
+  "zero_adc_desvio_padrao": 0.18701637462561788,
+  "zero_amostras": 201,
+  "fim_utc": "2026-11-14T18:42:39.949323+00:00",
+  "amostras": 4491,
+  "dt_ms_min_max": [
+    10,
+    10
+  ],
+  "corrente_nominal_a_min_max": [
+    -0.0486326918681268,
+    0.7333809933713642
+  ],
+  "csv_sha256": "abe3da5a34bda4b983a10fce280f2c7903bf09260c921f9c325d4d216e61687e"
+}

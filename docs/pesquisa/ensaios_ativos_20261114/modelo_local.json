@@ -1,0 +1,25 @@
+{
+  "gain_rpm_saida_por_pwm": 1.7964879442394734,
+  "bias_rpm_saida": -4.326723760448569,
+  "tau_s": 0.06070601898411467,
+  "atraso_efetivo_amostras": 0,
+  "atraso_efetivo_s": 0.0,
+  "dt_s": 0.009999999999999787,
+  "rmse_ajuste_rpm": 5.504570446794845,
+  "dados_ajuste": "dados/pesquisa/ativos_20261114/10_identificacao_local.csv",
+  "sha256_dados_ajuste": "f94c1c3a39744bc488cfa14820495867fb5b43e14325010d45ee5d137c13ad19",
+  "janela_s": [
+    9.0,
+    34.0
+  ],
+  "orientacao_aplicada_ao_rpm_csv": -1,
+  "faixa_pwm": [
+    64.0,
+    96.0
+  ],
+  "reducao": 6,
+  "escopo": "motor+L298+redutor+disco, local e em movimento continuo",
+  "equacao": "tau * dy/dt + y = K * PWM + b; y em RPM de saida orientado positivo",
+  "ganho_motor_rad_s_por_pwm": 1.1287666655770718,
+  "aviso_temporal": "Tau menor que 5 amostras e apenas estimativa indicativa."
+}

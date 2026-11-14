@@ -1014,3 +1014,15 @@ Foram adicionados testes de leitura e validacao em `tests/test_plot_csv.py`.
 A exportacao da figura foi conferida com um CSV temporario de dados simulados,
 sem acessar a serial ou acionar o motor. Esses dados foram usados apenas para
 validar o script; nao representam o comportamento medido do motor do projeto.
+
+
+## 23. Ensaios reais, rampa, patamares de 5 s e modelo local
+
+A sessao de pesquisa foi registrada no [relatorio de ensaios ativos](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
+Ele inclui os 12 CSVs, logs, metadados, graficos, um print do painel em reproducao,
+limites usados, comparacao dos sentidos e as equacoes do modelo local obtido.
+
+A versao de pesquisa usa telemetria de 10 ms; o painel continua exportando a cada
+100 ms por padrao, e o roteiro `research_run.py` preserva todas as amostras.
+Nao confunda o modelo local PWM/RPM com constantes fisicas intrinsecas do motor.
+O estado final da placa e seus limites estao descritos no relatorio.

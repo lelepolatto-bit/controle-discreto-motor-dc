@@ -1,0 +1,97 @@
+{
+  "inicio_utc": "2026-11-14T18:37:16.191753+00:00",
+  "git_commit": "03333c6ddc277fbc4cb3053933dde7097dae888f",
+  "firmware_sha256": "a155e05c0d5dc17476cf6504edd00555bb6a842a2c1ebf81477908614afb13d0",
+  "firmware_env": "nano_pesquisa_oposto",
+  "porta": "/dev/ttyUSB0",
+  "baud": 115200,
+  "fonte_motor_v_informada": 12,
+  "fonte_limite_corrente_a": null,
+  "encoder_posicao": "saida",
+  "encoder_cpr": 1440,
+  "reducao": 6,
+  "carga": "disco PLA; massa/raio nao medidos",
+  "resistencia_armadura_ohm": null,
+  "vref_nominal_v": 5.0,
+  "sensibilidade_nominal_v_a": 0.1,
+  "calibracao_verificada_com_referencia": false,
+  "max_pwm": 110,
+  "corte_corrente_nominal_a": 1.25,
+  "corte_rpm_motor": 1500,
+  "prazo_sem_movimento_s": 5.5,
+  "sequencia": [
+    [
+      0,
+      5.0
+    ],
+    [
+      64,
+      5.0
+    ],
+    [
+      0,
+      5.0
+    ],
+    [
+      80,
+      5.0
+    ],
+    [
+      0,
+      5.0
+    ]
+  ],
+  "eventos": [
+    {
+      "comando": "STOP",
+      "pc_s": null,
+      "ultimo_t_arduino_ms": null
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 6.313999983831309e-05,
+      "ultimo_t_arduino_ms": 3010
+    },
+    {
+      "comando": "PWM,64",
+      "pc_s": 5.00365709000107,
+      "ultimo_t_arduino_ms": 8000
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 10.00896662500054,
+      "ultimo_t_arduino_ms": 12990
+    },
+    {
+      "comando": "PWM,80",
+      "pc_s": 15.012772755000697,
+      "ultimo_t_arduino_ms": 17980
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 20.01783975000035,
+      "ultimo_t_arduino_ms": 22970
+    },
+    {
+      "comando": "DISCONNECT",
+      "pc_s": 25.021725235001213,
+      "ultimo_t_arduino_ms": 27960
+    }
+  ],
+  "status": "concluido",
+  "zero_adc": 513,
+  "zero_tensao_v": 2.5073313782991202,
+  "zero_adc_desvio_padrao": 0.17320508075688773,
+  "zero_amostras": 201,
+  "fim_utc": "2026-11-14T18:37:44.772088+00:00",
+  "amostras": 2495,
+  "dt_ms_min_max": [
+    10,
+    10
+  ],
+  "corrente_nominal_a_min_max": [
+    -0.04887585532746819,
+    0.8797653958944274
+  ],
+  "csv_sha256": "d94670436b389f320b2af52728999e219d3b154a1320433a979309421abb484a"
+}
