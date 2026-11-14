@@ -15,8 +15,8 @@ Nao altera firmware, protecoes, PWM ou arquivos de dados anteriores.
 | Medicao de Va | Usuario informou 10,3 V em PWM255; nao ha canal de tensao diferencial no firmware e a simultaneidade com o CSV nao foi confirmada |
 | Ia e velocidade | CSV de 100 Hz disponivel, sujeito a calibracao e quantizacao |
 | Massa e geometria do disco | Ainda nao registradas |
-| Motor Maxon | Codigo exato ainda nao registrado |
-| Instrumentos disponiveis | Usuario informou sensores da bancada e multimetro; fonte ajustavel/osciloscopio nao foram informados |
+| Motor Maxon | Usuario confirmou que nao ha etiqueta; codigo nao identificado |
+| Instrumentos disponiveis | Sensores da bancada e multimetro sem medicao de H/mH/uH; nao foi informado osciloscopio ou fonte ajustavel limitada |
 
 Os CSVs existentes permitem estudar a resposta PWM/velocidade do conjunto.
 Nao determinam, sozinhos, todas as constantes fisicas separadamente.
@@ -399,3 +399,65 @@ Veja [relatorio, CSV e JSON](modelagem/ENSAIO_KE_KT_APP.md). Esse ensaio substit
 a combinacao de Va atual com RPM/corrente de uma coleta antiga para este novo
 ponto, mas nao elimina as limitacoes de calibracao, Ra, tensao manual constante
 e modelo ideal. La, J e b permanecem sem identificacao fisica.
+
+
+## Preparacao da identificacao de La: limite dos dados existentes
+
+Na revisao seguinte ao ensaio Ke/Kt, o firmware continua com periodo de 10 ms,
+media ADC de oito conversoes, relogio de milissegundos e telemetria ASCII.
+O CSV `ensaio_app_20261114_202140.csv` foi conferido: 2001 amostras, todos os
+intervalos em 10 ms, todos os PWM em 255 e nenhuma mudanca de PWM no arquivo.
+A coleta comecou apos cinco segundos de estabilizacao; portanto nao registra
+a subida eletrica de corrente da partida. A oscilacao de corrente em regime
+nao deve ser ajustada como se fosse uma resposta RL a degrau conhecido.
+
+O tau empirico anterior de 60,7 ms pertence a resposta mecanica PWM/RPM.
+Multiplica-lo por 1,35 ohm daria aproximadamente 0,082 H, mas esse numero
+**nao e uma medicao de La e nao deve ser usado como indutancia identificada**.
+
+Para definir o proximo ensaio, foi solicitado o codigo exato do motor e se o
+multimetro oferece medicao de indutancia. Se houver essa funcao, a leitura deve
+ser feita com o motor desenergizado e isolado da ponte, registrando condicoes
+ou frequencia do instrumento, quando disponiveis. Sem essa funcao, o codigo
+Maxon pode permitir consultar um valor de catalogo, explicitamente separado
+de uma medicao da bancada.
+
+Se o objetivo for identificar La experimentalmente por degrau, sera necessario
+resolver a aquisicao rapida, a tensao aplicada, a resposta do sensor e a excitacao
+de baixa energia antes de executar o teste. Apenas reduzir o intervalo de
+atualizacao da tela nao resolve essas limitacoes. O ACS712 permite filtragem
+externa no pino FILTER, de modo que a resposta do modulo montado precisa ser
+considerada alem da especificacao isolada do chip:
+[datasheet Allegro](https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf).
+A Maxon tambem ressalta as condicoes de medicao da indutancia em sua
+[documentacao de dados e simulacao](https://support.maxongroup.com/hc/en-us/articles/360013761160-Motor-data-and-simulation).
+
+Nesta preparacao nao foram enviados comandos pela serial, aplicado PWM,
+bloqueado o rotor, alterado o firmware ou atribuido um valor a La.
+
+
+### Atualizacao da disponibilidade de instrumentos
+
+O usuario confirmou que o multimetro nao mede H, mH ou uH, e que o motor nao
+possui etiqueta. Assim, nao foi possivel obter La por leitura direta do
+instrumento ou consultar um valor de catalogo identificado.
+
+O proximo requisito e acesso a uma destas formas de medicao:
+
+- Medidor LCR adequado para a faixa do motor, com o motor parado,
+  desenergizado e desconectado da ponte; registrar frequencia e condicoes.
+- Medicao temporal de Va e corrente com banda suficiente, excitacao de baixa
+  energia e corrente limitada, rotor imovel em montagem apropriada. A taxa e
+  a resposta do sensor devem ser verificadas antes de ajustar a resposta RL.
+
+Uma aquisicao em rajada pelo Nano, armazenando ADC bruto em RAM antes de enviar
+pela serial, pode ser investigada como alternativa tecnica. Ela exigiria outro
+modo de firmware, temporizacao mais fina, excitacao controlada e verificacao
+da banda do modulo; nao ha garantia de que resolveria o tau deste motor. Nao
+foi implementada ou executada uma rajada energizada nesta etapa.
+
+**La permanece nao identificado.** Para um modelo de velocidade em baixa
+frequencia, a equacao eletrica pode ser aproximada sem o termo La*di/dt
+quando a separacao de escalas justificar isso. Trata-se de uma simplificacao
+de modelo e nao de uma medicao de La=0; nao usar essa aproximacao para afirmar
+que os picos de corrente ou a dinamica eletrica foram identificados.
