@@ -19,12 +19,12 @@ static void apply_motor_output(void)
         L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
         OCR0B = 0;
     } else {
-#if RESEARCH_MODE && RESEARCH_ORIGINAL_DIRECTION
-        /* Comparacao no sentido da versao inicial; apenas ambiente de pesquisa. */
+#if MOTOR_DIRECTION == 1
+        /* Sentido positivo fisico: o mesmo que girou continuamente nos ensaios. */
         L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
         L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
 #else
-        /* Sentido preservado da alteracao local: D8 / IN1 baixo e D9 / IN2 alto. */
+        /* Sentido fisico contrario. O sinal do encoder continua independente. */
         L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
         L298N_IN2_PORT |= _BV(L298N_IN2_BIT);
 #endif

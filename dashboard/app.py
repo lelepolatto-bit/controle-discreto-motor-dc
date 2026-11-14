@@ -11,12 +11,12 @@ from tkinter import ttk, filedialog
 
 import serial
 from serial.tools import list_ports
-from protocol import decode_line, current_amperes
+from protocol import decode_line, current_amperes, decode_firmware_status
 from csv_recorder import CsvRecorder
 
 SERIAL_BAUD = 115200
 POLL_INTERVAL_MS = 20
-COMMAND_INTERVAL_SECONDS = 0.2
+COMMAND_INTERVAL_SECONDS = 0.1
 TELEMETRY_TIMEOUT_SECONDS = 1.0
 MAX_SERIAL_READ_BYTES = 2048
 MAX_TELEMETRY_LINE_BYTES = 160
@@ -29,6 +29,7 @@ class Dashboard(tk.Tk):
         self.geometry('680x770')
         self.minsize(620, 760)
         self.connection = None
+        self.firmware_info = None
         self.running = False
         self.last_sent_pwm = 0
         self.recorder = None
@@ -44,6 +45,7 @@ class Dashboard(tk.Tk):
             name: tk.StringVar(value='—') for name in measurement_names
         }
         self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
+        self.link_description = tk.StringVar(value='115200 baud · 8N1')
         self.connection_state = tk.StringVar(value='DESCONECTADO')
         self.recording_status = tk.StringVar(value='Gravação parada · intervalo de 0,1 s')
         self.current_note = tk.StringVar(value='Preencha a calibração abaixo')
@@ -88,7 +90,7 @@ class Dashboard(tk.Tk):
             section, text='Conectar', command=self.toggle_connection
         )
         self.connect_button.grid(row=0, column=3)
-        ttk.Label(section, text='115200 baud · 8N1').grid(
+        ttk.Label(section, textvariable=self.link_description).grid(
             row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
         )
         ttk.Label(section, textvariable=self.connection_state).grid(
@@ -128,7 +130,7 @@ class Dashboard(tk.Tk):
         self.slider = tk.Scale(
             section, from_=0, to=255, orient='horizontal', variable=self.pwm,
             showvalue=False, resolution=1, tickinterval=51,
-            highlightthickness=0,
+            highlightthickness=0, state='disabled',
         )
         self.slider.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(4, 8))
         actions = ttk.Frame(section)
@@ -282,6 +284,7 @@ class Dashboard(tk.Tk):
                 write_timeout=0.1,
             )
             self.send('STOP')
+            self.send('STATUS')
         except (OSError, serial.SerialException, ValueError) as exc:
             self.disconnect(f'Falha ao conectar: {exc}')
             return
@@ -290,6 +293,9 @@ class Dashboard(tk.Tk):
         self.last_telemetry_at = 0
         self.last_command_at = 0
         self.latest_measurement = None
+        self.firmware_info = None
+        self.slider.configure(state='disabled')
+        self.link_description.set('115200 baud · aguardando configuração')
         self.connect_button.configure(text='Desconectar')
         self.status.set('Aguardando firmware simples. O Nano pode reiniciar ao abrir a porta.')
 
@@ -298,7 +304,8 @@ class Dashboard(tk.Tk):
             self.last_telemetry_at > 0
             and time.monotonic() - self.last_telemetry_at < TELEMETRY_TIMEOUT_SECONDS
         )
-        if self.connection and telemetry_is_recent:
+        if (self.connection and telemetry_is_recent and self.firmware_info
+                and not self.firmware_info['current_trip']):
             self.running = True
             self.last_command_at = 0
             self.start_button.configure(state='disabled')
@@ -324,6 +331,9 @@ class Dashboard(tk.Tk):
                 pass
             self.connection.close()
         self.connection = None
+        self.firmware_info = None
+        self.slider.configure(state='disabled')
+        self.link_description.set('115200 baud · 8N1')
         self.last_telemetry_at = 0
         self.latest_measurement = None
         self.start_button.configure(state='disabled')
@@ -372,9 +382,35 @@ class Dashboard(tk.Tk):
                 self.receive_buffer.clear()
                 self.discarding_line = True
 
+    def apply_firmware_status(self, info):
+        """Sincroniza a barra e mostra cortes do firmware sem esconder a causa."""
+        self.firmware_info = info
+        mode = 'Pesquisa' if info['research'] else 'Manual'
+        self.link_description.set(f'115200 baud · {mode} · PWM 0–{info["pwm_max"]}')
+        previous_reference = self.pwm.get()
+        self.slider.configure(to=info['pwm_max'], tickinterval=max(1, info['pwm_max']//5))
+        if previous_reference > info['pwm_max']:
+            self.stop()  # Nao transformar uma referencia antiga em movimento inesperado.
+        if info['current_trip']:
+            self.start_button.configure(state='disabled')
+            if self.running:
+                self.stop()
+            self.pwm.set(0)
+            self.slider.configure(state='disabled')
+        else:
+            self.slider.configure(state='normal')
+
     def process_telemetry_line(self):
         """Uma linha invalida e ignorada; a proxima pode ser lida normalmente."""
         if self.discarding_line:
+            return
+
+        if self.receive_buffer.startswith(b'STATUS,'):
+            try:
+                info = decode_firmware_status(bytes(self.receive_buffer))
+            except (ValueError, UnicodeError):
+                return
+            self.apply_firmware_status(info)
             return
 
         try:
@@ -421,7 +457,8 @@ class Dashboard(tk.Tk):
                     self.stop_recording('CSV encerrado: telemetria interrompida.')
                 self.update_motor_command(now, telemetry_is_recent)
 
-                can_start = telemetry_is_recent and not self.running
+                can_start = (telemetry_is_recent and self.firmware_info is not None
+                             and not self.firmware_info['current_trip'] and not self.running)
                 self.start_button.configure(
                     state='normal' if can_start else 'disabled'
                 )
@@ -429,7 +466,11 @@ class Dashboard(tk.Tk):
                     self.measurements(self.latest_measurement)
 
                 if telemetry_is_recent:
-                    if self.running:
+                    if self.firmware_info and self.firmware_info['current_trip']:
+                        self.status.set('Corte por corrente do firmware. Desconecte e reconecte para reiniciar a placa.')
+                    elif self.firmware_info is None:
+                        self.status.set('Telemetria recebida; aguardando limites do firmware atualizado.')
+                    elif self.running:
                         self.status.set('PWM manual ativo')
                     else:
                         self.status.set(

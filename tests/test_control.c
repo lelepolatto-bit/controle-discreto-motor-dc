@@ -21,5 +21,6 @@ int main(void)
     control_set(&s, 255); control_set(&s, 0); assert(s.pwm == 0);
     assert(encoder_step(0, 3) == 0);
     assert(encoder_step(0, 2) + encoder_step(2, 3) + encoder_step(3, 1) + encoder_step(1, 0) == 4);
+    assert(encoder_signed_step(0, 2) + encoder_signed_step(2, 3) + encoder_signed_step(3, 1) + encoder_signed_step(1, 0) == 4 * ENCODER_SIGN);
     return 0;
 }

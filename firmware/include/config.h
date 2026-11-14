@@ -16,8 +16,17 @@
 #ifndef RESEARCH_MODE
 #define RESEARCH_MODE 0
 #endif
-#ifndef RESEARCH_ORIGINAL_DIRECTION
-#define RESEARCH_ORIGINAL_DIRECTION 0
+/* Sentido fisico validado: +1 = IN1 alto/IN2 baixo; -1 = sentido contrario. */
+#ifndef MOTOR_DIRECTION
+#define MOTOR_DIRECTION 1
+#endif
+
+/* Convencao do encoder: tornar positivo o giro fisico validado, sem trocar A/B. */
+#ifndef ENCODER_SIGN
+#define ENCODER_SIGN -1
+#endif
+#if (MOTOR_DIRECTION != 1 && MOTOR_DIRECTION != -1) || (ENCODER_SIGN != 1 && ENCODER_SIGN != -1)
+#error "MOTOR_DIRECTION e ENCODER_SIGN devem ser +1 ou -1."
 #endif
 #define RESEARCH_MAX_PWM 110U
 #define RESEARCH_ADC_MIN 487U

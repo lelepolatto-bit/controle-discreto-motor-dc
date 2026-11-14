@@ -24,6 +24,24 @@ static uint8_t discarding_command;
 static uint8_t research_current_trip;
 #endif
 
+static void send_firmware_status(void)
+{
+    char output[80];
+#if RESEARCH_MODE
+    uint8_t pwm_limit = RESEARCH_MAX_PWM;
+    uint8_t current_trip = research_current_trip;
+#else
+    uint8_t pwm_limit = 255;
+    uint8_t current_trip = 0;
+#endif
+    /* Limites e falha ficam explicitos para o painel. STATUS nao aciona o motor. */
+    snprintf_P(output, sizeof(output),
+        PSTR("STATUS,1,%u,%u,%u,%d,%d,%lu,%u\n"),
+        pwm_limit, RESEARCH_MODE, current_trip, ENCODER_SIGN, MOTOR_DIRECTION,
+        (unsigned long)SAMPLE_PERIOD_MS, LINK_TIMEOUT_MS);
+    uart_send(output);
+}
+
 static void send_encoder_diagnostics(void)
 {
     char output[80];
@@ -46,6 +64,11 @@ static void execute_command(void)
 {
     uint8_t requested_pwm;
     command_buffer[command_length] = '\0';
+
+    if (strcmp(command_buffer, "STATUS") == 0) {
+        send_firmware_status();
+        return;
+    }
 
     if (strcmp(command_buffer, "DIAG") == 0) {
         /* Diagnostico sempre realizado com a saida do motor desligada. */
@@ -71,6 +94,7 @@ static void execute_command(void)
 #if RESEARCH_MODE
         if (requested_pwm > RESEARCH_MAX_PWM || (requested_pwm > 0 && research_current_trip)) {
             motor_set(0);
+            send_firmware_status();
             return;
         }
 #endif
@@ -133,9 +157,10 @@ static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t enc
     char telemetry_buffer[TELEMETRY_BUFFER_SIZE];
     uint16_t adc_reading = current_adc();
 #if RESEARCH_MODE
-    if (adc_reading < RESEARCH_ADC_MIN || adc_reading > RESEARCH_ADC_MAX) {
+    if (!research_current_trip && (adc_reading < RESEARCH_ADC_MIN || adc_reading > RESEARCH_ADC_MAX)) {
         research_current_trip = 1;
         motor_set(0);
+        send_firmware_status();
     }
 #endif
 
@@ -157,6 +182,7 @@ static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t enc
 
 int main(void)
 {
+    uint32_t previous_status_ms = (uint32_t)-1000;
     uint32_t previous_sample_ms = 0;
     uint32_t previous_encoder_count = 0;
 
@@ -173,6 +199,10 @@ int main(void)
 
         uint32_t now_ms = timebase_ms();
         connection_led_update(now_ms);
+        if ((uint32_t)(now_ms - previous_status_ms) >= 1000) {
+            send_firmware_status();
+            previous_status_ms = now_ms;
+        }
         /* Subtracao sem sinal tambem funciona quando o relogio volta a zero. */
         uint32_t elapsed_ms = now_ms - previous_sample_ms;
         if (elapsed_ms < SAMPLE_PERIOD_MS) {

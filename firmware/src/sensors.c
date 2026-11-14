@@ -31,7 +31,7 @@ static inline void encoder_update(void)
     if ((previous_ab ^ current_ab) == 3U) {
         ++encoder_invalid_transitions;
     }
-    encoder_count += encoder_step(previous_ab, current_ab);
+    encoder_count += encoder_signed_step(previous_ab, current_ab);
     previous_ab = current_ab;
 }
 
