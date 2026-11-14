@@ -786,6 +786,51 @@ Um exemplo real do layout atual, usando um ensaio anterior à correção de sina
 O sinal negativo nesse exemplo foi preservado do arquivo histórico. A
 configuração atual usa a convenção positiva para o sentido físico já validado.
 
+### 14.4 Medir Ke e estimar Kt pelo proprio painel
+
+O botao **Ensaio Ke / Kt** abre uma coleta dedicada de regime permanente.
+O modulo `motor_constants.py` tem duas partes: `RegimeCapture`, que grava
+as amostras e faz os calculos, e `MotorConstantsWindow`, que coleta os
+parametros e mostra o resultado.
+
+Primeiro calibre a corrente e inicie o motor manualmente pelo painel. Aguarde
+estabilizar. Na janela informe Ra, reducao, duracao e Va medido no motor.
+Clique em Iniciar coleta e escolha um nome novo. Durante a janela de 20 s,
+leia o multimetro e clique em **Registrar Va agora**. Va e manual e considerado
+constante; cada registro tem seu tempo anotado no JSON. O ultimo valor
+registrado e o usado no calculo. Sem registro durante a coleta, o resumo
+avisa que a tensao inicial nao foi confirmada nesse intervalo.
+
+A cada linha MOTOR, `process_telemetry_line()` passa a amostra para a coleta.
+Ela exige PWM aplicado e enviado constantes, fixa a calibracao e grava todos
+os dados. A duracao vem do relogio do Arduino, nao de `sleep()` no Tkinter.
+Ao completar, fecha o CSV, calcula medias/desvios e usa:
+
+```text
+omega_m = N * RPM_saida_media * 2*pi/60
+Ke = (Va - Ra*I_media)/omega_m
+Kt_estimado = Ke em unidades SI
+```
+
+O JSON registra parametros informados, calibracao, leituras manuais de tensao,
+dispersao, maior intervalo entre amostras e SHA-256 do CSV. Nao confunda esses
+parametros informados com sensores adicionais. Ra nao e identificado por esse
+calculo. Va e medido entre os terminais do motor, nao obtido da barra de PWM.
+
+A janela cancela uma coleta se o PWM mudar. PARAR, desconexao e perda de
+telemetria tambem a interrompem. Dados parciais sao preservados, sem constantes
+validas. Ao concluir normalmente, envia STOP pelo painel. Ela nao inicia
+movimento sozinha: usa o PWM que ja estava em execucao.
+
+O CSV comum e a coleta de constantes nao ficam ativos simultaneamente para
+manter o fluxo simples e a calibracao fixa. Feche ou cancele o ensaio para
+voltar a gravar pelo botao comum. Para reconstruir, escreva primeiro o modulo
+`motor_constants.py`, importe `MotorConstantsWindow` em `app.py` e integre os
+callbacks conforme os blocos completos do apendice.
+
+O [relatorio do ensaio real pelo painel](docs/modelagem/ENSAIO_KE_KT_APP.md)
+registra 20 s a PWM255 com os resultados, dados brutos e limitacoes.
+
 ## 15. Ensaio e estimativa de tau
 
 A resolução temporal de 10 ms ajuda a enxergar o transitório mecânico, mas a
@@ -2365,6 +2410,7 @@ from serial.tools import list_ports
 from protocol import decode_line, current_amperes, decode_firmware_status
 from csv_recorder import CsvRecorder
 from live_plot import LiveSamples, LivePlot
+from motor_constants import MotorConstantsWindow
 
 SERIAL_BAUD = 115200
 POLL_INTERVAL_MS = 20
@@ -2387,6 +2433,7 @@ class Dashboard(tk.Tk):
         self.recorder = None
         self.live_samples = LiveSamples()
         self.live_plot = None
+        self.constants_window = None
         self.last_telemetry_at = 0
         self.last_command_at = 0
         self.receive_buffer = bytearray()
@@ -2446,7 +2493,10 @@ class Dashboard(tk.Tk):
         )
         self.connect_button.grid(row=0, column=3)
         ttk.Label(section, textvariable=self.link_description).grid(
-            row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
+            row=1, column=0, sticky='w', pady=(8, 0)
+        )
+        ttk.Button(section, text='Ensaio Ke / Kt', command=self.open_constants).grid(
+            row=1, column=1, sticky='w', pady=(8, 0)
         )
         ttk.Label(section, textvariable=self.connection_state).grid(
             row=1, column=2, columnspan=2, sticky='e', pady=(8, 0)
@@ -2536,6 +2586,17 @@ class Dashboard(tk.Tk):
             row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
         )
 
+    def open_constants(self):
+        if self.constants_window is not None and self.constants_window.winfo_exists():
+            self.constants_window.deiconify()
+            self.constants_window.lift()
+        else:
+            self.constants_window = MotorConstantsWindow(self)
+
+    def constants_capture_active(self):
+        return (self.constants_window is not None and self.constants_window.winfo_exists()
+                and self.constants_window.capture is not None)
+
     def open_live_plot(self):
         if self.live_plot is not None and self.live_plot.winfo_exists():
             self.live_plot.deiconify()
@@ -2568,6 +2629,9 @@ class Dashboard(tk.Tk):
         return calibration, vref
 
     def toggle_recording(self):
+        if self.constants_capture_active():
+            self.recording_status.set('O ensaio Ke/Kt já grava um CSV; aguarde ou cancele o ensaio.')
+            return
         if self.recorder is not None:
             self.stop_recording()
             return
@@ -2694,6 +2758,8 @@ class Dashboard(tk.Tk):
             self.start_button.configure(state='disabled')
 
     def stop(self):
+        if self.constants_capture_active():
+            self.constants_window.abort('Parada solicitada durante a coleta.')
         self.running = False
         self.pwm.set(0)
         if self.connection:
@@ -2704,6 +2770,8 @@ class Dashboard(tk.Tk):
         self.status.set('Motor parado; PWM desejado zerado.')
 
     def disconnect(self, message='Desconectado'):
+        if self.constants_capture_active():
+            self.constants_window.abort('Desconexão durante a coleta.')
         self.stop_recording()
         self.running = False
         self.pwm.set(0)
@@ -2816,6 +2884,8 @@ class Dashboard(tk.Tk):
             calibration, _ = self.read_current_calibration()
         amps = current_amperes(measurement['adc'], *calibration) if calibration else math.nan
         self.live_samples.append(measurement, self.last_sent_pwm, amps)
+        if self.constants_capture_active():
+            self.constants_window.on_measurement(measurement, self.last_sent_pwm)
 
     def update_motor_command(self, now, telemetry_is_recent):
         """Repete PWM em movimento ou PING para manter o LED de conexao aceso."""
@@ -3199,6 +3269,249 @@ int main(void)
 }
 ```
 
+### 19.28. `dashboard/motor_constants.py`
+
+Ensaio em regime, tensao manual, CSV e resumo JSON com Ke/Kt preliminares.
+
+```python
+"""Ensaio em regime: CSV bruto e estimativa de Ke/Kt com tensao manual."""
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import mean, pstdev
+import time
+import tkinter as tk
+from tkinter import ttk, filedialog
+
+from csv_recorder import CsvRecorder
+from protocol import current_amperes
+
+
+def positive_number(text):
+    value = float(str(text).replace(',', '.'))
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError('Use numeros positivos e finitos.')
+    return value
+
+
+class RegimeCapture:
+    """Mantem dados medidos separados dos parametros informados pelo operador."""
+    def __init__(self, path, resistance, voltage, ratio, duration, calibration, pwm):
+        self.resistance = positive_number(resistance)
+        self.voltage = positive_number(voltage)
+        self.ratio = positive_number(ratio)
+        self.duration = positive_number(duration)
+        if calibration is None:
+            raise ValueError('Calibre o sensor de corrente antes do ensaio.')
+        current_amperes(0, *calibration)
+        self.path = Path(path)
+        self.pwm = pwm
+        self.samples = []
+        self.voltage_readings = []
+        self.closed = False
+        self.recorder = CsvRecorder(self.path, calibration, calibration[0])
+
+    def add(self, measurement, sent_pwm):
+        if measurement['pwm'] != self.pwm or sent_pwm != self.pwm:
+            raise ValueError('PWM mudou durante a coleta; repita com patamar constante.')
+        if self.recorder.record(measurement, sent_pwm):
+            amps = current_amperes(measurement['adc'], *self.recorder.calibration)
+            self.samples.append((self.recorder.elapsed_ms/1000, amps, measurement['rpm']))
+        return bool(self.samples) and self.samples[-1][0] >= self.duration
+
+    def register_voltage(self, voltage):
+        if not self.samples or self.closed:
+            raise ValueError('Registre a leitura durante uma coleta ativa.')
+        self.voltage = positive_number(voltage)
+        self.voltage_readings.append({'tempo_s': self.samples[-1][0], 'va_v': self.voltage})
+
+    def finish(self, interruption=None):
+        if self.closed:
+            raise ValueError('Coleta ja encerrada.')
+        self.closed = True
+        self.recorder.close()
+        result = {
+            'status': 'interrompido' if interruption else 'concluido',
+            'motivo': interruption,
+            'csv': self.path.name,
+            'sha256': hashlib.sha256(self.path.read_bytes()).hexdigest(),
+            'pwm': self.pwm, 'amostras': len(self.samples),
+            'ra_ohm_informado': self.resistance, 'reducao_informada': self.ratio,
+            'calibracao': dict(zip(('vref_v', 'zero_v', 'sensibilidade_v_por_a'), self.recorder.calibration)),
+            'va_v_manual': self.voltage,
+            'leituras_multimetro_durante_coleta': self.voltage_readings,
+            'hipoteses': ['Va manual considerado constante no intervalo.',
+                         'Ra informado pelo operador, sem verificacao automatica.',
+                         'Modelo ideal de ima permanente; queda de escovas nao separada.',
+                         'Encoder no eixo de saida; Kt estimado por igualdade SI com Ke.'],
+        }
+        if self.samples:
+            times, currents, speeds = zip(*self.samples)
+            result.update(duracao_real_s=times[-1], corrente_media_a=mean(currents),
+                          corrente_desvio_a=pstdev(currents), rpm_saida_media=mean(speeds),
+                          rpm_saida_desvio=pstdev(speeds))
+            gaps = [b-a for a,b in zip(times, times[1:])]
+            result['maior_intervalo_s'] = max(gaps, default=0)
+        if not interruption:
+            try:
+                if len(self.samples) < 2 or self.samples[-1][0] < self.duration:
+                    raise ValueError('Coleta incompleta.')
+                rpm = result['rpm_saida_media']
+                amps = result['corrente_media_a']
+                if rpm <= 0 or amps <= 0:
+                    raise ValueError('Verifique sentido do encoder e polaridade/calibracao de corrente.')
+                omega = self.ratio * rpm * 2*math.pi/60
+                emf = self.voltage - self.resistance*amps
+                if emf <= 0:
+                    raise ValueError('Va-Ra*I deve ser positivo; confira os parametros e a calibracao.')
+                ke = emf/omega
+                result.update(omega_motor_rad_s=omega, fem_estimada_v=emf,
+                              ke_v_s_por_rad=ke, kt_estimado_nm_por_a=ke)
+                quarter = max(1, len(speeds)//4)
+                result['variacao_rpm_entre_quartos'] = mean(speeds[-quarter:])-mean(speeds[:quarter])
+                result['aviso'] = ('Estimativa preliminar. Confira estabilidade, Ra e calibracao; '
+                                   'a tensao e manual e nao uma amostra sincronizada do Arduino.')
+                if not self.voltage_readings:
+                    result['aviso'] += ' A tensao nao foi confirmada durante esta coleta.'
+            except ValueError as error:
+                result['status'] = 'sem_estimativa'
+                result['motivo'] = str(error)
+        metadata = self.path.with_suffix('.json')
+        with metadata.open('w', encoding='utf-8') as file:
+            json.dump(result, file, ensure_ascii=False, indent=2, allow_nan=False)
+            file.write('\n')
+        return result
+
+
+class MotorConstantsWindow(tk.Toplevel):
+    def __init__(self, app):
+        super().__init__(app)
+        self.app = app
+        self.capture = None
+        self.title('Motor DC — estimar Ke e Kt')
+        self.geometry('640x500')
+        self.minsize(600, 490)
+        self.fields = {}
+        self.fixed_entries = []
+        page = ttk.Frame(self, padding=16)
+        page.pack(fill='both', expand=True)
+        ttk.Label(page, text='1. Calibre a corrente no painel. Inicie o motor e aguarde estabilizar.\n'
+                  '2. Capture 20 s e registre a tensão do multímetro durante a coleta.',
+                  wraplength=600).pack(anchor='w', pady=(0, 12))
+        for key, label, default in (
+            ('ra', 'Ra informado (Ω)', '1.35'), ('va', 'Tensão nos terminais do motor (V)', '10.3'),
+            ('ratio', 'Redução motor/saída', '6'), ('duration', 'Duração da coleta (s)', '20'),
+        ):
+            row = ttk.Frame(page)
+            row.pack(fill='x', pady=4)
+            ttk.Label(row, text=label).pack(side='left')
+            value = tk.StringVar(value=default)
+            entry = ttk.Entry(row, textvariable=value, width=12)
+            entry.pack(side='right')
+            self.fields[key] = value
+            if key != 'va':
+                self.fixed_entries.append(entry)
+        actions = ttk.Frame(page)
+        actions.pack(fill='x', pady=12)
+        self.start_button = ttk.Button(actions, text='Iniciar coleta', command=self.start_capture)
+        self.start_button.pack(side='left')
+        self.voltage_button = ttk.Button(actions, text='Registrar Va agora', command=self.register_voltage, state='disabled')
+        self.voltage_button.pack(side='left', padx=8)
+        ttk.Button(actions, text='Cancelar / PARAR', command=app.stop).pack(side='left')
+        self.message = tk.StringVar(value='O ensaio usa o PWM já aplicado. Ao completar a coleta, o motor será parado.')
+        ttk.Label(page, textvariable=self.message, wraplength=590, justify='left').pack(anchor='w', pady=8)
+        ttk.Label(page, text='Va vem do multímetro; o Arduino mede somente corrente e encoder.\n'
+                  'Kt é uma estimativa ideal em SI. Este ensaio não mede Ra nem La.',
+                  wraplength=590).pack(anchor='w', side='bottom', pady=8)
+        self.protocol('WM_DELETE_WINDOW', self.close)
+
+    def start_capture(self):
+        if self.capture:
+            return
+        try:
+            app = self.app
+            if (not app.connection or not app.running or app.latest_measurement is None
+                    or time.monotonic()-app.last_telemetry_at >= 1):
+                raise ValueError('Conecte, inicie o motor no painel e aguarde estabilizar.')
+            if app.recorder is not None:
+                raise ValueError('Finalize o CSV comum antes deste ensaio, que grava seu próprio CSV.')
+            pwm = app.latest_measurement['pwm']
+            if pwm <= 0 or pwm != app.last_sent_pwm or pwm != app.pwm.get():
+                raise ValueError('Aguarde o PWM aplicado coincidir com o escolhido.')
+            values = [positive_number(self.fields[key].get()) for key in ('ra', 'va', 'ratio', 'duration')]
+            calibration, _ = app.read_current_calibration()
+            if calibration is None:
+                raise ValueError('Preencha a calibração da corrente no painel.')
+            path = filedialog.asksaveasfilename(parent=self, title='Salvar ensaio Ke/Kt',
+                defaultextension='.csv', filetypes=[('CSV', '*.csv')],
+                initialfile=time.strftime('constantes_%Y%m%d_%H%M%S.csv'))
+            if not path:
+                return
+            # O resumo usa o mesmo nome com extensao .json; nao substituir arquivo existente.
+            if Path(path).exists() or Path(path).with_suffix('.json').exists():
+                raise ValueError('Escolha um nome novo para CSV e JSON.')
+            self.capture = RegimeCapture(path, *values, calibration, pwm)
+            for entry in app.calibration_entries + self.fixed_entries:
+                entry.configure(state='disabled')
+            self.start_button.configure(state='disabled')
+            self.voltage_button.configure(state='normal')
+            self.message.set('Coletando. Leia o multímetro, preencha Va e clique em Registrar Va agora.')
+        except (ValueError, OSError) as error:
+            self.message.set(str(error))
+
+    def register_voltage(self):
+        if not self.capture:
+            return
+        try:
+            self.capture.register_voltage(self.fields['va'].get())
+            self.message.set('Tensão manual registrada durante a coleta; aguarde o término.')
+        except ValueError as error:
+            self.message.set(str(error))
+
+    def on_measurement(self, measurement, sent_pwm):
+        if not self.capture:
+            return
+        try:
+            complete = self.capture.add(measurement, sent_pwm)
+            if complete:
+                self.finish_capture()
+                self.app.stop()
+        except (OSError, ValueError) as error:
+            self.abort(str(error))
+            self.app.stop()
+
+    def finish_capture(self, interruption=None):
+        capture = self.capture
+        if capture is None:
+            return
+        self.capture = None
+        for entry in self.app.calibration_entries + self.fixed_entries:
+            entry.configure(state='normal')
+        self.start_button.configure(state='normal')
+        self.voltage_button.configure(state='disabled')
+        try:
+            result = capture.finish(interruption)
+            if result['status'] == 'concluido':
+                self.message.set(f"Concluído: {result['amostras']} amostras em {result['duracao_real_s']:.2f} s.\n"
+                    f"I = {result['corrente_media_a']:.3f} A; saída = {result['rpm_saida_media']:.2f} RPM\n"
+                    f"Ke = {result['ke_v_s_por_rad']:.6f} V·s/rad\n"
+                    f"Kt estimado = {result['kt_estimado_nm_por_a']:.6f} N·m/A\n"
+                    f"{result['aviso']}\nCSV e resumo JSON: {capture.path.name}")
+            else:
+                self.message.set(f"Sem resultado válido: {result['motivo']}\nDados parciais: {capture.path}")
+        except (OSError, ValueError) as error:
+            self.message.set(f'Erro ao finalizar: {error}. Confira o CSV em {capture.path}.')
+
+    def abort(self, reason):
+        self.finish_capture(reason)
+
+    def close(self):
+        if self.capture:
+            self.app.stop()
+        self.destroy()
+```
+
 ## 20. Verificacoes deste documento
 
 A consolidação foi feita conferindo o guia com os arquivos ativos, e os blocos
@@ -3208,9 +3521,9 @@ cada dez amostras no CSV.
 
 Nesta revisão, foram executadas as seguintes verificações:
 
-- Extração dos 27 arquivos do apêndice para uma pasta temporária vazia e
+- Na consolidação inicial, extração dos 27 arquivos do apêndice para uma pasta temporária vazia e
   comparação de cada bloco com o arquivo ativo correspondente: todos iguais.
-- Compilação de sintaxe dos cinco módulos Python essenciais extraídos do guia.
+- Compilação de sintaxe dos módulos Python essenciais extraídos do guia.
 - Execução dos exemplos autocontidos de parser/conversões e CSV: passaram.
   O exemplo CSV preservou 100 amostras sintéticas entre 0,000 e 0,990 s.
 - Compilação com GCC e execução do teste C extraído do guia: passou.
@@ -3218,12 +3531,16 @@ Nesta revisão, foram executadas as seguintes verificações:
   `nano_novo`, para ATmega328P: passou, com 4092 bytes de Flash e 298 bytes de
   SRAM estática declarada. Esse número de SRAM não inclui o uso de pilha em execução.
 
-Não foi feito upload nem acionamento durante essa revisão. Uma validação de
+Na atualização do ensaio Ke/Kt, os 28 blocos completos foram novamente
+comparados aos arquivos atuais, e a sintaxe dos seis módulos Python foi
+conferida. A compilação de referência não fez upload. Posteriormente foi executado o
+ensaio real de 20 s pelo painel, documentado no relatório acima; os 36 testes
+Python passaram antes desse acionamento. Uma validação de
 software não substitui repetir na sua montagem os passos de encoder,
 calibração e acionamento da seção 16.
 Os ensaios e prints de etapas anteriores estão em
 [AMOSTRAGEM_E_TRANSITORIO.md](docs/AMOSTRAGEM_E_TRANSITORIO.md) e no
 [relatório de pesquisa](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
 
-Esta atualização é de documentação: não aciona o motor, não grava o Nano e não
-altera os arquivos CSV dos ensaios.
+O ensaio novo criou CSV/JSON próprios. Os arquivos históricos não foram
+alterados e não houve regravação do Nano para esta funcionalidade.

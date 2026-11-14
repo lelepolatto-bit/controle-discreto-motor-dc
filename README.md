@@ -7,7 +7,7 @@ de comunicacao mantidos. Veja a [correcao de PWM e sentido](docs/CORRECAO_PWM_E_
 
 Para reconstruir o projeto do zero em C puro e Python, consulte o
 [guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md). Ele inclui
-explicacoes por etapa, os 27 arquivos essenciais completos e comandos de
+explicacoes por etapa, os 28 arquivos essenciais completos e comandos de
 verificacao testados a partir do proprio Markdown.
 
 Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
@@ -387,3 +387,13 @@ sentido fisico e sinal do encoder, o teste real com RPM positiva e a liberacao
 atual de 0 a 255. A interface recebe o limite diretamente do firmware. Reinicie
 o app depois da atualizacao. Os relatorios anteriores preservam as configuracoes
 historicas dos ensaios; o estado atual e o descrito no inicio deste README.
+
+
+## Estimar Ke e Kt pelo painel
+
+O botao **Ensaio Ke / Kt** coleta um patamar ja estabilizado, grava CSV a 100 Hz,
+recebe a tensao terminal lida no multimetro e calcula Ke/Kt usando Ra informado
+e reducao. A duracao padrao e 20 s; ao concluir, o painel para o motor.
+Veja o [ensaio real e o procedimento](docs/modelagem/ENSAIO_KE_KT_APP.md).
+Va e uma leitura manual, Kt e uma estimativa ideal em SI, e Ra continua sujeito
+a verificacao. A janela nao identifica La, inercia ou atrito.

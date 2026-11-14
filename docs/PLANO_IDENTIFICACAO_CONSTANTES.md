@@ -380,3 +380,22 @@ e em outros pontos para verificar Ke e sua dispersao.
 A razao Va/I seria 6.987 ohm nesse ponto, mas continua nao sendo Ra,
 pois contem o efeito da forca contraeletromotriz. Nenhum novo acionamento foi
 realizado para esse calculo.
+
+
+## Atualizacao: primeiro ensaio real de 20 s pelo app
+
+Foi executada uma coleta dedicada pelo `app.py`, depois de 5 s de estabilizacao,
+com PWM255 e calibracao de zero em repouso. As 2001 amostras cobrem 20,00 s,
+sem lacunas entre os instantes de 10 ms. A leitura manual de 10,3 V foi
+registrada na janela em t=18,61 s.
+
+- Corrente media: 1.474384 A.
+- RPM media na saida: 287.116858.
+- Ra informado no calculo: 1,35 ohm, ainda sujeito a verificacao.
+- Ke preliminar: 0.04606177 V.s/rad.
+- Kt ideal estimado: 0.04606177 N.m/A.
+
+Veja [relatorio, CSV e JSON](modelagem/ENSAIO_KE_KT_APP.md). Esse ensaio substitui
+a combinacao de Va atual com RPM/corrente de uma coleta antiga para este novo
+ponto, mas nao elimina as limitacoes de calibracao, Ra, tensao manual constante
+e modelo ideal. La, J e b permanecem sem identificacao fisica.

@@ -14,6 +14,7 @@ from serial.tools import list_ports
 from protocol import decode_line, current_amperes, decode_firmware_status
 from csv_recorder import CsvRecorder
 from live_plot import LiveSamples, LivePlot
+from motor_constants import MotorConstantsWindow
 
 SERIAL_BAUD = 115200
 POLL_INTERVAL_MS = 20
@@ -36,6 +37,7 @@ class Dashboard(tk.Tk):
         self.recorder = None
         self.live_samples = LiveSamples()
         self.live_plot = None
+        self.constants_window = None
         self.last_telemetry_at = 0
         self.last_command_at = 0
         self.receive_buffer = bytearray()
@@ -95,7 +97,10 @@ class Dashboard(tk.Tk):
         )
         self.connect_button.grid(row=0, column=3)
         ttk.Label(section, textvariable=self.link_description).grid(
-            row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
+            row=1, column=0, sticky='w', pady=(8, 0)
+        )
+        ttk.Button(section, text='Ensaio Ke / Kt', command=self.open_constants).grid(
+            row=1, column=1, sticky='w', pady=(8, 0)
         )
         ttk.Label(section, textvariable=self.connection_state).grid(
             row=1, column=2, columnspan=2, sticky='e', pady=(8, 0)
@@ -185,6 +190,17 @@ class Dashboard(tk.Tk):
             row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
         )
 
+    def open_constants(self):
+        if self.constants_window is not None and self.constants_window.winfo_exists():
+            self.constants_window.deiconify()
+            self.constants_window.lift()
+        else:
+            self.constants_window = MotorConstantsWindow(self)
+
+    def constants_capture_active(self):
+        return (self.constants_window is not None and self.constants_window.winfo_exists()
+                and self.constants_window.capture is not None)
+
     def open_live_plot(self):
         if self.live_plot is not None and self.live_plot.winfo_exists():
             self.live_plot.deiconify()
@@ -217,6 +233,9 @@ class Dashboard(tk.Tk):
         return calibration, vref
 
     def toggle_recording(self):
+        if self.constants_capture_active():
+            self.recording_status.set('O ensaio Ke/Kt já grava um CSV; aguarde ou cancele o ensaio.')
+            return
         if self.recorder is not None:
             self.stop_recording()
             return
@@ -343,6 +362,8 @@ class Dashboard(tk.Tk):
             self.start_button.configure(state='disabled')
 
     def stop(self):
+        if self.constants_capture_active():
+            self.constants_window.abort('Parada solicitada durante a coleta.')
         self.running = False
         self.pwm.set(0)
         if self.connection:
@@ -353,6 +374,8 @@ class Dashboard(tk.Tk):
         self.status.set('Motor parado; PWM desejado zerado.')
 
     def disconnect(self, message='Desconectado'):
+        if self.constants_capture_active():
+            self.constants_window.abort('Desconexão durante a coleta.')
         self.stop_recording()
         self.running = False
         self.pwm.set(0)
@@ -465,6 +488,8 @@ class Dashboard(tk.Tk):
             calibration, _ = self.read_current_calibration()
         amps = current_amperes(measurement['adc'], *calibration) if calibration else math.nan
         self.live_samples.append(measurement, self.last_sent_pwm, amps)
+        if self.constants_capture_active():
+            self.constants_window.on_measurement(measurement, self.last_sent_pwm)
 
     def update_motor_command(self, now, telemetry_is_recent):
         """Repete PWM em movimento ou PING para manter o LED de conexao aceso."""
