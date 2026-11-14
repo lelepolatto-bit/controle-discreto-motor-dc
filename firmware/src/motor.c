@@ -18,9 +18,9 @@ static void apply_motor_output(void)
         L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
         OCR0B = 0;
     } else {
-        /* Sentido fixo: D8 / IN1 alto e D9 / IN2 baixo. */
-        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
-        L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
+        /* Sentido preservado da alteracao local: D8 / IN1 baixo e D9 / IN2 alto. */
+        L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
+        L298N_IN2_PORT |= _BV(L298N_IN2_BIT);
         OCR0B = state.pwm;
         TCCR0A |= _BV(COM0B1);
     }

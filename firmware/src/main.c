@@ -19,6 +19,10 @@
 static char command_buffer[COMMAND_BUFFER_SIZE];
 static uint8_t command_length;
 static uint8_t discarding_command;
+#if RESEARCH_MODE
+/* A sobrecorrente fica travada ate reiniciar a placa. */
+static uint8_t research_current_trip;
+#endif
 
 static void send_encoder_diagnostics(void)
 {
@@ -64,6 +68,12 @@ static void execute_command(void)
     }
 
     if (command_parse(command_buffer, &requested_pwm)) {
+#if RESEARCH_MODE
+        if (requested_pwm > RESEARCH_MAX_PWM || (requested_pwm > 0 && research_current_trip)) {
+            motor_set(0);
+            return;
+        }
+#endif
         motor_set(requested_pwm);
         connection_led_refresh(timebase_ms());
     } else {
@@ -122,6 +132,12 @@ static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t enc
 {
     char telemetry_buffer[TELEMETRY_BUFFER_SIZE];
     uint16_t adc_reading = current_adc();
+#if RESEARCH_MODE
+    if (adc_reading < RESEARCH_ADC_MIN || adc_reading > RESEARCH_ADC_MAX) {
+        research_current_trip = 1;
+        motor_set(0);
+    }
+#endif
 
     /* Ordem: identificacao, versao, tempo, intervalo, encoder, delta, ADC, PWM, CPR.
      * PSTR guarda o formato na Flash. No Nano, a RAM disponivel e de apenas 2 KB.
