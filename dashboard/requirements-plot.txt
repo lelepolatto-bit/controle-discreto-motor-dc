@@ -1,0 +1,2 @@
+# Apenas para visualizar/exportar os CSVs com plot_csv.py.
+matplotlib>=3.6,<4
