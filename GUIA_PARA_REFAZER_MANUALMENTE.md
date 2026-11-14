@@ -845,6 +845,9 @@ mas não elimina o efeito da redução e da carga no modelo observado.
 
 O material de pesquisa já feito está em
 [relatório de ensaios](docs/pesquisa/ensaios_ativos_20261114/RELATORIO_ENSAIOS_MOTOR.md).
+O [plano de identificação das constantes físicas](docs/PLANO_IDENTIFICACAO_CONSTANTES.md)
+detalha os ensaios de Ra, Ke/Kt, La, inércia e atrito, com os dados ainda necessários.
+
 Os scripts `research_run.py` e `identify_motor.py` pertencem à etapa de pesquisa;
 não são necessários para montar este painel manual e não estão reproduzidos
 como parte da implementação essencial abaixo.
