@@ -4085,3 +4085,14 @@ Depois desta campanha, a abertura serial de `app.py` passou a usar `exclusive=Tr
 no Linux, para evitar outro cliente cooperativo na mesma porta. Os ensaios
 anteriores preservam o fonte realmente executado nos metadados; esse ajuste
 nao deve ser interpretado como exclusividade que ja existia retroativamente.
+
+## 23. Ajustar o modelo aos dados no MATLAB
+
+O procedimento, as equacoes, a separacao dos arquivos e os limites da busca
+estao em [Modelo ajustado no MATLAB](docs/modelagem/ajuste_matlab.md).
+Na raiz do projeto, execute `addpath('matlab')`, `testar_ajuste_motor` e
+`r = ajustar_motor_bancada`. Esse processo e offline: nao usa a serial nem
+move o motor. Ele cria uma nova pasta, compara os candidatos e salva MAT,
+CSV, JSON, relatorio e figuras. O arquivo MAT disponibiliza `G` e `Gz` para
+trabalho posterior. Os coeficientes ajustados sao do modelo PWM-velocidade;
+nao devem ser copiados como constantes fisicas independentes do motor.

@@ -425,3 +425,7 @@ preservadas em quarentena. Nao houve upload nem teste de rotor bloqueado.
 
 Os ICs entre cinco repeticoes nao representam incerteza metrologica total.
 Parametros fisicos nao confirmados continuam NaN no projeto MATLAB.
+
+O [ajuste nativo no MATLAB](docs/modelagem/ajuste_matlab.md) compara dezesseis
+configuracoes com busca limitada, preserva os candidatos e disponibiliza o
+modelo escolhido em MAT, com FT continua e discretizada por ZOH.

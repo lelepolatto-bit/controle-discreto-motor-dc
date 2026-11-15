@@ -1,0 +1,31 @@
+{
+  "status": "OK",
+  "tolerancia": 1e-08,
+  "conferencias": [
+    {
+      "arquivo": "E09_rep01.csv",
+      "RMSE_RPM": 6.420749882334874,
+      "FIT_percent": 68.9087482320738
+    },
+    {
+      "arquivo": "E09_rep03.csv",
+      "RMSE_RPM": 8.166499041639325,
+      "FIT_percent": 61.42102931866846
+    },
+    {
+      "arquivo": "E09_rep04.csv",
+      "RMSE_RPM": 11.041674170144198,
+      "FIT_percent": 44.59158880193949
+    },
+    {
+      "arquivo": "E09_rep05.csv",
+      "RMSE_RPM": 9.549773383244576,
+      "FIT_percent": 53.93099582539698
+    },
+    {
+      "arquivo": "E09_rep06.csv",
+      "RMSE_RPM": 6.5232908710613176,
+      "FIT_percent": 69.21911616521933
+    }
+  ]
+}

@@ -1,0 +1,867 @@
+{
+  "data_utc": "15-Nov-2026 02:20:40",
+  "versao_matlab": "26.1.0.3346908 (R2026a) Update 5",
+  "metodo": "fminsearch multistart limitado; selecao por arquivo; regra de uma SE",
+  "faixa_pwm": [
+    64,
+    96
+  ],
+  "Ts_s": 0.01,
+  "normalizacao_rpm": 54.075935919596581,
+  "modelo": {
+    "familia": "quadratico_1ordem",
+    "rpm80": 130.8145825162967,
+    "ganho_por_16pwm": 26.538862440775315,
+    "tau1_s": 0.04159361173007356,
+    "curvatura_rpm": -3.6663328189032831,
+    "tau2_s": 0,
+    "histerese_rpm": 0,
+    "atraso_amostras": 2
+  },
+  "otimizacao_final": {
+    "nparam": 4,
+    "avaliacoes": 942,
+    "convergidas": 3,
+    "partidas": [
+      {
+        "custo_mse": 30.611245405544345,
+        "exitflag": 1,
+        "avaliacoes": 182
+      },
+      {
+        "custo_mse": 30.611245405561142,
+        "exitflag": 1,
+        "avaliacoes": 250
+      },
+      {
+        "custo_mse": 30.611245405566784,
+        "exitflag": 1,
+        "avaliacoes": 510
+      }
+    ],
+    "custo_mse": 30.611245405544345
+  },
+  "historico": [
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 0,
+      "parametros_livres": 3,
+      "rmse_ajuste_rpm": 5.772081518512,
+      "rmse_selecao_rpm": 5.8317638240824916,
+      "avaliacoes": 504,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 10,
+      "parametros_livres": 3,
+      "rmse_ajuste_rpm": 5.7756311185845295,
+      "rmse_selecao_rpm": 5.8201822039781765,
+      "avaliacoes": 442,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 20,
+      "parametros_livres": 3,
+      "rmse_ajuste_rpm": 5.7876661660713662,
+      "rmse_selecao_rpm": 5.8177162103553579,
+      "avaliacoes": 469,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 30,
+      "parametros_livres": 3,
+      "rmse_ajuste_rpm": 5.8077580021733954,
+      "rmse_selecao_rpm": 5.8282646062765746,
+      "avaliacoes": 502,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 0,
+      "parametros_livres": 4,
+      "rmse_ajuste_rpm": 5.4982953506973189,
+      "rmse_selecao_rpm": 5.5443120705933318,
+      "avaliacoes": 977,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 10,
+      "parametros_livres": 4,
+      "rmse_ajuste_rpm": 5.50094552936757,
+      "rmse_selecao_rpm": 5.532907914761183,
+      "avaliacoes": 948,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 20,
+      "parametros_livres": 4,
+      "rmse_ajuste_rpm": 5.51243368150038,
+      "rmse_selecao_rpm": 5.5311463428580261,
+      "avaliacoes": 879,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 30,
+      "parametros_livres": 4,
+      "rmse_ajuste_rpm": 5.5322903949126445,
+      "rmse_selecao_rpm": 5.5428304743607342,
+      "avaliacoes": 824,
+      "partidas_convergidas": 3
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 0,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.4979539631553784,
+      "rmse_selecao_rpm": 5.5385862233499665,
+      "avaliacoes": 1506,
+      "partidas_convergidas": 1
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 10,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.5018630478051769,
+      "rmse_selecao_rpm": 5.5299072809119822,
+      "avaliacoes": 1681,
+      "partidas_convergidas": 0
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 20,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.5138399398076,
+      "rmse_selecao_rpm": 5.5306207645458239,
+      "avaliacoes": 1686,
+      "partidas_convergidas": 0
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 30,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.5339951928494076,
+      "rmse_selecao_rpm": 5.543093814453413,
+      "avaliacoes": 1671,
+      "partidas_convergidas": 0
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 0,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.4397485181501608,
+      "rmse_selecao_rpm": 5.523385627472793,
+      "avaliacoes": 1604,
+      "partidas_convergidas": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 10,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.4418490811649072,
+      "rmse_selecao_rpm": 5.51265495118422,
+      "avaliacoes": 1618,
+      "partidas_convergidas": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 20,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.4525295947890751,
+      "rmse_selecao_rpm": 5.511197998428031,
+      "avaliacoes": 1599,
+      "partidas_convergidas": 2
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 30,
+      "parametros_livres": 5,
+      "rmse_ajuste_rpm": 5.4712444832878866,
+      "rmse_selecao_rpm": 5.5224292753961723,
+      "avaliacoes": 1553,
+      "partidas_convergidas": 3
+    }
+  ],
+  "candidatos": [
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.9366339611143,
+      "ganho_por_16pwm": 27.030093493394624,
+      "tau1_s": 0.0631351602742104,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 0
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.93403900109627,
+      "ganho_por_16pwm": 27.008068378367767,
+      "tau1_s": 0.053617462463497557,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.93105302735376,
+      "ganho_por_16pwm": 26.984175906240139,
+      "tau1_s": 0.044716366141852086,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.92774123544112,
+      "ganho_por_16pwm": 26.958731334188812,
+      "tau1_s": 0.036535956738750125,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 3
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.98278111544184,
+      "ganho_por_16pwm": 26.576696552826583,
+      "tau1_s": 0.063937531468662934,
+      "curvatura_rpm": -3.6436019568378382,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 0
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.98118302924192,
+      "ganho_por_16pwm": 26.554403411649893,
+      "tau1_s": 0.054511182144991815,
+      "curvatura_rpm": -3.6442595953268748,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.97976281396751,
+      "ganho_por_16pwm": 26.5301363407614,
+      "tau1_s": 0.0457037090426545,
+      "curvatura_rpm": -3.6459816935582192,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.978602421444,
+      "ganho_por_16pwm": 26.50420710532617,
+      "tau1_s": 0.037615207213725875,
+      "curvatura_rpm": -3.6488444830026943,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 3
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.98225293238028,
+      "ganho_por_16pwm": 26.570016507642414,
+      "tau1_s": 0.06057887805417414,
+      "curvatura_rpm": -3.6442339933915604,
+      "tau2_s": 0.0034241269794683003,
+      "histerese_rpm": 0,
+      "atraso_amostras": 0
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.9815053249464,
+      "ganho_por_16pwm": 26.569534236362404,
+      "tau1_s": 0.053255738482699426,
+      "curvatura_rpm": -3.6541501122384337,
+      "tau2_s": 0.0011974061276656528,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.97930253332953,
+      "ganho_por_16pwm": 26.527698778713585,
+      "tau1_s": 0.044655436538646273,
+      "curvatura_rpm": -3.6455234719252751,
+      "tau2_s": 0.00089311487679803877,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.98163463816871,
+      "ganho_por_16pwm": 26.502799859919556,
+      "tau1_s": 0.036646459422669891,
+      "curvatura_rpm": -3.6533128264251591,
+      "tau2_s": 0.00074127747705923059,
+      "histerese_rpm": 0,
+      "atraso_amostras": 3
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.98726069114247,
+      "ganho_por_16pwm": 26.083536861482457,
+      "tau1_s": 0.070275830618388685,
+      "curvatura_rpm": -4.0572087475567606,
+      "tau2_s": 0,
+      "histerese_rpm": 0.91248229182767093,
+      "atraso_amostras": 0
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.98578139706251,
+      "ganho_por_16pwm": 26.059866227460724,
+      "tau1_s": 0.06056495982302125,
+      "curvatura_rpm": -4.0602846507005061,
+      "tau2_s": 0,
+      "histerese_rpm": 0.91533974033836907,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.98448592932246,
+      "ganho_por_16pwm": 26.032837580155793,
+      "tau1_s": 0.051522576606863914,
+      "curvatura_rpm": -4.065660589143679,
+      "tau2_s": 0,
+      "histerese_rpm": 0.92092511844579228,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.98345834311874,
+      "ganho_por_16pwm": 26.002484727060434,
+      "tau1_s": 0.043223883582020818,
+      "curvatura_rpm": -4.0736200639152669,
+      "tau2_s": 0,
+      "histerese_rpm": 0.929642650571985,
+      "atraso_amostras": 3
+    }
+  ],
+  "cv_RMSE_rpm": [
+    [
+      6.2955041776002156,
+      5.47837791104608,
+      5.2724678704583914,
+      6.6554223535830648,
+      5.8177169722676938
+    ],
+    [
+      6.0473033103357405,
+      5.1783300985310978,
+      4.935138550273189,
+      6.4628065359410138,
+      5.5311463428580261
+    ],
+    [
+      6.0375923593225238,
+      5.1664582584920229,
+      4.9199099279352767,
+      6.45549094289986,
+      5.5315891416049432
+    ],
+    [
+      5.9158460362624528,
+      5.2453226131974269,
+      4.869838898257969,
+      6.4950605216504709,
+      5.511197998428031
+    ]
+  ],
+  "cv_modelos": [
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.16213483580503,
+      "ganho_por_16pwm": 27.014106089234112,
+      "tau1_s": 0.038969446724165691,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.22382014787314,
+      "ganho_por_16pwm": 26.556991084581082,
+      "tau1_s": 0.039924692475981315,
+      "curvatura_rpm": -3.6700017003119569,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.22616602592626,
+      "ganho_por_16pwm": 26.578823458405225,
+      "tau1_s": 0.048179101103849514,
+      "curvatura_rpm": -3.6711478844738643,
+      "tau2_s": 0.0009635821120312154,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.22595313697656,
+      "ganho_por_16pwm": 26.298600584382129,
+      "tau1_s": 0.042271075167075775,
+      "curvatura_rpm": -3.8863820186262381,
+      "tau2_s": 0,
+      "histerese_rpm": 0.47613925430295551,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.664216877068,
+      "ganho_por_16pwm": 26.970626486012094,
+      "tau1_s": 0.03608392453096209,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.71441085056858,
+      "ganho_por_16pwm": 26.515333408097817,
+      "tau1_s": 0.037151481807355474,
+      "curvatura_rpm": -3.6493603074184744,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.71701639837426,
+      "ganho_por_16pwm": 26.53637677975054,
+      "tau1_s": 0.044989907043765653,
+      "curvatura_rpm": -3.6518810360380787,
+      "tau2_s": 0.00089979815518768534,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.7187756974543,
+      "ganho_por_16pwm": 25.945712299162736,
+      "tau1_s": 0.04168587281034615,
+      "curvatura_rpm": -4.1250152850695239,
+      "tau2_s": 0,
+      "histerese_rpm": 1.0468233706884538,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.67630966951197,
+      "ganho_por_16pwm": 26.998464309727073,
+      "tau1_s": 0.039465329287183451,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.7052761575261,
+      "ganho_por_16pwm": 26.547569955982926,
+      "tau1_s": 0.040318521361783835,
+      "curvatura_rpm": -3.613050644453319,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.70711361625155,
+      "ganho_por_16pwm": 26.569419362310612,
+      "tau1_s": 0.048587413635461235,
+      "curvatura_rpm": -3.6137047657802555,
+      "tau2_s": 0.00097174828463007,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.70841204483133,
+      "ganho_por_16pwm": 26.089149697516408,
+      "tau1_s": 0.044600292416211704,
+      "curvatura_rpm": -3.9962938233824161,
+      "tau2_s": 0,
+      "histerese_rpm": 0.844940002068075,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 129.34264559845641,
+      "ganho_por_16pwm": 27.017072677705659,
+      "tau1_s": 0.04512824242415947,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 131.44990040425378,
+      "ganho_por_16pwm": 26.548337459125797,
+      "tau1_s": 0.045865351478037775,
+      "curvatura_rpm": -3.7528900158537235,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 131.4527058773445,
+      "ganho_por_16pwm": 26.5708753029089,
+      "tau1_s": 0.053944091533289662,
+      "curvatura_rpm": -3.7559702516288049,
+      "tau2_s": 0.0010788818539446622,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 131.4535355151028,
+      "ganho_por_16pwm": 25.999384156643519,
+      "tau1_s": 0.051835678597010645,
+      "curvatura_rpm": -4.2141267953163926,
+      "tau2_s": 0,
+      "histerese_rpm": 1.0163567345827018,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "linear_1ordem",
+      "rpm80": 128.93105840677632,
+      "ganho_por_16pwm": 26.984176093156975,
+      "tau1_s": 0.044716341067705709,
+      "curvatura_rpm": 0,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "rpm80": 130.97976281396751,
+      "ganho_por_16pwm": 26.5301363407614,
+      "tau1_s": 0.0457037090426545,
+      "curvatura_rpm": -3.6459816935582192,
+      "tau2_s": 0,
+      "histerese_rpm": 0,
+      "atraso_amostras": 2
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "rpm80": 130.98090183696416,
+      "ganho_por_16pwm": 26.551809036393983,
+      "tau1_s": 0.053394592311297527,
+      "curvatura_rpm": -3.6443601049376255,
+      "tau2_s": 0.001067891846236348,
+      "histerese_rpm": 0,
+      "atraso_amostras": 1
+    },
+    {
+      "familia": "quadratico_histerese",
+      "rpm80": 130.98448592932246,
+      "ganho_por_16pwm": 26.032837580155793,
+      "tau1_s": 0.051522576606863914,
+      "curvatura_rpm": -4.065660589143679,
+      "tau2_s": 0,
+      "histerese_rpm": 0.92092511844579217,
+      "atraso_amostras": 2
+    }
+  ],
+  "limiar_uma_SE": 5.8874024395599456,
+  "ajuste": {
+    "tabela": [
+      {
+        "Repeticao": 1,
+        "RMSE_RPM": 5.7757173008053426,
+        "FIT_percent": 72.147675297543913,
+        "Erro_medio_RPM": 2.3869378564144372,
+        "RMSE_transitorio_RPM": 6.474631396512212,
+        "RMSE_estacionario_RPM": 5.4998989955887945,
+        "ACF_erro_lag1": 0.682706511921907,
+        "RMSE_percent_span_fixo": 10.680753282556282
+      },
+      {
+        "Repeticao": 2,
+        "RMSE_RPM": 5.1593827712542,
+        "FIT_percent": 75.225044729140549,
+        "Erro_medio_RPM": 0.35437416049820325,
+        "RMSE_transitorio_RPM": 5.2845227231181022,
+        "RMSE_estacionario_RPM": 5.1239793631055708,
+        "ACF_erro_lag1": 0.675048414862532,
+        "RMSE_percent_span_fixo": 9.5409957932591052
+      },
+      {
+        "Repeticao": 3,
+        "RMSE_RPM": 4.9277547503560895,
+        "FIT_percent": 76.221518629322532,
+        "Erro_medio_RPM": 0.32466003463045223,
+        "RMSE_transitorio_RPM": 4.5480804297713977,
+        "RMSE_estacionario_RPM": 4.9231104090582072,
+        "ACF_erro_lag1": 0.65129387241750369,
+        "RMSE_percent_span_fixo": 9.1126573522148142
+      },
+      {
+        "Repeticao": 4,
+        "RMSE_RPM": 6.2117621498197426,
+        "FIT_percent": 70.302651434885277,
+        "Erro_medio_RPM": -2.3440212029623897,
+        "RMSE_transitorio_RPM": 6.3659435240995821,
+        "RMSE_estacionario_RPM": 6.1716377523606258,
+        "ACF_erro_lag1": 0.73931154769777074,
+        "RMSE_percent_span_fixo": 11.487109828400882
+      },
+      {
+        "Repeticao": 5,
+        "RMSE_RPM": 5.4963015040111038,
+        "FIT_percent": 73.683372252100781,
+        "Erro_medio_RPM": -0.70003911292876264,
+        "RMSE_transitorio_RPM": 5.6577707228630807,
+        "RMSE_estacionario_RPM": 5.391188125735102,
+        "ACF_erro_lag1": 0.71508980112479015,
+        "RMSE_percent_span_fixo": 10.1640432302149
+      }
+    ],
+    "rmse_medio": 5.5141836952492955,
+    "rmse_desvio": 0.50624053150549175
+  },
+  "avaliacao_E09": {
+    "tabela": [
+      {
+        "Repeticao": 1,
+        "RMSE_RPM": 6.42074988233488,
+        "FIT_percent": 68.908748232073791,
+        "Erro_medio_RPM": -2.624688815128017,
+        "RMSE_transitorio_RPM": 6.3407357204864727,
+        "RMSE_estacionario_RPM": 6.4953119270084079,
+        "ACF_erro_lag1": 0.72650232814296911,
+        "RMSE_percent_span_fixo": 11.873580684542649
+      },
+      {
+        "Repeticao": 2,
+        "RMSE_RPM": 8.1664990416393266,
+        "FIT_percent": 61.421029318668438,
+        "Erro_medio_RPM": -5.4000715360836979,
+        "RMSE_transitorio_RPM": 8.42539165264613,
+        "RMSE_estacionario_RPM": 8.1876043141198522,
+        "ACF_erro_lag1": 0.74166122449928884,
+        "RMSE_percent_span_fixo": 15.101909754796992
+      },
+      {
+        "Repeticao": 3,
+        "RMSE_RPM": 11.041674170144217,
+        "FIT_percent": 44.591588801939466,
+        "Erro_medio_RPM": -9.0572208285373677,
+        "RMSE_transitorio_RPM": 10.04999339436473,
+        "RMSE_estacionario_RPM": 11.197902943246621,
+        "ACF_erro_lag1": 0.76104264866945226,
+        "RMSE_percent_span_fixo": 20.418831375496961
+      },
+      {
+        "Repeticao": 4,
+        "RMSE_RPM": 9.5497733832445935,
+        "FIT_percent": 53.930995825396963,
+        "Erro_medio_RPM": -7.3399565457989269,
+        "RMSE_transitorio_RPM": 10.533984595202764,
+        "RMSE_estacionario_RPM": 9.4226390114115084,
+        "ACF_erro_lag1": 0.75886431288964,
+        "RMSE_percent_span_fixo": 17.659931762334697
+      },
+      {
+        "Repeticao": 5,
+        "RMSE_RPM": 6.5232908710613211,
+        "FIT_percent": 69.219116165219319,
+        "Erro_medio_RPM": -3.074863651519478,
+        "RMSE_transitorio_RPM": 5.9991215833233911,
+        "RMSE_estacionario_RPM": 6.59405876852205,
+        "ACF_erro_lag1": 0.712229367370552,
+        "RMSE_percent_span_fixo": 12.06320475111249
+      }
+    ],
+    "rmse_medio": 8.3403974696848682,
+    "rmse_desvio": 1.9859915550172631
+  },
+  "referencia_E09": {
+    "tabela": [
+      {
+        "Repeticao": 1,
+        "RMSE_RPM": 6.5618880288088333,
+        "FIT_percent": 68.225313784930279,
+        "Erro_medio_RPM": -2.6657522972962306,
+        "RMSE_transitorio_RPM": 5.673558677266346,
+        "RMSE_estacionario_RPM": 6.7038751916076276,
+        "ACF_erro_lag1": 0.74054961804806441,
+        "RMSE_percent_span_fixo": 12.134580598966334
+      },
+      {
+        "Repeticao": 2,
+        "RMSE_RPM": 8.35179400231202,
+        "FIT_percent": 60.545686185859438,
+        "Erro_medio_RPM": -5.4423486199088629,
+        "RMSE_transitorio_RPM": 8.6637501061162041,
+        "RMSE_estacionario_RPM": 8.3657135460728043,
+        "ACF_erro_lag1": 0.75899193293094358,
+        "RMSE_percent_span_fixo": 15.44456671952933
+      },
+      {
+        "Repeticao": 3,
+        "RMSE_RPM": 11.259314506419694,
+        "FIT_percent": 43.499444163380716,
+        "Erro_medio_RPM": -9.1001639380427957,
+        "RMSE_transitorio_RPM": 9.8512037173941032,
+        "RMSE_estacionario_RPM": 11.443020410637194,
+        "ACF_erro_lag1": 0.78298694449165074,
+        "RMSE_percent_span_fixo": 20.821303071223277
+      },
+      {
+        "Repeticao": 4,
+        "RMSE_RPM": 9.6285883321190138,
+        "FIT_percent": 53.550785105937628,
+        "Erro_medio_RPM": -7.3736962214187054,
+        "RMSE_transitorio_RPM": 10.645815980004661,
+        "RMSE_estacionario_RPM": 9.4861596319502048,
+        "ACF_erro_lag1": 0.76526718707322194,
+        "RMSE_percent_span_fixo": 17.80568041658195
+      },
+      {
+        "Repeticao": 5,
+        "RMSE_RPM": 6.757355373704236,
+        "FIT_percent": 68.114656405857815,
+        "Erro_medio_RPM": -3.1181607614974571,
+        "RMSE_transitorio_RPM": 6.3665377399370078,
+        "RMSE_estacionario_RPM": 6.81056990911386,
+        "ACF_erro_lag1": 0.73519488096891128,
+        "RMSE_percent_span_fixo": 12.496048859425173
+      }
+    ],
+    "rmse_medio": 8.51178804867276,
+    "rmse_desvio": 1.9812803122260667
+  },
+  "comparacao_candidatos_E09": [
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 0,
+      "RMSE_E09_rpm": 8.56965907441494,
+      "FIT_E09_percent": 58.5071692668594
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 10,
+      "RMSE_E09_rpm": 8.5684574087516214,
+      "FIT_E09_percent": 58.512518104350917
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 20,
+      "RMSE_E09_rpm": 8.5755010269003087,
+      "FIT_E09_percent": 58.478267713331128
+    },
+    {
+      "familia": "linear_1ordem",
+      "atraso_ms": 30,
+      "RMSE_E09_rpm": 8.5904745145525361,
+      "FIT_E09_percent": 58.405948339637028
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 0,
+      "RMSE_E09_rpm": 8.4500766602949433,
+      "FIT_E09_percent": 59.084397306436379
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 10,
+      "RMSE_E09_rpm": 8.4484641597666581,
+      "FIT_E09_percent": 59.09169698330264
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 20,
+      "RMSE_E09_rpm": 8.45536575402397,
+      "FIT_E09_percent": 59.058106719021239
+    },
+    {
+      "familia": "quadratico_1ordem",
+      "atraso_ms": 30,
+      "RMSE_E09_rpm": 8.47049881853808,
+      "FIT_E09_percent": 58.985001310872875
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 0,
+      "RMSE_E09_rpm": 8.4481171310018119,
+      "FIT_E09_percent": 59.093688030128362
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 10,
+      "RMSE_E09_rpm": 8.4438751449742018,
+      "FIT_E09_percent": 59.113785912919425
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 20,
+      "RMSE_E09_rpm": 8.4560895527067839,
+      "FIT_E09_percent": 59.054589110338895
+    },
+    {
+      "familia": "quadratico_2ordem",
+      "atraso_ms": 30,
+      "RMSE_E09_rpm": 8.4719119707011874,
+      "FIT_E09_percent": 58.978166158322495
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 0,
+      "RMSE_E09_rpm": 8.3250793916953434,
+      "FIT_E09_percent": 59.688585879684716
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 10,
+      "RMSE_E09_rpm": 8.3233648776692881,
+      "FIT_E09_percent": 59.696385388970363
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 20,
+      "RMSE_E09_rpm": 8.3299052328158716,
+      "FIT_E09_percent": 59.664546671771667
+    },
+    {
+      "familia": "quadratico_histerese",
+      "atraso_ms": 30,
+      "RMSE_E09_rpm": 8.3444386711730534,
+      "FIT_E09_percent": 59.594342867348153
+    }
+  ],
+  "arquivos_ajuste": [
+    "E06_E08_E10_rep01.csv",
+    "E06_E08_E10_rep02.csv",
+    "E06_E08_E10_rep03.csv",
+    "E06_E08_E10_rep04.csv",
+    "E06_E08_E10_rep06.csv"
+  ],
+  "arquivos_avaliacao": [
+    "E09_rep01.csv",
+    "E09_rep03.csv",
+    "E09_rep04.csv",
+    "E09_rep05.csv",
+    "E09_rep06.csv"
+  ],
+  "diretorio": "/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/dados/modelagem/ajuste_matlab_20261114_232034",
+  "aviso": "Parametros fenomenologicos PWM->RPM. Sem Va sincronizado e corrente calibrada, nao identificam Ra,La,Ke,Kt,J,b individualmente. E09 reutilizado: nova validacao cega pendente."
+}
