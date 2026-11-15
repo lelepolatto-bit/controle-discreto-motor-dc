@@ -91,6 +91,38 @@ independentes de Ra, La, Ke, Kt, J ou b. Sem tensão terminal sincronizada,
 calibração de corrente e informação adicional, ajustar livremente todas essas
 constantes permitiria múltiplas combinações sem comprovar seus valores reais.
 
+## Ordem do modelo físico e do modelo ajustado
+
+O modelo eletromecânico de velocidade com indutância de armadura e inércia é
+de segunda ordem. No eixo de saída, com carga perturbadora nula:
+
+\[
+\frac{\Omega_o(s)}{V_a(s)}=
+\frac{NK_t}{L_aJ_{\mathrm{eq}}s^2+
+(L_ab_{\mathrm{eq}}+R_aJ_{\mathrm{eq}})s+
+R_ab_{\mathrm{eq}}+N^2K_eK_t}.
+\]
+
+As duas variáveis dinâmicas são corrente e velocidade. A redução de ordem
+aproxima a corrente como quase estática na faixa observada; não afirma que a
+indutância real seja zero. A estrutura elétrica com R e L e o acoplamento de
+corrente, torque e velocidade são descritos no
+[modelo de motor CC da MathWorks](https://www.mathworks.com/help/simscape-electrical/ref/dcmotor.html).
+
+Nos dados, a família quadrática de segunda ordem teve RMSE médio interno de
+5,62221 RPM contra 5,63094 RPM da família quadrática de primeira ordem: melhora
+de aproximadamente 0,16%. O candidato de segunda ordem selecionado inicialmente,
+ajustado nos quatro primeiros mapas, apresentou constantes de tempo de
+53,25574 ms e 1,19741 ms, com atraso de 10 ms. A constante rápida está abaixo
+da janela de aquisição de 10 ms e depende da separação entre atraso e polos;
+não foi confirmada como constante elétrica do motor, nem usada para calcular La.
+
+Portanto, segunda ordem é a estrutura física de referência para velocidade;
+primeira ordem é a aproximação escolhida para os dados e a faixa desta bancada.
+O termo quadrático da curva estática é uma não linearidade de entrada, não uma
+segunda derivada temporal. Além disso, o atraso puro exp(−Td·s) é um elemento
+não racional: a ordem indicada nas tabelas refere-se à parte racional do modelo.
+
 ## Uso no MATLAB
 
 Na raiz do repositório:

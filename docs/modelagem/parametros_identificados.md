@@ -89,3 +89,26 @@ A corrente de aproximadamente 1,5 A informada no historico e uma corrente
 observada em operacao, sem confirmacao de que seja a corrente nominal de
 catalogo do motor sem etiqueta. Ela nao foi usada para inventar um limite
 independente ou uma especificacao de fabricante.
+
+## Atualização pelo ajuste MATLAB
+
+Os parâmetros físicos acima continuam com os mesmos status. Os coeficientes
+novos descrevem o modelo empírico reduzido, na faixa PWM 64–96.
+
+| Coeficiente | Valor | Unidade | Método | Incerteza | Status |
+|---|---:|---|---|---|---|
+| Equilíbrio em PWM 80 | 130,81458 | RPM | MATLAB, cinco mapas | Faixa entre folds: 130,22382–131,44990; não é IC95 | Ajustado |
+| Ganho local em PWM 80 | 1,65868 | RPM/PWM | Derivada da curva estática | Faixa entre folds: 1,65721–1,65981; não é IC95 | Linearização |
+| Curvatura de q², q = (PWM − 80)/16 | −3,66633 | RPM | Ajuste quadrático estático | Faixa entre folds: −3,75289 a −3,61305; não é IC95 | Não representa ordem dinâmica |
+| Constante de tempo | 41,59 | ms | Primeira ordem com atraso | Faixa entre folds: 37,15–45,87 com atraso fixo; não é IC95 | Modelo reduzido |
+| Atraso efetivo selecionado | 20 | ms | Grade de 10 ms | Correlacionado com a constante de tempo | Não confirmado como atraso físico exato |
+| RMSE médio E09 | 8,34040 | RPM | Cinco ensaios fora do ajuste de coeficientes | Desvio entre ensaios: 1,98599 RPM | Dados já examinados historicamente |
+
+Esses coeficientes pertencem ao ajuste MATLAB posterior; não substituem a
+média e os intervalos dos cinco ajustes Python históricos na primeira tabela.
+O candidato de segunda ordem também foi preservado. Seu polo rápido corresponde
+a uma constante de tempo de aproximadamente 1,20 ms, abaixo da janela de
+aquisição de 10 ms, sem confirmação como dinâmica elétrica real.
+
+Veja [todas as tabelas atualizadas](tabelas_dados.md) e a
+[explicação da ordem do sistema](ajuste_matlab.md#ordem-do-modelo-físico-e-do-modelo-ajustado).
