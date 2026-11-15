@@ -68,3 +68,11 @@ class AppStatusTests(unittest.TestCase):
         self.app.update_motor_command(time.monotonic(), True)
         self.assertTrue(self.app.running)
         self.assertEqual(self.serial.sent[-1], b'PWM,255\n')
+
+    def test_connection_requests_exclusive_serial_access(self):
+        from unittest.mock import patch
+        self.app.disconnect()
+        self.app.port.set('simulada')
+        with patch('app.serial.Serial',return_value=self.serial) as factory:
+            self.app.toggle_connection()
+        self.assertTrue(factory.call_args.kwargs['exclusive'])

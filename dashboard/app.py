@@ -332,6 +332,7 @@ class Dashboard(tk.Tk):
                 baudrate=SERIAL_BAUD,
                 timeout=0,  # Ler apenas os bytes ja disponiveis.
                 write_timeout=0.1,
+                exclusive=True,  # Exclusao cooperativa da porta no Linux.
             )
             self.send('STOP')
             self.send('STATUS')

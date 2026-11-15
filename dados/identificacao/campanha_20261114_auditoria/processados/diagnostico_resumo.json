@@ -1,0 +1,24 @@
+{
+  "tipo": "diagnostico_curto; nao substitui E01 de 30 s nem calibracao de ganho",
+  "amostras": 531,
+  "duracao_arduino_s": 5.3,
+  "pwm_zero_todas": true,
+  "encoder_min_max": [
+    -1,
+    -1
+  ],
+  "delta_encoder_nao_zero": [
+    {
+      "t_ms": 10,
+      "delta": -1
+    }
+  ],
+  "adc_media": 506.1450094161959,
+  "adc_desvio_amostral": 0.3524423543201287,
+  "adc_min_max": [
+    506,
+    507
+  ],
+  "offset_vs_zero_ensaio_20s_adc": -3.581657250470812,
+  "offset_aparente_a_se_reutilizar_zero_antigo": -0.17505656160658903
+}

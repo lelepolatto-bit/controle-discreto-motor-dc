@@ -1,0 +1,10 @@
+{
+  "metodo": "avrdude somente leitura -n; checksum Intel HEX conferido",
+  "assinatura_reportada": "0x1e950f",
+  "flash_lida_sha256": "64454c8c40f4726a6c5a9cc761a76056feb7f3bb0df405f5ebd959c5580c62f7",
+  "artefato_local_sha256": "bddd7e85344f4228002969d10c071794dc6ec151e82cd9f08c1a10b39429cfac",
+  "bytes_aplicacao_comparados": 4092,
+  "diferencas": 0,
+  "aplicacao_coincide_com_hex_local": true,
+  "observacao": "Comparacao dos enderecos presentes no artefato local. HEX completo inclui bootloader/espaco restante; hash textual total pode diferir."
+}

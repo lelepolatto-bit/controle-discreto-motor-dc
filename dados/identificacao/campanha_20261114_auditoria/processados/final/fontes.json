@@ -1,0 +1,436 @@
+{
+  "utc": "2026-11-15T01:19:33.062070+00:00",
+  "git": "70e69034ec6c8652912b4bf89cb692a7381f5efe",
+  "fontes_sha256": {
+    "firmware/platformio.ini": "01fe9d48845ce50c02ae3c7e1505510d54f9660c62ad6aa6893dfe266d1da1a8",
+    "firmware/include/sensors.h": "19e7109e6cefaed9535628751e85b01977a4a4c1da1a6962731d45b46cb62c8c",
+    "firmware/include/motor.h": "0d9ab94f4e51afe710633d00f6e9ed5ec94f12f12ae35a3ea633bc646ddafc4b",
+    "firmware/include/timebase.h": "7d677b091f2a959b515d6dbdfbdd7eff3e3afe74b739d94bbbcea58688427171",
+    "firmware/include/config.h": "f246f7642c9f2d10bb90810b67f3a55e5d679787b5842089a9506ef9043be48b",
+    "firmware/include/uart.h": "1af8c813c440a433df53dbae204964eb6867441b97baa86acc878d05afa53d38",
+    "firmware/include/encoder_decode.h": "50acaf10c36518ebca8da8ff5769fbcc45970ac2221bf713140380abbe586fff",
+    "firmware/include/control.h": "439b79153672c3e70596b4edf40e07502a6cf9b3b4bb7ce87abc34d184b439ae",
+    "firmware/include/connection_led.h": "947a3287307d78864d457bc637d5963fdcf7e3706689a1b69b7ecd6798afced1",
+    "firmware/include/pins.h": "6d11dfb4ab25387bb0d2e1a329b280be26b4b8793dc792928e5d92341f911d8f",
+    "firmware/include/command.h": "d6714a039b7af44ed932819681c284e97a61a8f01739562284cc790b672cbbb1",
+    "firmware/src/timebase.c": "bf96f1c5fac0dd01b404dea0e4af598ce13869739e8559933611a38a3773691f",
+    "firmware/src/connection_led.c": "d9c1f213af09e1267afc291e570f16a83fbc95f9b3223b924af87dcbbfefc2aa",
+    "firmware/src/main.c": "daa32ace97cb348e2af958b19be4b9979cba4390343b5371ea70b046b0f46e9c",
+    "firmware/src/motor.c": "29fd6ab87f2d32b54eb872987387594d0bbcd8c2fc46b114c24f23cabec37d1a",
+    "firmware/src/sensors.c": "75a58ef236f950dda391ae9998c23368f052b6482c01bda3cb92df730b1886b5",
+    "firmware/src/control.c": "c73e2ed4b351d62c937356a359cdf1c4128dae366465731b80e75176e2c7164f",
+    "firmware/src/uart.c": "9f6bf62ae60ccbefe08092a7ee9e849947fa55df8a58d50a743200282445dff4",
+    "firmware/src/command.c": "cf00b514e1bd6f1f9bb27133b649e4000e9531020d4c7e5da0a5be3d2b2082ee",
+    "firmware/backups/nano_antes_slider_20261113.hex": "8dffc78b3491e73c763b99714107839ec3d4784820220cb569ef1d1495b48a53",
+    "firmware/.pio/build/nano_novo/firmware.elf": "749f07bfe4888082cdd3afdc9c35c59d93300c7d760925c01f62fcd4b27ce2ba",
+    "firmware/.pio/build/nano_novo/firmware.hex": "bddd7e85344f4228002969d10c071794dc6ec151e82cd9f08c1a10b39429cfac",
+    "dashboard/protocol.py": "81cd125e10f8254fd6dc8b9e9818442dec1a6d6b985052f26290e12fe2641501",
+    "dashboard/summarize_runs.py": "9b4f3dfe67acb50414e5bac90a0b91773eb69c2a98ca07c108d9d3930bf3cfd8",
+    "dashboard/audit_campaign.py": "31a883e281e84e858d08c88fee5f234e8eb2abdbb6ff5851dd9343ffe581d6a6",
+    "dashboard/diagnose_encoder.py": "4e8473cb3d4ed195d15310c6c7e54abfdca46df1f53ee8741e455cd2a2f30553",
+    "dashboard/motor_constants.py": "4d8d8faae004c39cb2c5947d332929b19638f9b8c4b1c2b8a327060831c2f221",
+    "dashboard/plot_csv.py": "abbb7cc82aa3c3de061a3c88841249b7091b90887f0f9c11116e0f327e273046",
+    "dashboard/research_run.py": "a1b4048b1a28195b6f9e7006680a2ce1648361d7456bf57b3eb69eb167f4a5d1",
+    "dashboard/requirements.txt": "fcbf1b0c57d5e1960745b5707880c01996020d8d27aadc23b4eeb4e15fc0163a",
+    "dashboard/bench_measure.py": "f50b174217356e7a7fddaa29e00be44c29abe15e07c69910b2964f95aa5c8173",
+    "dashboard/requirements-research.txt": "bd6a16747756d558438fa1682952bba6f20daf621e47c6e1b4765fc3e492de5f",
+    "dashboard/audit_csv.py": "aadd4e9112979b621db9f360c001ebe917574255e1fa6ccf751b10be035d5576",
+    "dashboard/app.py": "53ab3a5f915350fc272e5f7e3170fce53cec054eb4c84610cef15df5a8d74883",
+    "dashboard/capture_idle.py": "c3dbe91e181b95a8efab0e63072d8bee1688876603bd5a4f1d9434fc034033b3",
+    "dashboard/csv_recorder.py": "bc4daed72f9bc85dafb8457a65afe62dcd3a327c86409f2a9baa15a7e2db1425",
+    "dashboard/live_plot.py": "e0490a22cc84519ab8129949996ec9c781eeb853bd3bb44907825090ccd21545",
+    "dashboard/analyze_bench.py": "71164819dd9e4ffdb36f0ee820ba658686b00bb83e04939267081f5899aff9f1",
+    "dashboard/requirements-plot.txt": "cd990daabc182b243d20e5449631c306698eb3d71b38fdef9644e909b5234aa7",
+    "dashboard/identify_motor.py": "42402b1e09d67fb076ba912d8501d5a51c36b7111d81a1c701f12996e658eb55"
+  },
+  "arquivos_zip": {
+    "dashboard.zip": {
+      "sha256": "d0a8e24bb2b62880241c86a76c15df420c50fa1b06251724b1307456cf69e6bc",
+      "membros": [
+        {
+          "arquivo": "dashboard/requirements.txt",
+          "sha256": "fcbf1b0c57d5e1960745b5707880c01996020d8d27aadc23b4eeb4e15fc0163a",
+          "tamanho": 36,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/app.cpython-312.pyc",
+          "sha256": "16f47df67b156c7b064a8422b8c1954ce586320ec5355f39cd268442f840fd17",
+          "tamanho": 34050,
+          "igual_arquivo_atual": false
+        },
+        {
+          "arquivo": "dashboard/__pycache__/motor_control.cpython-312.pyc",
+          "sha256": "92ed7a55478c49e694cde13a9eee4a4b812d25adbb6315caccc1195c429f1d56",
+          "tamanho": 6698,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/capture_idle.cpython-312.pyc",
+          "sha256": "52c4dab57410a46d39d8f97fdd677c1691874becc92b13a028b9ddff212a8562",
+          "tamanho": 11142,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/audit_csv.cpython-312.pyc",
+          "sha256": "ad2c5381811b043f872f6d508d6262808d47b4732c4d5c6621c792ebde15240f",
+          "tamanho": 10580,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/research_run.cpython-312.pyc",
+          "sha256": "f561e780938e677846a8cff34c040409152696b1fc38097667c07550200d5858",
+          "tamanho": 17349,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/protocol.cpython-312.pyc",
+          "sha256": "3815f42706c60474336c66302dfb4bdcab5eec83f6abb2effe0411ce25225750",
+          "tamanho": 4593,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/diagnose_encoder.cpython-312.pyc",
+          "sha256": "e98b65b0ed1affe59ff8feda39b29dfe9c6ed3d32523905005549815316b0eb8",
+          "tamanho": 3788,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/csv_recorder.cpython-312.pyc",
+          "sha256": "44bf1e5892f368ff88047f997e9d98c23a0b36d3713e12fd00967cd733384b06",
+          "tamanho": 3575,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/identify_motor.cpython-312.pyc",
+          "sha256": "f67156c77633005cfae1483c02ca686b086bcfa7ea82a1faa303aa4c20833f71",
+          "tamanho": 13148,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/plot_csv.cpython-312.pyc",
+          "sha256": "1489c8d58027bc7787f8f7307ccacbeddf0948dc54141f0722fe29b1387a1c3c",
+          "tamanho": 19457,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/__pycache__/live_plot.cpython-312.pyc",
+          "sha256": "93710825fe5cda5031248ed9b2e657db5df43ec179ae70e2d0faf929754ed739",
+          "tamanho": 10964,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/protocol.py",
+          "sha256": "81cd125e10f8254fd6dc8b9e9818442dec1a6d6b985052f26290e12fe2641501",
+          "tamanho": 3199,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/app.py",
+          "sha256": "e5b5ae367566146c2242dede9c16b15fc48e57cfb1616e908f1a1fd8673aecfb",
+          "tamanho": 22911,
+          "igual_arquivo_atual": false
+        },
+        {
+          "arquivo": "dashboard/capture_idle.py",
+          "sha256": "c3dbe91e181b95a8efab0e63072d8bee1688876603bd5a4f1d9434fc034033b3",
+          "tamanho": 6906,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/research_run.py",
+          "sha256": "a1b4048b1a28195b6f9e7006680a2ce1648361d7456bf57b3eb69eb167f4a5d1",
+          "tamanho": 11519,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/live_plot.py",
+          "sha256": "e0490a22cc84519ab8129949996ec9c781eeb853bd3bb44907825090ccd21545",
+          "tamanho": 6783,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/audit_csv.py",
+          "sha256": "aadd4e9112979b621db9f360c001ebe917574255e1fa6ccf751b10be035d5576",
+          "tamanho": 6198,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/plot_csv.py",
+          "sha256": "abbb7cc82aa3c3de061a3c88841249b7091b90887f0f9c11116e0f327e273046",
+          "tamanho": 12542,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/csv_recorder.py",
+          "sha256": "bc4daed72f9bc85dafb8457a65afe62dcd3a327c86409f2a9baa15a7e2db1425",
+          "tamanho": 2869,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/diagnose_encoder.py",
+          "sha256": "4e8473cb3d4ed195d15310c6c7e54abfdca46df1f53ee8741e455cd2a2f30553",
+          "tamanho": 2802,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/requirements-plot.txt",
+          "sha256": "cd990daabc182b243d20e5449631c306698eb3d71b38fdef9644e909b5234aa7",
+          "tamanho": 83,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/identify_motor.py",
+          "sha256": "42402b1e09d67fb076ba912d8501d5a51c36b7111d81a1c701f12996e658eb55",
+          "tamanho": 7461,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/summarize_runs.py",
+          "sha256": "9b4f3dfe67acb50414e5bac90a0b91773eb69c2a98ca07c108d9d3930bf3cfd8",
+          "tamanho": 3712,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "dashboard/requirements-research.txt",
+          "sha256": "bd6a16747756d558438fa1682952bba6f20daf621e47c6e1b4765fc3e492de5f",
+          "tamanho": 75,
+          "igual_arquivo_atual": true
+        }
+      ]
+    },
+    "firmware.zip": {
+      "sha256": "8352c18e259a05f340075fe2cb8d7b7ce6b183f47c3147908c4aa9364bd518da",
+      "membros": [
+        {
+          "arquivo": "firmware/src/uart.c",
+          "sha256": "9f6bf62ae60ccbefe08092a7ee9e849947fa55df8a58d50a743200282445dff4",
+          "tamanho": 3011,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/timebase.c",
+          "sha256": "bf96f1c5fac0dd01b404dea0e4af598ce13869739e8559933611a38a3773691f",
+          "tamanho": 791,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/control.c",
+          "sha256": "c73e2ed4b351d62c937356a359cdf1c4128dae366465731b80e75176e2c7164f",
+          "tamanho": 486,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/motor.c",
+          "sha256": "29fd6ab87f2d32b54eb872987387594d0bbcd8c2fc46b114c24f23cabec37d1a",
+          "tamanho": 1996,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/sensors.c",
+          "sha256": "75a58ef236f950dda391ae9998c23368f052b6482c01bda3cb92df730b1886b5",
+          "tamanho": 3673,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/command.c",
+          "sha256": "cf00b514e1bd6f1f9bb27133b649e4000e9531020d4c7e5da0a5be3d2b2082ee",
+          "tamanho": 743,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/main.c",
+          "sha256": "daa32ace97cb348e2af958b19be4b9979cba4390343b5371ea70b046b0f46e9c",
+          "tamanho": 6567,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/src/connection_led.c",
+          "sha256": "d9c1f213af09e1267afc291e570f16a83fbc95f9b3223b924af87dcbbfefc2aa",
+          "tamanho": 857,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/uart.h",
+          "sha256": "1af8c813c440a433df53dbae204964eb6867441b97baa86acc878d05afa53d38",
+          "tamanho": 386,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/timebase.h",
+          "sha256": "7d677b091f2a959b515d6dbdfbdd7eff3e3afe74b739d94bbbcea58688427171",
+          "tamanho": 122,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/encoder_decode.h",
+          "sha256": "50acaf10c36518ebca8da8ff5769fbcc45970ac2221bf713140380abbe586fff",
+          "tamanho": 851,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/config.h",
+          "sha256": "f246f7642c9f2d10bb90810b67f3a55e5d679787b5842089a9506ef9043be48b",
+          "tamanho": 1395,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/control.h",
+          "sha256": "439b79153672c3e70596b4edf40e07502a6cf9b3b4bb7ce87abc34d184b439ae",
+          "tamanho": 484,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/motor.h",
+          "sha256": "0d9ab94f4e51afe710633d00f6e9ed5ec94f12f12ae35a3ea633bc646ddafc4b",
+          "tamanho": 310,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/sensors.h",
+          "sha256": "19e7109e6cefaed9535628751e85b01977a4a4c1da1a6962731d45b46cb62c8c",
+          "tamanho": 589,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/command.h",
+          "sha256": "d6714a039b7af44ed932819681c284e97a61a8f01739562284cc790b672cbbb1",
+          "tamanho": 180,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/connection_led.h",
+          "sha256": "947a3287307d78864d457bc637d5963fdcf7e3706689a1b69b7ecd6798afced1",
+          "tamanho": 303,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/include/pins.h",
+          "sha256": "6d11dfb4ab25387bb0d2e1a329b280be26b4b8793dc792928e5d92341f911d8f",
+          "tamanho": 1957,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/platformio.ini",
+          "sha256": "01fe9d48845ce50c02ae3c7e1505510d54f9660c62ad6aa6893dfe266d1da1a8",
+          "tamanho": 766,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/project.checksum",
+          "sha256": "b4b11406cf9d57d5b321470fbd529c510478db6045c0f71d314d417a782dc9e7",
+          "tamanho": 40,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/.sconsign312.dblite",
+          "sha256": "a3287fc21a33adc4d515fe00a7bcf256c850d228207285219d4bef2e31c14d55",
+          "tamanho": 8827,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/command.o",
+          "sha256": "090b03c5273be1d4902fc516cee7723a7e5f23df85e611522e68be3af9a5d68e",
+          "tamanho": 5484,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/connection_led.o",
+          "sha256": "21c5141249ddc90a7d7ceda4d8d7ef332275e74c43249dedcee798f2bf5ac15f",
+          "tamanho": 6056,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/control.o",
+          "sha256": "48598615e376321c70687383f27f9bdc4f6dc2d03f99b8565bc5907005c60706",
+          "tamanho": 5008,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/motor.o",
+          "sha256": "f95b98366b23541eae87655f34e5a66e67bbcb4f2a34e2778472a4216e471927",
+          "tamanho": 7804,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/main.o",
+          "sha256": "60d44270e237a77791b8a18d8be22981d9affc09f15f30980171cfa8053c8ecd",
+          "tamanho": 15392,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/sensors.o",
+          "sha256": "037341ff729dcd19af9d88ba0a4754c4ff998042796facec281d85fb34aef8dc",
+          "tamanho": 11312,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/timebase.o",
+          "sha256": "c5ebdf9e5ef7f5ab32a754fde022fa8530b5511df883061e2ea038b4390bed0e",
+          "tamanho": 5180,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/src/uart.o",
+          "sha256": "8d3c1ebf6c5148c05a2704baddf65afc26238b2180c00e5e14a4857a5a051ec0",
+          "tamanho": 10448,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/firmware.elf",
+          "sha256": "749f07bfe4888082cdd3afdc9c35c59d93300c7d760925c01f62fcd4b27ce2ba",
+          "tamanho": 14288,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.pio/build/nano_novo/firmware.hex",
+          "sha256": "bddd7e85344f4228002969d10c071794dc6ec151e82cd9f08c1a10b39429cfac",
+          "tamanho": 11538,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/backups/nano_antes_slider_20261113.hex",
+          "sha256": "8dffc78b3491e73c763b99714107839ec3d4784820220cb569ef1d1495b48a53",
+          "tamanho": 77836,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/compile_commands.json",
+          "sha256": "8dd07de2da43cee267e395e3f6c8eb2a316578877208f8bea5a011fb25ab40e8",
+          "tamanho": 4491,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.gitignore",
+          "sha256": "67cca8c6c85c4698d0b5592a07a40ef2c16e9270cbe2773c6798944272525125",
+          "tamanho": 94,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.vscode/extensions.json",
+          "sha256": "913d379558f6a8b0f08778a4f80b4ef0dd2e30b26b451adcd39b307763a9ff53",
+          "tamanho": 311,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.vscode/c_cpp_properties.json",
+          "sha256": "f31a64f9b10f6dc0f52c41c346e2604bf2a189746963e0a085eaf05e996fdd33",
+          "tamanho": 1460,
+          "igual_arquivo_atual": true
+        },
+        {
+          "arquivo": "firmware/.vscode/launch.json",
+          "sha256": "b070e32d7ace28dee1f856595116c62013c49aeda45b7a7a91672c0e05981f66",
+          "tamanho": 1985,
+          "igual_arquivo_atual": true
+        }
+      ]
+    }
+  },
+  "versoes_python": {
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "matplotlib": "3.6.3",
+    "pyserial": "3.5"
+  }
+}

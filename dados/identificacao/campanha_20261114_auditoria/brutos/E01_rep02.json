@@ -1,0 +1,694 @@
+{
+  "experimento": "E01",
+  "modo": "diagnostico",
+  "inicio_utc": "2026-11-15T01:25:39.470725+00:00",
+  "duracao_alvo_s": 30,
+  "calibracao_ganho": null,
+  "vref_nominal_v": 5,
+  "comandos": [
+    {
+      "comando": "STOP",
+      "pc_s": 38060.76466427
+    },
+    {
+      "comando": "STATUS",
+      "pc_s": 38060.764690107
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38060.965567024
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38061.166473695
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38061.372396922
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38061.573102135
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38061.773340055
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38061.973974157
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38062.174335157
+    },
+    {
+      "comando": "DIAG",
+      "pc_s": 38062.306596566
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38062.383191986
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38062.583855467
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38062.784849624
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38062.985043429
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38063.185465017
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38063.386203887
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38063.586555683
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38063.787256296
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38063.987624099
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38064.188445949
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38064.389314491
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38064.589347828
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38064.789936849
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38064.990639379
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38065.191126961
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38065.391450125
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38065.592139984
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38065.79267021
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38065.993061787
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38066.193931168
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38066.394220693
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38066.595128694
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38066.795557926
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38066.995924543
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38067.196758846
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38067.397037837
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38067.597791277
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38067.798390453
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38067.998824541
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38068.199458919
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38068.399880284
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38068.600794751
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38068.80115118
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38069.001829406
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38069.202137914
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38069.402970716
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38069.603547262
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38069.803932951
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38070.004556964
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38070.20516204
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38070.405586664
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38070.606161924
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38070.806754642
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38071.007413388
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38071.208211498
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38071.410276557
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38071.610744483
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38071.811496255
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38072.011999901
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38072.212506057
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38072.413111732
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38072.613764063
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38072.814203387
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38073.01479746
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38073.215356747
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38073.41586359
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38073.61629851
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38073.817214531
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38074.017463268
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38074.218081286
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38074.418785243
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38074.619376656
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38074.819781478
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38075.020391414
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38075.220959062
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38075.42160863
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38075.622180503
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38075.822600802
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38076.02332186
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38076.223681494
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38076.424414032
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38076.624936761
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38076.825425307
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38077.02602751
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38077.22669887
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38077.427136975
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38077.627783312
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38077.828469936
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38078.029021552
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38078.229555083
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38078.430047013
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38078.630663555
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38078.831314299
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38079.03174149
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38079.232305244
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38079.432788028
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38079.63354743
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38079.834151298
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38080.034587453
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38080.235235113
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38080.435822373
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38080.636269294
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38080.83699362
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38081.037630301
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38081.238056412
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38081.438542338
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38081.639449727
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38081.839678092
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38082.04045675
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38082.240958774
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38082.441701483
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38082.642156692
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38082.842745124
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38083.043063049
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38083.243914973
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38083.444261796
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38083.644943088
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38083.845598122
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38084.046132343
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38084.246590014
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38084.447247206
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38084.647844611
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38084.848557249
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38085.048746089
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38085.249488647
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38085.449995076
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38085.650724427
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38085.851422432
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38086.051758757
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38086.252450716
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38086.452909691
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38086.653630978
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38086.854079239
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38087.054727411
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38087.255325079
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38087.455777504
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38087.656562153
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38087.8571777
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38088.057461986
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38088.257995402
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38088.458703286
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38088.659389265
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38088.859842619
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38089.060401293
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38089.261104481
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38089.461609373
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38089.662088043
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38089.862711684
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38090.063387064
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38090.263774648
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38090.46440207
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38090.665138277
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38090.865670667
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38091.066337341
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38091.266678277
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38091.467326645
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38091.668142863
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38091.86848373
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38092.069045621
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38092.269659943
+    },
+    {
+      "comando": "DISCONNECT",
+      "pc_s": 38092.391959354
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 38092.650804191
+    },
+    {
+      "comando": "DISCONNECT",
+      "pc_s": 38092.650833651
+    }
+  ],
+  "status": "concluido",
+  "porta": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "exclusive_pyserial": true,
+  "firmware_status": {
+    "pwm_max": 255,
+    "research": 0,
+    "current_trip": 0,
+    "encoder_sign": -1,
+    "motor_direction": 1,
+    "sample_ms": 10,
+    "timeout_ms": 1000
+  },
+  "pwm_zero_final_verificado": true,
+  "amostras": 3001,
+  "duracao_real_s": 30.0,
+  "fim_utc": "2026-11-15T01:26:11.359015+00:00",
+  "sha256_arquivos": {
+    "csv": "b662da3c9a9e400b6049b25f5b5e5002d3db8b6e2e3af90e81dfa263b4491e60",
+    "serial": "35939453c31bf6599ec06a8e5d278b0032a47fdcca51124348a780760456e792"
+  },
+  "software_sha256": "1903f4f7378efb5bb7dcdc0c43ef1cf16cd26f5c5723e3b18ed3a0391c3e32ff",
+  "firmware_verificacao": {
+    "metodo": "avrdude somente leitura -n; checksum Intel HEX conferido",
+    "assinatura_reportada": "0x1e950f",
+    "flash_lida_sha256": "64454c8c40f4726a6c5a9cc761a76056feb7f3bb0df405f5ebd959c5580c62f7",
+    "artefato_local_sha256": "bddd7e85344f4228002969d10c071794dc6ec151e82cd9f08c1a10b39429cfac",
+    "bytes_aplicacao_comparados": 4092,
+    "diferencas": 0,
+    "aplicacao_coincide_com_hex_local": true,
+    "observacao": "Comparacao dos enderecos presentes no artefato local. HEX completo inclui bootloader/espaco restante; hash textual total pode diferir.",
+    "ordem": "Flash lida apos E01 e antes dos ensaios de movimento; nenhum upload entre os eventos."
+  }
+}

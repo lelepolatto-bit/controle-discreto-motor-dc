@@ -2729,6 +2729,7 @@ class Dashboard(tk.Tk):
                 baudrate=SERIAL_BAUD,
                 timeout=0,  # Ler apenas os bytes ja disponiveis.
                 write_timeout=0.1,
+                exclusive=True,  # Exclusao cooperativa da porta no Linux.
             )
             self.send('STOP')
             self.send('STATUS')
@@ -4047,3 +4048,40 @@ if __name__=='__main__':
     args=parser.parse_args()
     print(json.dumps(analyze(args.dados,args.saida),ensure_ascii=False,indent=2))
 ```
+
+
+## 22. Campanha reproduzivel de cinco repeticoes
+
+O roteiro cientifico posterior esta nos documentos de modelagem ligados pelo
+[README](README.md#campanha-de-identificacao-com-cinco-repeticoes). Ele conserva
+todos os ensaios anteriores e separa diagnostico, acionamento e analise.
+
+Para refazer as rotinas novas em Python, leia nesta ordem:
+
+1. `audit_campaign.py`: reutiliza o auditor CSV, compara hashes, verifica dados
+   e integra tetraedros da malha STL. A malha nao e uma medicao da massa impressa.
+2. `campaign_idle.py`: envia somente STOP/STATUS/DIAG/DISCONNECT e grava cinco
+   registros completos de 30 s. O ganho de corrente nao e calibrado por esse zero.
+3. `campaign_motion.py`: deriva do sequenciador existente, impõe faixa 0..96,
+   cortes nominais e verifica PWM final zero. Exige autorizacao explicita de
+   acionamento e identidade de firmware. Usa pulsos curtos no teste de partida.
+4. `campaign_results.py`: seleciona os cinco primeiros ensaios que cumprem o
+   perfil, conserva falhas em quarentena, ajusta so os mapas e valida em E09.
+   Calcula IC parcial entre repeticoes, nunca fingindo uma calibracao independente.
+5. Os seis arquivos `matlab/*.m`: importam SI, constroem modelo empirico,
+   verificam simulacoes e ZOH, e bloqueiam modelo fisico com parametros desconhecidos.
+
+Os resultados atuais tem lacunas que nao devem ser preenchidas ao copiar o
+codigo: E04/E05 sao manuais, Kt nao foi medido por torque, La nao foi observado,
+e J/b sao dependentes do modelo. O relatorio explica porque duas coletas foram
+rejeitadas e substituidas; convergencia de algoritmo nao significa valor correto.
+
+A reproducao de movimento exige as mesmas condicoes fisicas e autorizacao da
+campanha, nao apenas executar um comando copiado deste documento. Para repetir
+so a analise dos arquivos ja gravados, use os scripts offline e uma pasta nova
+para as saidas, preservando os resultados publicados.
+
+Depois desta campanha, a abertura serial de `app.py` passou a usar `exclusive=True`
+no Linux, para evitar outro cliente cooperativo na mesma porta. Os ensaios
+anteriores preservam o fonte realmente executado nos metadados; esse ajuste
+nao deve ser interpretado como exclusividade que ja existia retroativamente.

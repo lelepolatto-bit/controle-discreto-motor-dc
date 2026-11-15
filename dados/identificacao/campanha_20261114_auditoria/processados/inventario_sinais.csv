@@ -1,0 +1,11 @@
+sinal,origem,unidade_resolucao,frequencia,identificabilidade
+Relogio t e dt,"Timer1, CTC de 1 ms, F_CPU nominal 16 MHz",ms; passo 1 ms,100 Hz nominal; 10 ms observado,Dinamica local e lacunas; nao relogio calibrado
+Contagem encoder,"INT0/INT1 em D2/D3, quadratura x4, pull-ups",contagens; 1440/volta configurado,Transicoes assincronas; snapshot por amostra,Posicao relativa; CPR e eixo fisico ainda dependem de verificacao conhecida
+Delta do encoder,Diferenca de snapshots; sinal ENCODER_SIGN=-1,contagens/intervalo,100 Hz,RPM media por janela; nao velocidade instantanea
+ADC de corrente,"A0, AVcc, /128, media inteira de 8 conversoes",0..1023; media de conversoes,100 Hz exportado,Offset/ruido do canal; nao 8 valores individuais
+Corrente indicada,"(ADC*Vref/1023-V0)/S, calculada em Python","A; ~0,04888 A/contagem nominal","100 Hz; ganho nominal 0,100 V/A",Torque somente com hipoteses e Kt; ganho sem referencia independente
+PWM reportado,"Estado logico do firmware/OCR0B, nao medicao de tensao","0..255; PWM nominal 976,56 Hz",100 Hz no MOTOR,Entrada digital do modelo empirico; nao Va
+PWM enviado,Ultima escrita serial completa do painel,0..255,Reenvio nominal a cada 100 ms,Nao possui ACK temporal dedicado; observar PWM aplicado
+Angulo,(contagem % CPR)*360/CPR no painel,"graus; passo nominal 0,25 grau",100 Hz,Uma volta; para theta continuo usar contagem desembrulhada
+Tensao da armadura,"Multimetro manual, sem canal ADC diferencial",V; resolucao/modelo nao informados,"Uma leitura historica de 10,3 V a PWM255","Ke apenas condicional; sem curva Va(PWM,I) nova"
+"Torque, La, temperatura, massa real",Sem sensores correspondentes,indisponivel,indisponivel,Nao preencher por extrapolacao de PWM ou STL

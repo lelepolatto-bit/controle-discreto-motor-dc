@@ -407,3 +407,21 @@ as limitacoes da tentativa de obter inercia/atrito estao no
 [relatorio das medicoes](docs/modelagem/bancada_20261114/RELATORIO_MEDICOES.md).
 `dashboard/bench_measure.py` executa os perfis pelo painel e **aciona o motor**;
 `dashboard/analyze_bench.py` apenas analisa os arquivos.
+
+
+## Campanha de identificacao com cinco repeticoes
+
+A auditoria, dados novos e modelos MATLAB estao organizados na campanha
+`dados/identificacao/campanha_20261114_auditoria`. Foram executadas cinco
+repeticoes validas por perfil automatico, com duas tentativas adicionais
+preservadas em quarentena. Nao houve upload nem teste de rotor bloqueado.
+
+- [Tabela de parametros e repetibilidade](docs/modelagem/parametros_identificados.md).
+- [Auditoria dos sinais, fontes e firmware embarcado](docs/modelagem/auditoria_instrumentacao.md).
+- [Protocolo e cobertura dos experimentos](docs/modelagem/protocolo_experimental.md).
+- [Calibracao/ruido e suas limitacoes](docs/modelagem/relatorio_calibracao.md).
+- [Validacao e modelos MATLAB](docs/modelagem/relatorio_validacao.md).
+- [Limites da identificacao fisica](docs/modelagem/limitacoes_identificabilidade.md).
+
+Os ICs entre cinco repeticoes nao representam incerteza metrologica total.
+Parametros fisicos nao confirmados continuam NaN no projeto MATLAB.

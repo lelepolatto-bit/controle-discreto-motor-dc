@@ -1,0 +1,10 @@
+{
+  "tipo": "declaracoes_historicas; nao repeticoes manuais novas",
+  "instrumento_modelo": null,
+  "data_hora_medicoes": null,
+  "Ra_medida_ohm": 1.35,
+  "R_pontas_aproximada_ohm": 0.1,
+  "Va_historica_PWM255_v": 10.3,
+  "simultaneidade_automatica_tensao_corrente_velocidade": false,
+  "nota": "Marcador manual no ensaio antigo nao equivale a canal Va sincronizado; nao extrapolar a outros PWM."
+}
