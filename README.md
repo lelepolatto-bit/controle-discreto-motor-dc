@@ -7,7 +7,7 @@ de comunicacao mantidos. Veja a [correcao de PWM e sentido](docs/CORRECAO_PWM_E_
 
 Para reconstruir o projeto do zero em C puro e Python, consulte o
 [guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md). Ele inclui
-explicacoes por etapa, os 28 arquivos essenciais completos e comandos de
+explicacoes por etapa, os arquivos essenciais completos e comandos de
 verificacao testados a partir do proprio Markdown.
 
 Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
@@ -162,7 +162,8 @@ Não há corte por sobrecorrente implementado; PWM não limita corrente.
 4. `firmware/src/motor.c` e `sensors.c`: configuracao dos pinos e perifericos.
 5. `firmware/src/timebase.c` e `uart.c`: relogio e buffers da serial.
 6. `dashboard/protocol.py`: validacao e conversoes para graus, RPM e amperes.
-7. `dashboard/app.py`: montagem da tela, conexao, recepcao e envio periodico.
+7. `dashboard/app.py`: conexao, recepcao, comandos e encaminhamento das amostras.
+8. `dashboard/dashboard_ui.py`: montagem da tela e ligacao dos botoes.
 
 Os comentarios estao em portugues. Os nomes das variaveis indicam sua funcao e,
 quando necessario, a unidade: por exemplo, `elapsed_ms` e
@@ -199,7 +200,7 @@ Na raiz do projeto:
 python3 -m unittest discover -s tests -v
 gcc -std=c11 -Wall -Wextra -Werror -I firmware/include tests/test_control.c firmware/src/control.c firmware/src/command.c -o /tmp/motor_simples_tests
 /tmp/motor_simples_tests
-python3 -m py_compile dashboard/app.py dashboard/protocol.py
+python3 -m py_compile dashboard/app.py dashboard/dashboard_ui.py dashboard/protocol.py
 ```
 
 Testes cobrem comandos válidos/inválidos, PWM imediato, timeout e sua renovação,
@@ -389,14 +390,24 @@ o app depois da atualizacao. Os relatorios anteriores preservam as configuracoes
 historicas dos ensaios; o estado atual e o descrito no inicio deste README.
 
 
-## Estimar Ke e Kt pelo painel
+## Organizacao do painel Python
 
-O botao **Ensaio Ke / Kt** coleta um patamar ja estabilizado, grava CSV a 100 Hz,
-recebe a tensao terminal lida no multimetro e calcula Ke/Kt usando Ra informado
-e reducao. A duracao padrao e 20 s; ao concluir, o painel para o motor.
-Veja o [ensaio real e o procedimento](docs/modelagem/ENSAIO_KE_KT_APP.md).
-Va e uma leitura manual, Kt e uma estimativa ideal em SI, e Ra continua sujeito
-a verificacao. A janela nao identifica La, inercia ou atrito.
+O painel mantem conexao serial, PWM manual, corrente/angulo/RPM, calibracao,
+gravacao CSV e grafico ao vivo. O botao e a integracao do ensaio Ke/Kt foram
+removidos. Dados e scripts de pesquisa anteriores continuam preservados.
+
+- `app.py`: uma classe `Dashboard`, com estado, callbacks e ciclo `poll()`.
+- `dashboard_ui.py`: funcoes comuns que montam cada secao da tela.
+- `protocol.py`: interpreta as linhas e calcula as unidades fisicas.
+- `csv_recorder.py` e `live_plot.py`: gravacao e visualizacao das amostras.
+
+Para entender o fluxo, leia `__init__`, `toggle_connection`, `poll`,
+`process_telemetry_line` e `save_measurement`, nessa ordem. O layout visual
+continua o mesmo, com a opcao de ensaio retirada. A abertura continua sendo
+`python3 dashboard/app.py`; nao ha threads nem novas dependencias.
+
+O [relatorio historico de Ke/Kt](docs/modelagem/ENSAIO_KE_KT_APP.md) permanece
+como registro do experimento anterior, sem representar uma funcao do painel atual.
 
 
 ## Medicoes da bancada e modelo local validado
