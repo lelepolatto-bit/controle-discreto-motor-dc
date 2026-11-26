@@ -42,14 +42,14 @@ class Dashboard(tk.Tk):
         self.latest_measurement = None
         self.status = tk.StringVar(value='Selecione a porta e conecte.')
         self.pwm = tk.IntVar(value=0)
-        measurement_names = ('current', 'angle', 'rpm', 'adc', 'applied')
+        measurement_names = ('current', 'angle', 'rpm', 'encoder', 'adc', 'applied')
         self.values = {
             name: tk.StringVar(value='—') for name in measurement_names
         }
         self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
         self.connection_state = tk.StringVar(value='DESCONECTADO')
         self.recording_status = tk.StringVar(value='Gravação parada · intervalo de 0,1 s')
-        self.current_note = tk.StringVar(value='Preencha a calibração abaixo')
+        self.current_note = tk.StringVar(value='Calibração inicial: zero 2,510 V · sensor de 20 A')
         self.build_ui()
         self.pwm.trace_add('write', self.update_pwm_description)
         self.refresh_ports()
@@ -105,7 +105,8 @@ class Dashboard(tk.Tk):
         measurements = (
             ('current', 'Corrente', 'A'),
             ('angle', 'Ângulo', '°'),
-            ('rpm', 'Velocidade', 'RPM'),
+            ('rpm', 'Velocidade (RPM)', 'RPM'),
+            ('encoder', 'Contagem do encoder', ''),
             ('applied', 'PWM aplicado', ''),
             ('adc', 'Entrada do sensor', ''),
         )
@@ -149,8 +150,8 @@ class Dashboard(tk.Tk):
         self.calibration_entries = []
         fields = (
             ('vref', 'Referência ADC (V)', '5.0'),
-            ('zero', 'Zero (V)', ''),
-            ('sensitivity', 'Sensibilidade (V/A)', ''),
+            ('zero', 'Zero (V)', '2.510'),
+            ('sensitivity', 'Sensibilidade (V/A)', '0.100'),
         )
         for column, (key, label, default) in enumerate(fields):
             section.columnconfigure(column, weight=1, uniform='calibration')
@@ -377,11 +378,12 @@ class Dashboard(tk.Tk):
         self.connect_button.configure(text='Conectar')
         for var in self.values.values():
             var.set('—')
-        self.current_note.set('Preencha a calibração abaixo')
+        self.current_note.set('Calibração preservada nos campos acima')
         self.status.set(message)
 
     def measurements(self, data):
         """Atualiza os indicadores; corrente depende da calibracao preenchida."""
+        self.values['encoder'].set(str(data['enc']))
         self.values['angle'].set(f'{data["angle"]:.2f}')
         self.values['rpm'].set(f'{data["rpm"]:.2f}')
         self.values['applied'].set(

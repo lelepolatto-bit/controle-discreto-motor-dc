@@ -48,7 +48,7 @@ def validate_measurement(measurement):
 
 
 def current_amperes(adc, vref, zero, sensitivity):
-    """I = (tensao medida - tensao sem corrente) / sensibilidade em V/A."""
+    """Converte para amperes e limita resultados negativos a zero."""
     calibration_is_finite = all(
         math.isfinite(value) for value in (vref, zero, sensitivity)
     )
@@ -57,4 +57,4 @@ def current_amperes(adc, vref, zero, sensitivity):
 
     sensor_voltage = adc * vref / ADC_MAX
     voltage_above_zero = sensor_voltage - zero
-    return voltage_above_zero / sensitivity
+    return max(0.0, voltage_above_zero / sensitivity)

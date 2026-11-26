@@ -4,7 +4,7 @@ Para reconstruir o projeto por etapas, consulte o [guia para refazer manualmente
 
 Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
 Tkinter. O painel envia PWM direto de 0 a 255. **Sem PID, rampa ou controle de
-RPM.** Direção fixa: IN1 alto e IN2 baixo durante acionamento.
+RPM.** Direção fixa: RPWM recebe PWM e LPWM fica baixo durante o acionamento.
 
 A implementação anterior está preservada em `versao_anterior/`, incluindo
 firmware, painel, documentação e testes. Os arquivos ativos usam um protocolo
@@ -12,21 +12,21 @@ novo e devem ser usados juntos; o painel simples exige o firmware simples.
 
 ## Pinos preservados
 
-As macros de pinagem estao em `firmware/include/pins.h`: `L298N_ENA_*`,
-`L298N_IN1_*`, `L298N_IN2_*`, `ENCODER_*` e `CURRENT_SENSOR_*`.
+As macros de pinagem estao em `firmware/include/pins.h`: `BTS7960_*`, `ENCODER_*` e `CURRENT_SENSOR_*`.
 `motor.c` e `sensors.c` usam essas definicoes para configurar e acessar os pinos.
-ENA permanece em D5 (Timer0 / OC0B), e o encoder em D2/D3 (INT0/INT1).
+RPWM usa D5 (Timer0 / OC0B), e o encoder em D2/D3 (INT0/INT1).
 Mudar esses pinos exige adaptar tambem os perifericos correspondentes.
 
 
 | Função | Nano | AVR |
 |---|---|---|
-| PWM / ENA do driver | D5 | PD5 / OC0B |
-| IN1 do driver | D8 | PB0 |
-| IN2 do driver | D9 | PB1 |
+| RPWM do BTS7960 | D5 | PD5 / OC0B |
+| LPWM do BTS7960 | D6 | PD6 |
+| R_EN do BTS7960 | D8 | PB0 |
+| L_EN do BTS7960 | D9 | PB1 |
 | LED L (conexão) | D13 | PB5 |
-| Encoder A | D2 | PD2 / INT0 |
-| Encoder B | D3 | PD3 / INT1 |
+| Encoder A (branco) | D2 | PD2 / INT0 |
+| Encoder B (verde) | D3 | PD3 / INT1 |
 | Saída analógica do sensor de corrente | A0 | PC0 / ADC0 |
 
 PWM de aproximadamente 977 Hz no Timer0. Timer1 fornece o relógio de 1 ms e
@@ -69,7 +69,7 @@ painel também solicita parada. Abrir ou reconectar nunca inicia o motor.
 O painel repete o comando a cada 200 ms. Se a telemetria ficar ausente por 1 s,
 solicita parada e exige novo clique em Iniciar. Se o programa fechar abruptamente
 ou o USB cair, o timeout do firmware zera PWM em até 1 s após o último comando.
-Ao parar, PWM, IN1 e IN2 ficam baixos; isso não garante parada mecânica imediata.
+Ao parar, RPWM, LPWM e os dois enables ficam baixos; isso não garante parada mecânica imediata.
 
 ## LED L: estado da conexao
 
@@ -122,7 +122,8 @@ mostra ADC e tensão; para exibir ampères, preencha:
 - **Sensibilidade (V/A):** `0.100` para a variante ACS712-20A a 5 V nominal,
   ou valor obtido por calibração.
 
-Conversão: `I = (ADC × Vref / 1023 − Zero) / Sensibilidade`.
+Conversão: `I = max(0, (ADC × Vref / 1023 − Zero) / Sensibilidade)`.
+Valores negativos são limitados a zero no painel, gráfico ao vivo e novos CSVs.
 O usuário confirmou a marcação de 20 A. Para ACS712-20A, a sensibilidade nominal
 é 100 mV/A, ou `0.100` V/A; sem corrente, OUT fica nominalmente perto de 2,5 V
 com alimentação de 5 V. Use o zero realmente medido. Fonte:
@@ -131,7 +132,7 @@ O sensor mede corrente e a representa como tensão em OUT; o app converte essa
 tensão para ampères na linha **Corrente**. Sem os parâmetros válidos, a corrente
 em ampères fica pendente. Para calibração com
 corrente conhecida: `Sensibilidade = (Vmedido − Vzero) / Iconhecida`.
-Os campos de calibração precisam ser preenchidos novamente ao abrir o painel.
+O painel inicia com Vref de 5,0 V, zero de 2,510 V medido sem corrente e sensibilidade nominal de 0,100 V/A para o sensor de 20 A. Os campos continuam editáveis; alterações manuais não são persistidas ao fechar.
 
 A ligação informada é VCC em 5 V, GND comum ao Nano e OUT em A0. Os bornes de
 corrente foram inseridos em série no fio entre a ponte H e o motor. OUT é o
