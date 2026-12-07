@@ -1,0 +1,8 @@
+.pio/
+.venv/
+__pycache__/
+*.pyc
+dados/*
+!dados/.gitkeep
+compile_commands.json
+.vscode/

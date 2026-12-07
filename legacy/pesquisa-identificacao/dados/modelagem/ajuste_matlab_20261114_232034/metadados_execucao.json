@@ -1,0 +1,33 @@
+{
+  "git_base": "c859d74564a80aea5b01feac257239cb7a9613a6",
+  "raw_anteriores_verificados_sem_alteracao": 115,
+  "motor_acionado": false,
+  "firmware_alterado": false,
+  "reproducao_exata_parametros_cv_metricas": true,
+  "conferencia_python_tolerancia": 1e-08,
+  "avaliacoes_triagem_e_final": 19405,
+  "nota_avaliacoes": "Adicionalmente 20 ajustes de CV; suas avaliacoes nao foram somadas neste contador.",
+  "fontes": {
+    "modelo_eletromecanico.m": "2278099f80d8de9901a60ac0173a24ea770b90cfe7713566d7f1437a1021dcb8",
+    "importar_dados.m": "2cc01fc07cf43cf43a37c1beaec7e43a0a2ef708c57dad3c79eee0788675565d",
+    "parametros.m": "233979c759381d002302f6e25e0c58cb4d7069c83d3d33391bd8b8266cf00b7d",
+    "validar_planta.m": "382e7c215ed1b0e82abc67c2bafdd6a44e51cb051121a89f9de1ab13b4ddef59",
+    "ajustar_motor_bancada.m": "3ea50c203af32fd51b16a6d7a54aadd901b6784dcf1d979eaa72a7004d6fdfac",
+    "comparar_modelos.m": "ec3ce3e5b8956510272ad2eb7b868377813fb832bf22270e3134f921fd02d825",
+    "testar_ajuste_motor.m": "62880884fe4334e7203fefe8cb8ad603261f4b05becc4a6132befb1d5f183b11",
+    "identificar_planta.m": "f93f76150f9498bf7984869b150778eeb7f0999c64a53fbbb0da4820370f869c",
+    "prever_motor_ajustado.m": "4dbd441ac518a5efa3c87b9a4a90ae58e4dc6dd55623e46dfd0b39247f7ed90b"
+  },
+  "entradas": {
+    "E06_E08_E10_rep01.csv": "78dcf51b41934e612aa266c7c5ce7be2658c33684ec09dbaac90ee06b193ec73",
+    "E06_E08_E10_rep02.csv": "b8d7a71fb3729ecd59d366183b3920ab7f07828cc540c1bb8c3c2b973719af86",
+    "E06_E08_E10_rep03.csv": "8593975047ff727dcfe5ece76eecaf7a655ca0b11c9a0e6acdd80c4342eb8848",
+    "E06_E08_E10_rep04.csv": "ff541bef5c83e4998a24c3f0d1192fc2a7f89b5af4df48ac2038440f5518fd5f",
+    "E06_E08_E10_rep06.csv": "36ced825b3d777563c6e9c553d19bd4f47875546d90fcd767610a73b154671a6",
+    "E09_rep01.csv": "c84074ee662dd0fd0452f1103e406ef888ef214279d41570eafaae815d5fc567",
+    "E09_rep03.csv": "af81fe57218fcf75f3654a486b288f20c99b38a219b3d7f257b6e5b3b43a410f",
+    "E09_rep04.csv": "69b13452286f72383f005136cde973c103214827ab4cd1fc747e0b4d5565e92f",
+    "E09_rep05.csv": "b26b2d244848c9157064383503a6c48fa106736a889e90b8246bd7abe1887ead",
+    "E09_rep06.csv": "265d068c0a13993bab14ac9ce75f0a38df1ac5f96759128de1bfe66e9f2e61be"
+  }
+}

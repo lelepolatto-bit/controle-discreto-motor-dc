@@ -1,0 +1,49 @@
+{
+  "status": "concluido",
+  "motivo": null,
+  "csv": "ensaio_app_20261114_202140.csv",
+  "sha256": "f33b5a87ac83e033ecdf298661e3425396c47a118aa564131a0127acc96ad4ae",
+  "pwm": 255,
+  "amostras": 2001,
+  "ra_ohm_informado": 1.35,
+  "reducao_informada": 6.0,
+  "calibracao": {
+    "vref_v": 5.0,
+    "zero_v": 2.4913326816552623,
+    "sensibilidade_v_por_a": 0.1
+  },
+  "va_v_manual": 10.3,
+  "leituras_multimetro_durante_coleta": [
+    {
+      "tempo_s": 18.61,
+      "va_v": 10.3
+    }
+  ],
+  "hipoteses": [
+    "Va manual considerado constante no intervalo.",
+    "Ra informado pelo operador, sem verificacao automatica.",
+    "Modelo ideal de ima permanente; queda de escovas nao separada.",
+    "Encoder no eixo de saida; Kt estimado por igualdade SI com Ke."
+  ],
+  "duracao_real_s": 20.0,
+  "corrente_media_a": 1.4743835315968588,
+  "corrente_desvio_a": 0.14312918245282863,
+  "rpm_saida_media": 287.1168582375479,
+  "rpm_saida_desvio": 9.8906546699141,
+  "maior_intervalo_s": 0.010000000000001563,
+  "omega_motor_rad_s": 180.40084251217252,
+  "fem_estimada_v": 8.30958223234424,
+  "ke_v_s_por_rad": 0.046061770647127395,
+  "kt_estimado_nm_por_a": 0.046061770647127395,
+  "variacao_rpm_entre_quartos": -2.3916666666666515,
+  "aviso": "Estimativa preliminar. Confira estabilidade, Ra e calibracao; a tensao e manual e nao uma amostra sincronizada do Arduino.",
+  "verificacao_zero_antes_do_ensaio": {
+    "adc_medio": 509.7266666666667,
+    "adc_min": 509,
+    "adc_max": 510,
+    "amostras": 150,
+    "vref_nominal_v": 5.0,
+    "sensibilidade_nominal_v_a": 0.1
+  },
+  "execucao": "app.py real, sem simulacao; 5s de estabilizacao antes da janela de 20s"
+}

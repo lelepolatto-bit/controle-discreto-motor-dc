@@ -1,0 +1,50 @@
+[Warning: Unable to locate a personal folder for $documents/MATLAB.] 
+[Warning: Initializing MATLAB Graphics failed.
+This indicates a potentially serious problem in your MATLAB setup, which should
+be resolved as soon as possible.  Error detected was:
+MATLAB:hg:set_chck:DimensionsOutsideRange
+Width and height must be greater than or equal to 0] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('hgrc', '/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/core/hg/hgrc.m', 212)" style="font-weight:bold">hgrc</a> (<a href="matlab: opentoline('/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/core/hg/hgrc.m',212,0)">line 212</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('matlab.graphics.internal.initialize', '/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/graphics/+matlab/+graphics/+internal/initialize.m', 15)" style="font-weight:bold">matlab.graphics.internal.initialize</a> (<a href="matlab: opentoline('/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/graphics/+matlab/+graphics/+internal/initialize.m',15,0)">line 15</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('validar_planta', '/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/validar_planta.m', 35)" style="font-weight:bold">validar_planta</a> (<a href="matlab: opentoline('/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/validar_planta.m',35,0)">line 35</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('verificar_campanha_matlab', '/tmp/verificar_campanha_matlab.m', 8)" style="font-weight:bold">verificar_campanha_matlab</a> (<a href="matlab: opentoline('/tmp/verificar_campanha_matlab.m',8,0)">line 8</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run', '/usr/local/MATLAB/R2026a/toolbox/matlab/lang/run.m', 100)" style="font-weight:bold">run</a> (<a href="matlab: opentoline('/usr/local/MATLAB/R2026a/toolbox/matlab/lang/run.m',100,0)">line 100</a>)] 
+
+[Warning: Graphics acceleration hardware is unavailable. Graphics quality and
+performance might be diminished. See <a
+href="https://www.mathworks.com/support/requirements/matlab-system-requirements.html">MATLAB
+System Requirements</a>.] 
+    Repeticao    RMSE_RPM    FIT_percent    ErroMedio_RPM
+    _________    ________    ___________    _____________
+
+        1         6.5619       68.225          -2.6658   
+        2         8.3518       60.546          -5.4423   
+        3         11.259       43.499          -9.1002   
+        4         9.6286       53.551          -7.3737   
+        5         6.7574       68.115          -3.1182   
+
+    Candidato    Repeticao    Atraso_s    RMSE_RPM    FIT_percent
+    _________    _________    ________    ________    ___________
+
+        1            1             0       6.5619       68.225   
+        1            2             0       8.3518       60.546   
+        1            3             0       11.259       43.499   
+        1            4             0       9.6286       53.551   
+        1            5             0       6.7574       68.115   
+        2            1          0.01       6.5709       68.182   
+        2            2          0.01       8.3335       60.632   
+        2            3          0.01       11.258       43.507   
+        2            4          0.01       9.6299       53.544   
+        2            5          0.01       6.7526       68.137   
+        3            1          0.02       6.5908       68.085   
+        3            2          0.02        8.329       60.653   
+        3            3          0.02       11.263       43.479   
+        3            4          0.02        9.638       53.505   
+        3            5          0.02       6.7569       68.117   
+        4            1          0.03       6.6165       67.961   
+        4            2          0.03       8.3369       60.616   
+        4            3          0.03       11.276       43.414   
+        4            4          0.03       9.6526       53.435   
+        4            5          0.03       6.7729       68.041   
+
+VERIFICACAO MATLAB CONCLUIDA.

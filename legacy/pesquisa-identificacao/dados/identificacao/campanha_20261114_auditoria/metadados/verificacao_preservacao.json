@@ -1,0 +1,11 @@
+{
+  "arquivos_anteriores_verificados": 115,
+  "arquivos_anteriores_modificados": [],
+  "matlab": "R2026a Update5; cinco metricas coincidem com Python ate1e-7; teste algebrico sintetico separado",
+  "firmware_upload_realizado": false,
+  "protecao_firmware_alterada": false,
+  "arquivos_em_quarentena": [
+    "E06_E08_E10_rep05.csv",
+    "E09_rep02.csv"
+  ]
+}

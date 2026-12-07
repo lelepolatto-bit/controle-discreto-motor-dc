@@ -1,0 +1,60 @@
+{
+  "inicio_utc": "2026-11-14T18:28:33.039762+00:00",
+  "git_commit": "473913c8cda267dcf2acb1920f92b7399f9d84ed",
+  "firmware_sha256": "341d5b3f096b8f0628fe101b30c3dc542307cbe4f115699b67b51cfcea79d336",
+  "firmware_env": "nano_pesquisa",
+  "porta": "/dev/ttyUSB0",
+  "baud": 115200,
+  "fonte_motor_v_informada": 12,
+  "fonte_limite_corrente_a": null,
+  "encoder_posicao": "saida",
+  "encoder_cpr": 1440,
+  "reducao": 6,
+  "carga": "disco PLA; massa/raio nao medidos",
+  "resistencia_armadura_ohm": null,
+  "vref_nominal_v": 5.0,
+  "sensibilidade_nominal_v_a": 0.1,
+  "calibracao_verificada_com_referencia": false,
+  "max_pwm": 80,
+  "corte_corrente_nominal_a": 0.85,
+  "corte_rpm_motor": 1500,
+  "sequencia": [
+    [
+      0,
+      2.0
+    ]
+  ],
+  "eventos": [
+    {
+      "comando": "STOP",
+      "pc_s": null,
+      "ultimo_t_arduino_ms": null
+    },
+    {
+      "comando": "STOP",
+      "pc_s": 9.386999954585917e-05,
+      "ultimo_t_arduino_ms": 3010
+    },
+    {
+      "comando": "DISCONNECT",
+      "pc_s": 2.004986015999748,
+      "ultimo_t_arduino_ms": 5010
+    }
+  ],
+  "status": "concluido",
+  "zero_adc": 513.0099502487562,
+  "zero_tensao_v": 2.5073800109909885,
+  "zero_adc_desvio_padrao": 0.19975108888924187,
+  "zero_amostras": 201,
+  "fim_utc": "2026-11-14T18:28:38.603603+00:00",
+  "amostras": 200,
+  "dt_ms_min_max": [
+    10,
+    10
+  ],
+  "corrente_nominal_a_min_max": [
+    -0.049362182246150965,
+    0.04838952840878541
+  ],
+  "csv_sha256": "f1b1077f6873a8751812836a34b10ab2af67e0d89788852961c8d517478130b7"
+}

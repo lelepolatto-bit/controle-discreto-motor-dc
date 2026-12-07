@@ -1,0 +1,1957 @@
+{
+  "incerteza_tipo_B": "Nao quantificada: multimetro, ganho ACS712, AVcc e torque de referencia indisponiveis.",
+  "arquivos": {
+    "E06_E08_E10_rep01.csv": {
+      "sha256": "78dcf51b41934e612aa266c7c5ce7be2658c33684ec09dbaac90ee06b193ec73",
+      "amostras": 7014,
+      "duracao_s": 70.13,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E09_rep01.csv": {
+      "sha256": "c84074ee662dd0fd0452f1103e406ef888ef214279d41570eafaae815d5fc567",
+      "amostras": 4008,
+      "duracao_s": 40.07,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E07_rep01.csv": {
+      "sha256": "f18eccacb5f3c5cb787fba402769efcdf1acddcc211efc736e74a931ad5153d2",
+      "amostras": 2566,
+      "duracao_s": 25.65,
+      "maior_intervalo_s": 0.010000000000001563,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E06_E08_E10_rep02.csv": {
+      "sha256": "b8d7a71fb3729ecd59d366183b3920ab7f07828cc540c1bb8c3c2b973719af86",
+      "amostras": 7020,
+      "duracao_s": 70.19,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E09_rep02.csv": {
+      "sha256": "dcc9152151578bdfef90bfea6ae051076249928c42faa70f1fd5cc9354cd3beb",
+      "amostras": 4018,
+      "duracao_s": 40.17,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E07_rep02.csv": {
+      "sha256": "db9d36258ca8fada2b9b09b80cf0b4175fc18e3d9a7815415c919d74c35203fa",
+      "amostras": 2573,
+      "duracao_s": 25.72,
+      "maior_intervalo_s": 0.010000000000001563,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E06_E08_E10_rep03.csv": {
+      "sha256": "8593975047ff727dcfe5ece76eecaf7a655ca0b11c9a0e6acdd80c4342eb8848",
+      "amostras": 7022,
+      "duracao_s": 70.21,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E09_rep03.csv": {
+      "sha256": "af81fe57218fcf75f3654a486b288f20c99b38a219b3d7f257b6e5b3b43a410f",
+      "amostras": 4013,
+      "duracao_s": 40.12,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E07_rep03.csv": {
+      "sha256": "eff4fabe62f4c79d8d20ea8c3bee3dba9aa4cb9bc69319f10310caded7796ffa",
+      "amostras": 2567,
+      "duracao_s": 25.66,
+      "maior_intervalo_s": 0.010000000000001563,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E06_E08_E10_rep04.csv": {
+      "sha256": "ff541bef5c83e4998a24c3f0d1192fc2a7f89b5af4df48ac2038440f5518fd5f",
+      "amostras": 7015,
+      "duracao_s": 70.14,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E09_rep04.csv": {
+      "sha256": "69b13452286f72383f005136cde973c103214827ab4cd1fc747e0b4d5565e92f",
+      "amostras": 4009,
+      "duracao_s": 40.08,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E07_rep04.csv": {
+      "sha256": "cecac2c4a37439e50c027ee664e1d726888eab538b4cd5c3c614428d652da080",
+      "amostras": 2571,
+      "duracao_s": 25.7,
+      "maior_intervalo_s": 0.010000000000001563,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E06_E08_E10_rep05.csv": {
+      "sha256": "0d212f8a953df2ccecbead72737be999da3fc6cf63685b2a3d5ea10e65fae3ab",
+      "amostras": 7015,
+      "duracao_s": 70.14,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E09_rep05.csv": {
+      "sha256": "b26b2d244848c9157064383503a6c48fa106736a889e90b8246bd7abe1887ead",
+      "amostras": 4009,
+      "duracao_s": 40.08,
+      "maior_intervalo_s": 0.010000000000005116,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    },
+    "E07_rep05.csv": {
+      "sha256": "a0c6018e4d75920b290efc2b2e494ef2d694169e551413feded066656dd06776",
+      "amostras": 2587,
+      "duracao_s": 25.86,
+      "maior_intervalo_s": 0.010000000000001563,
+      "pwm_final": 0.0,
+      "rpm_final": 0.0,
+      "zero_final_verificado": true
+    }
+  },
+  "E01": [
+    {
+      "arquivo": "dados/identificacao/campanha_20261114_auditoria/brutos/E01_rep01.csv",
+      "amostras": 3001,
+      "duracao_s": 30.0,
+      "adc_media": 505.19360213262246,
+      "adc_mediana": 505.0,
+      "adc_desvio": 0.39518652176170826,
+      "adc_amplitude": 1.0,
+      "adc_tendencia_contagens_s": -0.0006494837051898144,
+      "adc_autocorrelacao": {
+        "1": -0.018187199871355864,
+        "2": -0.02467295627031212,
+        "5": -0.04802462878142497,
+        "10": 0.04007331282256673,
+        "50": -0.06619681371268196,
+        "100": -0.011176779906784558
+      },
+      "encoder_amplitude_contagens": 1,
+      "rpm_media": 0.0,
+      "rpm_variancia": 0.011574075925926,
+      "variancia_corrente_indicada_a2": 0.0003730722870128973,
+      "calibracao_ganho": "nominal, sem referencia independente; variancia nao representa todo ruido com PWM"
+    },
+    {
+      "arquivo": "dados/identificacao/campanha_20261114_auditoria/brutos/E01_rep02.csv",
+      "amostras": 3001,
+      "duracao_s": 30.0,
+      "adc_media": 505.18293902032656,
+      "adc_mediana": 505.0,
+      "adc_desvio": 0.3866809528283491,
+      "adc_amplitude": 1.0,
+      "adc_tendencia_contagens_s": -0.0022831385761423574,
+      "adc_autocorrelacao": {
+        "1": -0.0010411719984916394,
+        "2": -0.03902011077655184,
+        "5": -0.02771344356117061,
+        "10": 0.09164944856302278,
+        "50": -0.04379557571518469,
+        "100": 0.0327920326599003
+      },
+      "encoder_amplitude_contagens": 0,
+      "rpm_media": 0.0,
+      "rpm_variancia": 0.0,
+      "variancia_corrente_indicada_a2": 0.0003571858956613972,
+      "calibracao_ganho": "nominal, sem referencia independente; variancia nao representa todo ruido com PWM"
+    },
+    {
+      "arquivo": "dados/identificacao/campanha_20261114_auditoria/brutos/E01_rep03.csv",
+      "amostras": 3001,
+      "duracao_s": 30.0,
+      "adc_media": 505.1242919026991,
+      "adc_mediana": 505.0,
+      "adc_desvio": 0.3319834937127827,
+      "adc_amplitude": 2.0,
+      "adc_tendencia_contagens_s": 0.00014709731452237855,
+      "adc_autocorrelacao": {
+        "1": -0.016261187190671572,
+        "2": -0.03748182036401539,
+        "5": -0.02215040794769231,
+        "10": 0.0754729921958954,
+        "50": -0.05817761956499668,
+        "100": 0.025462232124742763
+      },
+      "encoder_amplitude_contagens": 0,
+      "rpm_media": 0.0,
+      "rpm_variancia": 0.0,
+      "variancia_corrente_indicada_a2": 0.0002632823364134031,
+      "calibracao_ganho": "nominal, sem referencia independente; variancia nao representa todo ruido com PWM"
+    },
+    {
+      "arquivo": "dados/identificacao/campanha_20261114_auditoria/brutos/E01_rep04.csv",
+      "amostras": 3001,
+      "duracao_s": 30.0,
+      "adc_media": 505.13262245918025,
+      "adc_mediana": 505.0,
+      "adc_desvio": 0.339222769109156,
+      "adc_amplitude": 1.0,
+      "adc_tendencia_contagens_s": 0.000958507945797416,
+      "adc_autocorrelacao": {
+        "1": -0.008115133700786667,
+        "2": -0.04582794789016563,
+        "5": -0.04598821668001034,
+        "10": 0.015409518963544998,
+        "50": -0.04887079038127331,
+        "100": 0.03139424586897665
+      },
+      "encoder_amplitude_contagens": 0,
+      "rpm_media": 0.0,
+      "rpm_variancia": 0.0,
+      "variancia_corrente_indicada_a2": 0.00027488986707987036,
+      "calibracao_ganho": "nominal, sem referencia independente; variancia nao representa todo ruido com PWM"
+    },
+    {
+      "arquivo": "dados/identificacao/campanha_20261114_auditoria/brutos/E01_rep05.csv",
+      "amostras": 3001,
+      "duracao_s": 30.0,
+      "adc_media": 505.15661446184606,
+      "adc_mediana": 505.0,
+      "adc_desvio": 0.36532688692564813,
+      "adc_amplitude": 2.0,
+      "adc_tendencia_contagens_s": 0.0004146519227132927,
+      "adc_autocorrelacao": {
+        "1": -0.014070435434184334,
+        "2": -0.028753024113382823,
+        "5": -0.018564179171949493,
+        "10": 0.04621104747149023,
+        "50": -0.019138984902825545,
+        "100": 0.004039819235640288
+      },
+      "encoder_amplitude_contagens": 0,
+      "rpm_media": 0.0,
+      "rpm_variancia": 0.0,
+      "variancia_corrente_indicada_a2": 0.00031882473947400085,
+      "calibracao_ganho": "nominal, sem referencia independente; variancia nao representa todo ruido com PWM"
+    }
+  ],
+  "patamares_por_repeticao": [
+    [
+      {
+        "pwm": 64.0,
+        "inicio_s": 5.02,
+        "rpm": 106.52985075373132,
+        "current": 0.5028521592039801
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 10.04,
+        "rpm": 134.51787192269327,
+        "current": 0.6246757930174563
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 15.05,
+        "rpm": 155.95238097493734,
+        "current": 0.7319790776942355
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 20.04,
+        "rpm": 131.6458333775,
+        "current": 0.6272402575
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 25.04,
+        "rpm": 100.54933662686568,
+        "current": 0.5125787139303483
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 35.06,
+        "rpm": 100.70656688279303,
+        "current": 0.5141259251870324
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 40.07,
+        "rpm": 131.46766170149255,
+        "current": 0.6280816019900497
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 50.09,
+        "rpm": 100.9351621022444,
+        "current": 0.5116882194513716
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 55.1,
+        "rpm": 131.21890547014925,
+        "current": 0.6238262388059701
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 60.12,
+        "rpm": 154.63192724813896,
+        "current": 0.7337095086848635
+      }
+    ],
+    [
+      {
+        "pwm": 64.0,
+        "inicio_s": 5.04,
+        "rpm": 101.10903814179105,
+        "current": 0.5199808507462687
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 10.06,
+        "rpm": 130.7524875845771,
+        "current": 0.6314710995024876
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 15.08,
+        "rpm": 154.05236908478804,
+        "current": 0.7388543017456359
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 20.09,
+        "rpm": 131.39027432668328,
+        "current": 0.6284264089775562
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 25.1,
+        "rpm": 100.6026600498753,
+        "current": 0.517511349127182
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 35.13,
+        "rpm": 100.18703243142146,
+        "current": 0.5134891147132169
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 40.14,
+        "rpm": 130.5451906915423,
+        "current": 0.6277020746268657
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 50.17,
+        "rpm": 100.15586039650873,
+        "current": 0.5122702693266832
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 55.18,
+        "rpm": 130.63541664000002,
+        "current": 0.624999895
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 60.18,
+        "rpm": 155.2522746153846,
+        "current": 0.7304333573200993
+      }
+    ],
+    [
+      {
+        "pwm": 64.0,
+        "inicio_s": 5.02,
+        "rpm": 101.84036394044665,
+        "current": 0.515040064516129
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 10.05,
+        "rpm": 132.062499985,
+        "current": 0.6303762625
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 15.05,
+        "rpm": 153.71986701995013,
+        "current": 0.7362947231920199
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 20.06,
+        "rpm": 130.2472984264339,
+        "current": 0.6300109102244389
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 25.07,
+        "rpm": 99.8548922363184,
+        "current": 0.5145097089552239
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 35.1,
+        "rpm": 99.70978442288556,
+        "current": 0.5186434626865671
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 40.12,
+        "rpm": 129.92518703241896,
+        "current": 0.6297671371571072
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 50.16,
+        "rpm": 99.30555557711442,
+        "current": 0.516698144278607
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 55.18,
+        "rpm": 129.04228858208955,
+        "current": 0.6300121144278606
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 60.2,
+        "rpm": 151.81704260651628,
+        "current": 0.7381724862155387
+      }
+    ],
+    [
+      {
+        "pwm": 64.0,
+        "inicio_s": 5.04,
+        "rpm": 99.16044780597015,
+        "current": 0.5170966144278608
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 10.06,
+        "rpm": 127.7916666675,
+        "current": 0.631394645
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 15.06,
+        "rpm": 151.4062500025,
+        "current": 0.73708861
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 20.07,
+        "rpm": 128.53283458104738,
+        "current": 0.6301702917705736
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 25.08,
+        "rpm": 98.17123858104738,
+        "current": 0.5155982144638404
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 35.11,
+        "rpm": 98.35827099501246,
+        "current": 0.5146231371571073
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 40.12,
+        "rpm": 129.5511221945137,
+        "current": 0.6270012967581048
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 50.15,
+        "rpm": 98.3001658358209,
+        "current": 0.5139354776119404
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 55.17,
+        "rpm": 128.46874999750003,
+        "current": 0.6285842875000001
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 60.17,
+        "rpm": 152.3229166925,
+        "current": 0.7326897975
+      }
+    ],
+    [
+      {
+        "pwm": 64.0,
+        "inicio_s": 5.02,
+        "rpm": 99.456975802005,
+        "current": 0.5166606967418546
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 10.01,
+        "rpm": 128.62769485323383,
+        "current": 0.6313058955223879
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 15.03,
+        "rpm": 151.24688278802992,
+        "current": 0.7408839326683293
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 20.04,
+        "rpm": 127.53938640049752,
+        "current": 0.6325217288557213
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 25.06,
+        "rpm": 97.87104623357664,
+        "current": 0.5167545693430657
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 35.08,
+        "rpm": 97.98958334999999,
+        "current": 0.5158439499999999
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 40.08,
+        "rpm": 128.84615386104218,
+        "current": 0.6265723697270471
+      },
+      {
+        "pwm": 64.0,
+        "inicio_s": 50.12,
+        "rpm": 97.99459684039901,
+        "current": 0.5163720124688279
+      },
+      {
+        "pwm": 80.0,
+        "inicio_s": 55.13,
+        "rpm": 129.16666665756824,
+        "current": 0.6302107841191067
+      },
+      {
+        "pwm": 96.0,
+        "inicio_s": 60.16,
+        "rpm": 152.18253967669173,
+        "current": 0.7329882832080201
+      }
+    ]
+  ],
+  "E10": [
+    [
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 30.06,
+        "rpm_inicial_media": 100.33333331999998,
+        "amostras_decaimento": 9,
+        "corrente_abs_max_100ms_a": 0.038775,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 22.594808714262253,
+        "tau_stop_indicativo_s": 0.044257953791340655
+      },
+      {
+        "pwm_previo": 80.0,
+        "tempo_stop_s": 45.09,
+        "rpm_inicial_media": 131.79166668,
+        "amostras_decaimento": 9,
+        "corrente_abs_max_100ms_a": 0.038775,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 20.031931001858442,
+        "tau_stop_indicativo_s": 0.04992029974081011
+      },
+      {
+        "pwm_previo": 96.0,
+        "tempo_stop_s": 65.15,
+        "rpm_inicial_media": 153.87500001,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.038775,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 23.262627373110554,
+        "tau_stop_indicativo_s": 0.042987405676966114
+      }
+    ],
+    [
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 30.11,
+        "rpm_inicial_media": 101.20833334999998,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.043988,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 22.80670480035506,
+        "tau_stop_indicativo_s": 0.04384675509915978
+      },
+      {
+        "pwm_previo": 80.0,
+        "tempo_stop_s": 45.16,
+        "rpm_inicial_media": 129.66666666999998,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.043988,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 19.4094655199581,
+        "tau_stop_indicativo_s": 0.05152125384244783
+      },
+      {
+        "pwm_previo": 96.0,
+        "tempo_stop_s": 65.21,
+        "rpm_inicial_media": 155.37500004,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.043988,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 22.700157099938906,
+        "tau_stop_indicativo_s": 0.044052558561486405
+      }
+    ],
+    [
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 30.09,
+        "rpm_inicial_media": 99.2916667,
+        "amostras_decaimento": 9,
+        "corrente_abs_max_100ms_a": 0.043988,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 21.312755573731554,
+        "tau_stop_indicativo_s": 0.046920258459329504
+      },
+      {
+        "pwm_previo": 80.0,
+        "tempo_stop_s": 45.13,
+        "rpm_inicial_media": 130.16666668,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.043988,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 21.65304478390897,
+        "tau_stop_indicativo_s": 0.04618288143675434
+      },
+      {
+        "pwm_previo": 96.0,
+        "tempo_stop_s": 65.19,
+        "rpm_inicial_media": 150.83333332,
+        "amostras_decaimento": 11,
+        "corrente_abs_max_100ms_a": 0.004888,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 19.390714974744597,
+        "tau_stop_indicativo_s": 0.051571074161135794
+      }
+    ],
+    [
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 30.09,
+        "rpm_inicial_media": 98.99999998999998,
+        "amostras_decaimento": 8,
+        "corrente_abs_max_100ms_a": 0.006191,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 25.46207848176246,
+        "tau_stop_indicativo_s": 0.039274091497136135
+      },
+      {
+        "pwm_previo": 80.0,
+        "tempo_stop_s": 45.13,
+        "rpm_inicial_media": 129.41666669999998,
+        "amostras_decaimento": 10,
+        "corrente_abs_max_100ms_a": 0.042685,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 20.06758737100083,
+        "tau_stop_indicativo_s": 0.04983160065594507
+      },
+      {
+        "pwm_previo": 96.0,
+        "tempo_stop_s": 65.17,
+        "rpm_inicial_media": 152.7916667,
+        "amostras_decaimento": 11,
+        "corrente_abs_max_100ms_a": 0.042685,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 19.881879258918467,
+        "tau_stop_indicativo_s": 0.05029705627808938
+      }
+    ],
+    [
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 27.43,
+        "rpm_inicial_media": 97.41666665999999,
+        "amostras_decaimento": 9,
+        "corrente_abs_max_100ms_a": 0.043337,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 23.50815788503062,
+        "tau_stop_indicativo_s": 0.04253842452865156
+      },
+      {
+        "pwm_previo": 64.0,
+        "tempo_stop_s": 30.08,
+        "rpm_inicial_media": 98.95833334000001,
+        "amostras_decaimento": 7,
+        "corrente_abs_max_100ms_a": 0.043337,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 24.801110527745728,
+        "tau_stop_indicativo_s": 0.04032077510727879
+      },
+      {
+        "pwm_previo": 80.0,
+        "tempo_stop_s": 45.11,
+        "rpm_inicial_media": 129.04166668,
+        "amostras_decaimento": 9,
+        "corrente_abs_max_100ms_a": 0.043337,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 23.705182606122463,
+        "tau_stop_indicativo_s": 0.04218486803563895
+      },
+      {
+        "pwm_previo": 96.0,
+        "tempo_stop_s": 65.15,
+        "rpm_inicial_media": 152.45833329000004,
+        "amostras_decaimento": 12,
+        "corrente_abs_max_100ms_a": 0.043337,
+        "status": "Decaimento no estado STOP; ausencia de frenagem eletrica nao comprovada. Nao separar J/b.",
+        "taxa_decaimento_indicativa_s_inv": 18.033170696490846,
+        "tau_stop_indicativo_s": 0.055453365180788444
+      }
+    ]
+  ],
+  "E07": [
+    {
+      "primeiro_pwm_movimento": 36.0,
+      "primeiro_pwm_sustentado": 48.0,
+      "menor_pwm_manutencao": 40.0,
+      "pulsos": [
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 4,
+          "rpm_media_final_200ms": 0.1984127142857143,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 4,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 27,
+          "rpm_media_final_200ms": 3.968253952380952,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 732,
+          "rpm_media_final_200ms": 57.93650804761904,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1006,
+          "rpm_media_final_200ms": 75.79365071428572,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1104,
+          "rpm_media_final_200ms": 77.38095242857142,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 60.0,
+          "contagens": 1271,
+          "rpm_media_final_200ms": 90.62500005000001,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        }
+      ],
+      "manutencao": [
+        {
+          "pwm": 60.0,
+          "contagens": 2115,
+          "rpm_media_final_200ms": 94.84126976190475,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1927,
+          "rpm_media_final_200ms": 75.79365085714286,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1620,
+          "rpm_media_final_200ms": 64.28571428571429,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 1415,
+          "rpm_media_final_200ms": 45.43650809523809,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 1161,
+          "rpm_media_final_200ms": 43.65079376190476,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 804,
+          "rpm_media_final_200ms": 33.12499980000001,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 280,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        }
+      ],
+      "criterio": "Movimento observavel >=4 contagens no pulso; sustentado >=10 RPM na janela final de 200ms. Limiar depende da duracao e resolucao."
+    },
+    {
+      "primeiro_pwm_movimento": 40.0,
+      "primeiro_pwm_sustentado": 44.0,
+      "menor_pwm_manutencao": 40.0,
+      "pulsos": [
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 1,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 17,
+          "rpm_media_final_200ms": 2.777777952380953,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 424,
+          "rpm_media_final_200ms": 36.309523714285724,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 858,
+          "rpm_media_final_200ms": 64.16666655,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 956,
+          "rpm_media_final_200ms": 68.84920647619047,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1205,
+          "rpm_media_final_200ms": 82.49999995,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 60.0,
+          "contagens": 1307,
+          "rpm_media_final_200ms": 83.74999995,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        }
+      ],
+      "manutencao": [
+        {
+          "pwm": 60.0,
+          "contagens": 2171,
+          "rpm_media_final_200ms": 81.87499995,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1924,
+          "rpm_media_final_200ms": 82.08333325,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1708,
+          "rpm_media_final_200ms": 74.79166665,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 1421,
+          "rpm_media_final_200ms": 62.103174619047614,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 1134,
+          "rpm_media_final_200ms": 50.99206357142856,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 770,
+          "rpm_media_final_200ms": 23.809523666666667,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 290,
+          "rpm_media_final_200ms": 9.920634761904765,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 32.0,
+          "contagens": 6,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        }
+      ],
+      "criterio": "Movimento observavel >=4 contagens no pulso; sustentado >=10 RPM na janela final de 200ms. Limiar depende da duracao e resolucao."
+    },
+    {
+      "primeiro_pwm_movimento": 40.0,
+      "primeiro_pwm_sustentado": 44.0,
+      "menor_pwm_manutencao": 40.0,
+      "pulsos": [
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 4,
+          "rpm_media_final_200ms": 0.3968254285714286,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 331,
+          "rpm_media_final_200ms": 29.563492095238097,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 803,
+          "rpm_media_final_200ms": 62.69841276190476,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 990,
+          "rpm_media_final_200ms": 72.42063480952382,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1119,
+          "rpm_media_final_200ms": 85.62499995,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 60.0,
+          "contagens": 1300,
+          "rpm_media_final_200ms": 92.49999989999999,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        }
+      ],
+      "manutencao": [
+        {
+          "pwm": 60.0,
+          "contagens": 2175,
+          "rpm_media_final_200ms": 88.69047614285714,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1943,
+          "rpm_media_final_200ms": 81.34920638095238,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1706,
+          "rpm_media_final_200ms": 68.25396833333332,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 1418,
+          "rpm_media_final_200ms": 55.357142761904775,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 1125,
+          "rpm_media_final_200ms": 48.21428566666667,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 606,
+          "rpm_media_final_200ms": 15.27777771428571,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 98,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        }
+      ],
+      "criterio": "Movimento observavel >=4 contagens no pulso; sustentado >=10 RPM na janela final de 200ms. Limiar depende da duracao e resolucao."
+    },
+    {
+      "primeiro_pwm_movimento": 44.0,
+      "primeiro_pwm_sustentado": 44.0,
+      "menor_pwm_manutencao": 44.0,
+      "pulsos": [
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 2,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 1,
+          "rpm_media_final_200ms": 0.1984127142857143,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 230,
+          "rpm_media_final_200ms": 37.50000004761904,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 856,
+          "rpm_media_final_200ms": 62.698412761904756,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1043,
+          "rpm_media_final_200ms": 75.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1048,
+          "rpm_media_final_200ms": 86.87500005000001,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 60.0,
+          "contagens": 1314,
+          "rpm_media_final_200ms": 92.49999994999999,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        }
+      ],
+      "manutencao": [
+        {
+          "pwm": 60.0,
+          "contagens": 2131,
+          "rpm_media_final_200ms": 89.28571414285715,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1937,
+          "rpm_media_final_200ms": 82.73809514285713,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1695,
+          "rpm_media_final_200ms": 70.2380950952381,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 1426,
+          "rpm_media_final_200ms": 56.150793666666665,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 1134,
+          "rpm_media_final_200ms": 50.41666665,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 469,
+          "rpm_media_final_200ms": 8.54166655,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 114,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        }
+      ],
+      "criterio": "Movimento observavel >=4 contagens no pulso; sustentado >=10 RPM na janela final de 200ms. Limiar depende da duracao e resolucao."
+    },
+    {
+      "primeiro_pwm_movimento": 60.0,
+      "primeiro_pwm_sustentado": 60.0,
+      "menor_pwm_manutencao": 40.0,
+      "pulsos": [
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 2,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 2,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 60.0,
+          "contagens": 1175,
+          "rpm_media_final_200ms": 89.7916668,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        }
+      ],
+      "manutencao": [
+        {
+          "pwm": 60.0,
+          "contagens": 2203,
+          "rpm_media_final_200ms": 90.47619057142859,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 56.0,
+          "contagens": 1899,
+          "rpm_media_final_200ms": 71.42857147619047,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 52.0,
+          "contagens": 1673,
+          "rpm_media_final_200ms": 66.86507933333334,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 48.0,
+          "contagens": 1453,
+          "rpm_media_final_200ms": 56.666666750000005,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 44.0,
+          "contagens": 1156,
+          "rpm_media_final_200ms": 44.37499995,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 40.0,
+          "contagens": 879,
+          "rpm_media_final_200ms": 32.73809523809524,
+          "movimento_observavel": true,
+          "movimento_sustentado": true
+        },
+        {
+          "pwm": 36.0,
+          "contagens": 244,
+          "rpm_media_final_200ms": 0.1984127142857143,
+          "movimento_observavel": true,
+          "movimento_sustentado": false
+        },
+        {
+          "pwm": 32.0,
+          "contagens": 0,
+          "rpm_media_final_200ms": 0.0,
+          "movimento_observavel": false,
+          "movimento_sustentado": false
+        }
+      ],
+      "criterio": "Movimento observavel >=4 contagens no pulso; sustentado >=10 RPM na janela final de 200ms. Limiar depende da duracao e resolucao."
+    }
+  ],
+  "modelos_por_repeticao": [
+    {
+      "gain_rpm_saida_por_pwm": 1.6889288746906763,
+      "bias_rpm_saida": -4.06163400904274,
+      "tau_s": 0.06633602657076428,
+      "atraso_efetivo_amostras": 0,
+      "atraso_efetivo_s": 0.0,
+      "dt_s": 0.009999999999999787,
+      "rmse_ajuste_rpm": 5.532414822159718
+    },
+    {
+      "gain_rpm_saida_por_pwm": 1.692823435229262,
+      "bias_rpm_saida": -6.23829713050543,
+      "tau_s": 0.09179249951286929,
+      "atraso_efetivo_amostras": 0,
+      "atraso_efetivo_s": 0.0,
+      "dt_s": 0.009999999999999787,
+      "rmse_ajuste_rpm": 5.3909330780226306
+    },
+    {
+      "gain_rpm_saida_por_pwm": 1.683966324689024,
+      "bias_rpm_saida": -5.61904726967695,
+      "tau_s": 0.0621328124317501,
+      "atraso_efetivo_amostras": 0,
+      "atraso_efetivo_s": 0.0,
+      "dt_s": 0.009999999999999787,
+      "rmse_ajuste_rpm": 5.2376107267422505
+    },
+    {
+      "gain_rpm_saida_por_pwm": 1.6838561599546114,
+      "bias_rpm_saida": -8.07398338381591,
+      "tau_s": 0.034810818478916955,
+      "atraso_efetivo_amostras": 1,
+      "atraso_efetivo_s": 0.009999999999999787,
+      "dt_s": 0.009999999999999787,
+      "rmse_ajuste_rpm": 5.950935607622432
+    },
+    {
+      "gain_rpm_saida_por_pwm": 1.6587533058865225,
+      "bias_rpm_saida": -5.996251829012093,
+      "tau_s": 0.03308890556628844,
+      "atraso_efetivo_amostras": 1,
+      "atraso_efetivo_s": 0.009999999999999787,
+      "dt_s": 0.009999999999999787,
+      "rmse_ajuste_rpm": 6.0050677164303226
+    }
+  ],
+  "tentativas_mecanicas": [
+    {
+      "integral": [
+        {
+          "janela_integracao_s": 0.09999999999999787,
+          "j_eq_kg_m2": 9.514134006480364e-05,
+          "b_eq_nm_s_rad": 0.010392228381982026,
+          "torque_constante_nm": 0.02902598599535087,
+          "sem_restricoes": [
+            9.514134006480364e-05,
+            0.010392228381982026,
+            0.02902598599535087
+          ],
+          "condicao_matriz_normalizada": 12.491954069073183,
+          "rmse_integral_nm_s": 0.0007964671760754381,
+          "janelas": 1197
+        },
+        {
+          "janela_integracao_s": 0.19999999999999574,
+          "j_eq_kg_m2": 0.000280548275798092,
+          "b_eq_nm_s_rad": 0.010503411613961677,
+          "torque_constante_nm": 0.027585375236260774,
+          "sem_restricoes": [
+            0.000280548275798092,
+            0.010503411613961677,
+            0.027585375236260774
+          ],
+          "condicao_matriz_normalizada": 12.580930886571677,
+          "rmse_integral_nm_s": 0.0012673401899549427,
+          "janelas": 477
+        },
+        {
+          "janela_integracao_s": 0.2999999999999936,
+          "j_eq_kg_m2": 0.0003579799332659803,
+          "b_eq_nm_s_rad": 0.010567453527929831,
+          "torque_constante_nm": 0.02669962889040957,
+          "sem_restricoes": [
+            0.0003579799332659803,
+            0.010567453527929831,
+            0.02669962889040957
+          ],
+          "condicao_matriz_normalizada": 12.645896927715864,
+          "rmse_integral_nm_s": 0.0016382876374792335,
+          "janelas": 340
+        }
+      ],
+      "viscoso_condicional": {
+        "j_eq_kg_m2": 0.0019035405353213324,
+        "b_eq_nm_s_rad": 0.012552639356304374,
+        "tau_corrente_para_velocidade_s": 0.1516446447069562,
+        "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+        "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos."
+      },
+      "status": "Coeficientes condicionais ao Kt historico, ganho de corrente nominal e hipoteses de perdas; nao constantes fisicas confirmadas."
+    },
+    {
+      "integral": [
+        {
+          "janela_integracao_s": 0.09999999999999787,
+          "j_eq_kg_m2": 0.00011240082511427354,
+          "b_eq_nm_s_rad": 0.010190802525840426,
+          "torque_constante_nm": 0.03584381636757045,
+          "sem_restricoes": [
+            0.00011240082511427354,
+            0.010190802525840426,
+            0.03584381636757045
+          ],
+          "condicao_matriz_normalizada": 12.239969412685845,
+          "rmse_integral_nm_s": 0.0007808450405305798,
+          "janelas": 1199
+        },
+        {
+          "janela_integracao_s": 0.19999999999999574,
+          "j_eq_kg_m2": 0.00017941054061456667,
+          "b_eq_nm_s_rad": 0.01030680933694364,
+          "torque_constante_nm": 0.03434164304737775,
+          "sem_restricoes": [
+            0.00017941054061456667,
+            0.01030680933694364,
+            0.03434164304737775
+          ],
+          "condicao_matriz_normalizada": 12.32336579080515,
+          "rmse_integral_nm_s": 0.00123651799451814,
+          "janelas": 478
+        },
+        {
+          "janela_integracao_s": 0.2999999999999936,
+          "j_eq_kg_m2": 0.0004656538660661165,
+          "b_eq_nm_s_rad": 0.010429836604388247,
+          "torque_constante_nm": 0.032752459534202326,
+          "sem_restricoes": [
+            0.0004656538660661165,
+            0.010429836604388247,
+            0.032752459534202326
+          ],
+          "condicao_matriz_normalizada": 12.416123915827873,
+          "rmse_integral_nm_s": 0.0015193424676151067,
+          "janelas": 340
+        }
+      ],
+      "viscoso_condicional": {
+        "j_eq_kg_m2": 0.0026542193886696934,
+        "b_eq_nm_s_rad": 0.012887547458821326,
+        "tau_corrente_para_velocidade_s": 0.20595224942143056,
+        "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+        "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos."
+      },
+      "status": "Coeficientes condicionais ao Kt historico, ganho de corrente nominal e hipoteses de perdas; nao constantes fisicas confirmadas."
+    },
+    {
+      "integral": [
+        {
+          "janela_integracao_s": 0.09999999999999787,
+          "j_eq_kg_m2": 7.688039192710868e-05,
+          "b_eq_nm_s_rad": 0.010378013367191226,
+          "torque_constante_nm": 0.03281538947387844,
+          "sem_restricoes": [
+            7.688039192710868e-05,
+            0.010378013367191226,
+            0.03281538947387844
+          ],
+          "condicao_matriz_normalizada": 12.290025263797634,
+          "rmse_integral_nm_s": 0.0007224395910820397,
+          "janelas": 1199
+        },
+        {
+          "janela_integracao_s": 0.19999999999999574,
+          "j_eq_kg_m2": 0.00022346479673815317,
+          "b_eq_nm_s_rad": 0.010493588194205686,
+          "torque_constante_nm": 0.03134316934103259,
+          "sem_restricoes": [
+            0.00022346479673815317,
+            0.010493588194205686,
+            0.03134316934103259
+          ],
+          "condicao_matriz_normalizada": 12.364387477282843,
+          "rmse_integral_nm_s": 0.0010539340661931918,
+          "janelas": 478
+        },
+        {
+          "janela_integracao_s": 0.2999999999999936,
+          "j_eq_kg_m2": 0.00034443940940300524,
+          "b_eq_nm_s_rad": 0.010556086500589739,
+          "torque_constante_nm": 0.030509678016382324,
+          "sem_restricoes": [
+            0.00034443940940300524,
+            0.010556086500589739,
+            0.030509678016382324
+          ],
+          "condicao_matriz_normalizada": 12.436579633603072,
+          "rmse_integral_nm_s": 0.0012854254907972266,
+          "janelas": 340
+        }
+      ],
+      "viscoso_condicional": {
+        "j_eq_kg_m2": 0.002155636821012507,
+        "b_eq_nm_s_rad": 0.012850994923024953,
+        "tau_corrente_para_velocidade_s": 0.16774085072201544,
+        "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+        "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos."
+      },
+      "status": "Coeficientes condicionais ao Kt historico, ganho de corrente nominal e hipoteses de perdas; nao constantes fisicas confirmadas."
+    },
+    {
+      "integral": [
+        {
+          "janela_integracao_s": 0.09999999999999787,
+          "j_eq_kg_m2": 8.848708790500621e-05,
+          "b_eq_nm_s_rad": 0.010206545781875343,
+          "torque_constante_nm": 0.038274090289155474,
+          "sem_restricoes": [
+            8.848708790500621e-05,
+            0.010206545781875343,
+            0.038274090289155474
+          ],
+          "condicao_matriz_normalizada": 11.974740631057763,
+          "rmse_integral_nm_s": 0.0008186083694501714,
+          "janelas": 1198
+        },
+        {
+          "janela_integracao_s": 0.19999999999999574,
+          "j_eq_kg_m2": 0.00018525123346533237,
+          "b_eq_nm_s_rad": 0.010438494275238124,
+          "torque_constante_nm": 0.035331436575889864,
+          "sem_restricoes": [
+            0.00018525123346533237,
+            0.010438494275238124,
+            0.035331436575889864
+          ],
+          "condicao_matriz_normalizada": 12.117107195278393,
+          "rmse_integral_nm_s": 0.0012066620503814389,
+          "janelas": 477
+        },
+        {
+          "janela_integracao_s": 0.2999999999999936,
+          "j_eq_kg_m2": 0.00024592111548410613,
+          "b_eq_nm_s_rad": 0.010628632735061781,
+          "torque_constante_nm": 0.032923764443891355,
+          "sem_restricoes": [
+            0.00024592111548410613,
+            0.010628632735061781,
+            0.032923764443891355
+          ],
+          "condicao_matriz_normalizada": 12.229229854507377,
+          "rmse_integral_nm_s": 0.0013525794789078338,
+          "janelas": 340
+        }
+      ],
+      "viscoso_condicional": {
+        "j_eq_kg_m2": 0.0022354277138377492,
+        "b_eq_nm_s_rad": 0.013154427643110537,
+        "tau_corrente_para_velocidade_s": 0.16993728457722188,
+        "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+        "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos."
+      },
+      "status": "Coeficientes condicionais ao Kt historico, ganho de corrente nominal e hipoteses de perdas; nao constantes fisicas confirmadas."
+    },
+    {
+      "integral": [
+        {
+          "janela_integracao_s": 0.09999999999999787,
+          "j_eq_kg_m2": 8.799964081968136e-05,
+          "b_eq_nm_s_rad": 0.01054838633678589,
+          "torque_constante_nm": 0.03431295452175515,
+          "sem_restricoes": [
+            8.799964081968136e-05,
+            0.01054838633678589,
+            0.03431295452175515
+          ],
+          "condicao_matriz_normalizada": 12.76181752570652,
+          "rmse_integral_nm_s": 0.0007857469545124766,
+          "janelas": 1066
+        },
+        {
+          "janela_integracao_s": 0.19999999999999574,
+          "j_eq_kg_m2": 0.0001079645704682037,
+          "b_eq_nm_s_rad": 0.010751082589551755,
+          "torque_constante_nm": 0.03165871380108081,
+          "sem_restricoes": [
+            0.0001079645704682037,
+            0.010751082589551755,
+            0.03165871380108081
+          ],
+          "condicao_matriz_normalizada": 12.944115065510854,
+          "rmse_integral_nm_s": 0.0011604834195396547,
+          "janelas": 425
+        },
+        {
+          "janela_integracao_s": 0.2999999999999936,
+          "j_eq_kg_m2": 0.00020420048712993898,
+          "b_eq_nm_s_rad": 0.010935334692485475,
+          "torque_constante_nm": 0.029178646566108957,
+          "sem_restricoes": [
+            0.00020420048712993898,
+            0.010935334692485475,
+            0.029178646566108957
+          ],
+          "condicao_matriz_normalizada": 13.12748219418079,
+          "rmse_integral_nm_s": 0.001338899898134263,
+          "janelas": 302
+        }
+      ],
+      "viscoso_condicional": {
+        "j_eq_kg_m2": 0.0017453809320918674,
+        "b_eq_nm_s_rad": 0.01313235532481399,
+        "tau_corrente_para_velocidade_s": 0.1329069225528734,
+        "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+        "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos."
+      },
+      "status": "Coeficientes condicionais ao Kt historico, ganho de corrente nominal e hipoteses de perdas; nao constantes fisicas confirmadas."
+    }
+  ],
+  "modelo_conjunto": {
+    "gain_rpm_saida_por_pwm": 1.681130015350243,
+    "bias_rpm_saida": -5.893135812416196,
+    "tau_s": 0.05996283927564012,
+    "atraso_efetivo_amostras": 0,
+    "atraso_efetivo_s": 0.0,
+    "dt_s": 0.009999999999999787,
+    "rmse_conjunto_ajuste": 5.906966550195119,
+    "faixa_pwm": [
+      64,
+      96
+    ],
+    "metodo": "Ajuste conjunto de 5 ensaios, condicao inicial independente por ensaio. Validacao nao usada no ajuste.",
+    "candidatos_so_ajuste": [
+      {
+        "gain_rpm_saida_por_pwm": 1.681130015350243,
+        "bias_rpm_saida": -5.893135812416196,
+        "tau_s": 0.05996283927564012,
+        "atraso_efetivo_amostras": 0,
+        "atraso_efetivo_s": 0.0,
+        "rmse_ajuste_rpm": 5.906966550195119
+      },
+      {
+        "gain_rpm_saida_por_pwm": 1.6795112318220111,
+        "bias_rpm_saida": -5.768801263441816,
+        "tau_s": 0.04978842625189533,
+        "atraso_efetivo_amostras": 1,
+        "atraso_efetivo_s": 0.009999999999999787,
+        "rmse_ajuste_rpm": 5.908866652344505
+      },
+      {
+        "gain_rpm_saida_por_pwm": 1.6780314283572444,
+        "bias_rpm_saida": -5.654229934063141,
+        "tau_s": 0.040660719962290016,
+        "atraso_efetivo_amostras": 2,
+        "atraso_efetivo_s": 0.019999999999999574,
+        "rmse_ajuste_rpm": 5.919768555620446
+      },
+      {
+        "gain_rpm_saida_por_pwm": 1.6766101862094178,
+        "bias_rpm_saida": -5.544933521286649,
+        "tau_s": 0.03250303604277114,
+        "atraso_efetivo_amostras": 3,
+        "atraso_efetivo_s": 0.02999999999999936,
+        "rmse_ajuste_rpm": 5.938734879374897
+      }
+    ]
+  },
+  "validacao": [
+    {
+      "rmse_rpm_saida": 6.473018854018185,
+      "mae_rpm_saida": 5.143374566439212,
+      "erro_medio_rpm_saida": -2.4376976609544085,
+      "fit_nrmse_percent": 68.65564574590972,
+      "residuo_acf_lag1": 0.7405822173886338,
+      "rmse_percent_span_fixo_modelo": 12.032492272522141
+    },
+    {
+      "rmse_rpm_saida": 6.494480737777786,
+      "mae_rpm_saida": 5.155965098143465,
+      "erro_medio_rpm_saida": -2.254053549806168,
+      "fit_nrmse_percent": 68.8397308079952,
+      "residuo_acf_lag1": 0.7456446116243105,
+      "rmse_percent_span_fixo_modelo": 12.07238709691785
+    },
+    {
+      "rmse_rpm_saida": 8.20644387572607,
+      "mae_rpm_saida": 6.557908133695274,
+      "erro_medio_rpm_saida": -5.2143753891173805,
+      "fit_nrmse_percent": 61.232327823052714,
+      "residuo_acf_lag1": 0.7591264968407163,
+      "rmse_percent_span_fixo_modelo": 15.254701824059167
+    },
+    {
+      "rmse_rpm_saida": 11.064963572752667,
+      "mae_rpm_saida": 9.311845033362403,
+      "erro_medio_rpm_saida": -8.872333786706447,
+      "fit_nrmse_percent": 44.47471985829924,
+      "residuo_acf_lag1": 0.781755940405714,
+      "rmse_percent_span_fixo_modelo": 20.568314674726793
+    },
+    {
+      "rmse_rpm_saida": 9.456922621097121,
+      "mae_rpm_saida": 7.8455401905202455,
+      "erro_medio_rpm_saida": -7.146131455453442,
+      "fit_nrmse_percent": 54.378916627003534,
+      "residuo_acf_lag1": 0.7654255988776867,
+      "rmse_percent_span_fixo_modelo": 17.579177649012184
+    }
+  ],
+  "repetibilidade_modelo": {
+    "gain_rpm_saida_por_pwm": {
+      "n": 5,
+      "media": 1.681665620090019,
+      "desvio_entre_repeticoes": 0.013344638949644608,
+      "ic95_parcial_media": [
+        1.6650960623372177,
+        1.6982351778428204
+      ],
+      "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+    },
+    "tau_s": {
+      "n": 5,
+      "media": 0.05763221251211782,
+      "desvio_entre_repeticoes": 0.024423999100442212,
+      "ic95_parcial_media": [
+        0.02730581213693755,
+        0.08795861288729809
+      ],
+      "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+    },
+    "atraso_efetivo_s": {
+      "n": 5,
+      "valores_observados_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.009999999999999787,
+        0.009999999999999787
+      ],
+      "faixa_observada_s": [
+        0.0,
+        0.009999999999999787
+      ],
+      "ic95_parcial_media": null,
+      "nota": "Atraso selecionado em grade discreta e correlacionado com tau; nao aplicar IC t simetrico nao fisico."
+    }
+  },
+  "validacao_rmse_resumo": {
+    "n": 5,
+    "media": 8.339165932274366,
+    "desvio_entre_repeticoes": 1.9737234052051504,
+    "ic95_parcial_media": [
+      5.888464637618986,
+      10.789867226929745
+    ],
+    "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+  },
+  "patamares_resumo": {
+    "64": {
+      "rpm": {
+        "n": 5,
+        "media": 99.93942145029138,
+        "desvio_entre_repeticoes": 1.5877084045716614,
+        "ic95_parcial_media": [
+          97.9680210846892,
+          101.91082181589356
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      },
+      "current": {
+        "n": 5,
+        "media": 0.5148136327168554,
+        "desvio_entre_repeticoes": 0.0025518100002823365,
+        "ic95_parcial_media": [
+          0.5116451421092485,
+          0.5179821233244624
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      }
+    },
+    "80": {
+      "rpm": {
+        "n": 5,
+        "media": 130.09875954767418,
+        "desvio_entre_repeticoes": 1.5616643474689134,
+        "ic95_parcial_media": [
+          128.15969715014364,
+          132.0378219452047
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      },
+      "current": {
+        "n": 5,
+        "media": 0.6287175546491367,
+        "desvio_entre_repeticoes": 0.0017382696487378032,
+        "ic95_parcial_media": [
+          0.6265592078071287,
+          0.6308759014911447
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      }
+    },
+    "96": {
+      "rpm": {
+        "n": 5,
+        "media": 153.2584450709437,
+        "desvio_entre_repeticoes": 1.631327684613592,
+        "ic95_parcial_media": [
+          151.2328842156859,
+          155.2840059262015
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      },
+      "current": {
+        "n": 5,
+        "media": 0.7353094078228744,
+        "desvio_entre_repeticoes": 0.001805896105817186,
+        "ic95_parcial_media": [
+          0.7330670916437848,
+          0.7375517240019639
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      }
+    }
+  },
+  "ganhos_locais": {
+    "64_80": {
+      "rpm_por_pwm": {
+        "n": 5,
+        "media": 1.82069430711325,
+        "desvio_entre_repeticoes": 0.054225203483243056,
+        "ic95_parcial_media": [
+          1.7533648241528337,
+          1.8880237900736663
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      },
+      "a_por_pwm": {
+        "n": 5,
+        "media": 0.007219916373827984,
+        "desvio_entre_repeticoes": 0.00023853998253663808,
+        "ic95_parcial_media": [
+          0.006923729865380085,
+          0.007516102882275883
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      }
+    },
+    "80_96": {
+      "rpm_por_pwm": {
+        "n": 5,
+        "media": 1.4078191107150155,
+        "desvio_entre_repeticoes": 0.060422195932533576,
+        "ic95_parcial_media": [
+          1.3327950453331745,
+          1.4828431760968566
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      },
+      "a_por_pwm": {
+        "n": 5,
+        "media": 0.0066984618719736115,
+        "desvio_entre_repeticoes": 9.685860547028137e-05,
+        "ic95_parcial_media": [
+          0.006578196028644941,
+          0.006818727715302282
+        ],
+        "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+      }
+    }
+  },
+  "histerese_aparente": {
+    "64": {
+      "n": 5,
+      "media": 2.209500543252156,
+      "desvio_entre_repeticoes": 2.182275768265523,
+      "ic95_parcial_media": [
+        -0.5001527123556095,
+        4.919153798859922
+      ],
+      "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+    },
+    "80": {
+      "n": 5,
+      "media": 0.8793187801684212,
+      "desvio_entre_repeticoes": 1.5666901105745343,
+      "ic95_parcial_media": [
+        -1.0659839264738562,
+        2.824621486810699
+      ],
+      "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+    }
+  },
+  "E01_offset_resumo": {
+    "n": 5,
+    "media": 505.15801399533495,
+    "desvio_entre_repeticoes": 0.03029703252981021,
+    "ic95_parcial_media": [
+      505.1203952607903,
+      505.1956327298796
+    ],
+    "escopo": "Repetibilidade estatistica; assume medias comparaveis e independentes. Nao inclui erro de calibracao ou incerteza total."
+  },
+  "La": "Nao identificado experimentalmente."
+}

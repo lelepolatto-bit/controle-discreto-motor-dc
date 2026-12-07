@@ -1,0 +1,17 @@
+{
+  "firmware_info_real": {
+    "pwm_max": 255,
+    "research": 0,
+    "current_trip": 0,
+    "encoder_sign": -1,
+    "motor_direction": 1,
+    "sample_ms": 10,
+    "timeout_ms": 1000
+  },
+  "slider_max": 255,
+  "indicador": "255 / 255  ·  100%",
+  "pwm_aplicado_no_teste": 0,
+  "envio_255_testado_com_serial_simulada": true,
+  "motor_acionado_em_255_no_teste_real": false,
+  "modo_manual_sem_corte_experimental": true
+}

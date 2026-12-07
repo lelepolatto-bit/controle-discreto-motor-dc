@@ -1,0 +1,100 @@
+{
+  "inicio_utc": "2026-11-14T23:37:25.173838+00:00",
+  "perfil": "validacao",
+  "sequencia_pwm": [
+    0,
+    96,
+    144,
+    112,
+    160,
+    128,
+    96,
+    0
+  ],
+  "patamar_nominal_s": 5,
+  "fonte_v_informada": 12,
+  "va_medida_neste_ensaio": null,
+  "reducao_informada": 6,
+  "encoder_posicao": "saida",
+  "encoder_cpr": 1440,
+  "carga": "disco PLA; massa/geometria nao medidas",
+  "vref_nominal_v": 5,
+  "sensibilidade_nominal_v_a": 0.1,
+  "calibracao_ganho_verificada": false,
+  "eventos": [
+    {
+      "etapa": 0,
+      "pwm": 0,
+      "ultimo_t_arduino_ms": 2020,
+      "utc": "2026-11-14T23:37:28.823177+00:00"
+    },
+    {
+      "etapa": 1,
+      "pwm": 96,
+      "ultimo_t_arduino_ms": 7020,
+      "utc": "2026-11-14T23:37:33.837431+00:00"
+    },
+    {
+      "etapa": 2,
+      "pwm": 144,
+      "ultimo_t_arduino_ms": 12030,
+      "utc": "2026-11-14T23:37:38.888164+00:00"
+    },
+    {
+      "etapa": 3,
+      "pwm": 112,
+      "ultimo_t_arduino_ms": 17030,
+      "utc": "2026-11-14T23:37:43.874217+00:00"
+    },
+    {
+      "etapa": 4,
+      "pwm": 160,
+      "ultimo_t_arduino_ms": 22050,
+      "utc": "2026-11-14T23:37:48.925947+00:00"
+    },
+    {
+      "etapa": 5,
+      "pwm": 128,
+      "ultimo_t_arduino_ms": 27060,
+      "utc": "2026-11-14T23:37:53.937826+00:00"
+    },
+    {
+      "etapa": 6,
+      "pwm": 96,
+      "ultimo_t_arduino_ms": 32070,
+      "utc": "2026-11-14T23:37:58.962850+00:00"
+    },
+    {
+      "etapa": 7,
+      "pwm": 0,
+      "ultimo_t_arduino_ms": 37070,
+      "utc": "2026-11-14T23:38:03.982573+00:00"
+    }
+  ],
+  "git_base": "706047f41cb9496f3eb5c4770b850b376cfcc462",
+  "sha256_fontes": {
+    "dashboard/bench_measure.py": "e3530337e8f7870bb169b6f673a1e696a2d0a4094272af7a218080fc4f2f1da7",
+    "dashboard/app.py": "53ab3a5f915350fc272e5f7e3170fce53cec054eb4c84610cef15df5a8d74883",
+    "dashboard/csv_recorder.py": "bc4daed72f9bc85dafb8457a65afe62dcd3a327c86409f2a9baa15a7e2db1425",
+    "firmware/include/config.h": "f246f7642c9f2d10bb90810b67f3a55e5d679787b5842089a9506ef9043be48b",
+    "firmware/src/main.c": "daa32ace97cb348e2af958b19be4b9979cba4390343b5371ea70b046b0f46e9c"
+  },
+  "firmware_status": {
+    "pwm_max": 255,
+    "research": 0,
+    "current_trip": 0,
+    "encoder_sign": -1,
+    "motor_direction": 1,
+    "sample_ms": 10,
+    "timeout_ms": 1000
+  },
+  "zero_adc": 509.8466666666667,
+  "zero_adc_desvio": 0.36030850978324425,
+  "zero_v": 2.4919191919191923,
+  "amostras_zero": 150,
+  "status": "concluido",
+  "motivo": null,
+  "fim_utc": "2026-11-14T23:38:09.018183+00:00",
+  "sha256_csv": "21b1de273b8c526f469c12cab0a65bb95ebc085e0f8990fe935e3b711305041e",
+  "limites": "Firmware normal mantido. Sem medicao automatica de Va; nenhuma nova constante eletrica atribuida por PWM."
+}

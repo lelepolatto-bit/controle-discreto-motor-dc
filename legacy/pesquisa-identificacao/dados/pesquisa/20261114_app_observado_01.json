@@ -1,0 +1,8 @@
+{
+  "tipo": "copia_das_linhas_completas_de_arquivo_em_gravacao",
+  "origem": "motor_20261114_150226.csv",
+  "sha256": "c5fd6d136db298c6f47bd19d5e0e78b900f64fffe43addaed5162fccc239d310",
+  "nota": "A ferramenta nao enviou comandos ao motor durante esta gravacao. Condicoes e calibracao dependem do painel do usuario; sem sidecar do app.",
+  "linhas_completas": 304,
+  "arquivo_origem_modificado_pela_ferramenta": false
+}

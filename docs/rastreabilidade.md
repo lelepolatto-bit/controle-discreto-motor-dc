@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | Firmware, painel, testes e aquisições | Árvore de trabalho do Git original em `Projeto_todo1/motor_controle/controle_discreto` | [Firmware](../firmware/README.md), [dashboard](../dashboard/README.md), [telemetria](../data/raw/README.md) e [histórico](../legacy/README.md) |
 | C0–C6 exportados | Pasta original `Coleta de dados` e metadados de exportação por sessão | [Ensaios](ensaios.md) |
+| Campanha histórica de identificação de 14/11 | Instantâneo do ramo de pesquisa em `c08f16c` | [Protocolo e acervo](../legacy/pesquisa-identificacao/docs/modelagem/protocolo_experimental.md) |
 | Análise MATLAB de 03/12 | Pacote local `Analises_Motor_2026-12-03` | [Originais MATLAB](../matlab/originais), [tabelas](../data/processed/analise-2026-12-03) e [figuras](../results/figuras/analise-2026-12-03) |
 | Scripts faltantes em arquivo-fonte | Listagens do volume técnico e relatórios de código e saídas | [Códigos recuperados](../matlab/recuperados/README.md) |
 | Imagens de montagem e supervisão | Render de 07/12, fotos de 30/11, captura Tkinter de 07/12 e material de eletrônica anterior | [Imagens](../images) |

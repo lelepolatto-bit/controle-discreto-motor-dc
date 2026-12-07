@@ -1,0 +1,23 @@
+{
+  "inicio_utc": "2026-11-14T19:19:46.561963+00:00",
+  "git_commit": "96eea5bf781829138fb48521cc62357843647f8d",
+  "descricao": "Teste real do painel: motor 64/255 por 5 s, RPM positiva, retorno ao repouso.",
+  "status": "concluido",
+  "firmware_info": {
+    "pwm_max": 110,
+    "research": 1,
+    "current_trip": 0,
+    "encoder_sign": -1,
+    "motor_direction": 1,
+    "sample_ms": 10,
+    "timeout_ms": 300
+  },
+  "rpm_saida_media_regime": 107.93333333333334,
+  "contagem_positiva_final": 12881,
+  "amostras_telemetria": 899,
+  "zero_tensao_nominal_v": 2.502394916911046,
+  "erros_interface": [],
+  "pwm_final": 0,
+  "rpm_final": 0,
+  "fim_utc": "2026-11-14T19:19:57.230879+00:00"
+}

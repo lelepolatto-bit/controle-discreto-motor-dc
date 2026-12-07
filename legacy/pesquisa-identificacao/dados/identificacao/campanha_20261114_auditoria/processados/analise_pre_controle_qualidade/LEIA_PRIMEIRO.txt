@@ -1,0 +1,1 @@
+Analise preliminar superada. Incluia coletas depois invalidadas por divergencia PWM. Usar processados/repeticoes5 e seu controle_qualidade. Dados brutos nao foram alterados.

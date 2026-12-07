@@ -1,0 +1,13 @@
+{
+  "rmse_rpm_saida": 5.504570446794845,
+  "mae_rpm_saida": 4.406729537583126,
+  "erro_medio_rpm_saida": 0.050149537080733365,
+  "fit_nrmse_percent": 73.67634215725248,
+  "arquivo": "dados/pesquisa/ativos_20261114/10_identificacao_local.csv",
+  "sha256": "f94c1c3a39744bc488cfa14820495867fb5b43e14325010d45ee5d137c13ad19",
+  "janela_s": [
+    9.0,
+    34.0
+  ],
+  "parametros_reajustados": true
+}

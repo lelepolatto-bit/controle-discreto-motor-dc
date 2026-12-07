@@ -1,0 +1,61 @@
+{
+  "fonte": "/home/diogohantke/Downloads/disco.stl",
+  "sha256": "8289349430c70cc1ca3683dba46457126e9e07d9d37fc445609d51949f8e9b9c",
+  "formato": "ASCII",
+  "triangulos": 33056,
+  "malha_fechada_por_arestas": true,
+  "orientacao_consistente_por_arestas": true,
+  "verificacao_auto_intersecoes": false,
+  "unidades": "mm assumidos por coerencia com dimensoes informadas; STL nao declara unidade",
+  "dimensoes_mm": [
+    120.0,
+    120.0,
+    15.0
+  ],
+  "volume_cm3": 58.62305967891922,
+  "centro_volume_mm": [
+    -0.8611066074779906,
+    -0.0074342034809590455,
+    3.0211744199013895
+  ],
+  "densidade_hipotetica_kg_m3": 1240,
+  "massa_solida_teorica_kg": 0.07269259400185983,
+  "inercia_centro_kg_m2": [
+    [
+      6.37632970531268e-05,
+      -1.8030411190149174e-08,
+      -3.763992633712169e-08
+    ],
+    [
+      -1.8030411190149174e-08,
+      6.123753335486578e-05,
+      4.756534688798816e-09
+    ],
+    [
+      -3.763992633712169e-08,
+      4.756534688798816e-09,
+      0.00012410810012391624
+    ]
+  ],
+  "inercia_origem_kg_m2": [
+    [
+      6.442680234989245e-05,
+      -1.8495763134012378e-08,
+      1.5147372822611345e-07
+    ],
+    [
+      -1.8495763134012378e-08,
+      6.195493652617296e-05,
+      6.389212195673972e-09
+    ],
+    [
+      1.5147372822611345e-07,
+      6.389212195673972e-09,
+      0.0001241620060335164
+    ]
+  ],
+  "j_z_centro_geometrico_kg_m2": 0.00012410810012391624,
+  "massa_real_medida": false,
+  "eixo_de_montagem_confirmado": false,
+  "status": "Geometria solida hipotetica, nao J real nem J equivalente."
+}

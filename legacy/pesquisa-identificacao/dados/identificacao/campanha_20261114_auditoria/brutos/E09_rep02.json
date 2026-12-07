@@ -1,0 +1,142 @@
+{
+  "inicio_utc": "2026-11-15T01:37:00.619304+00:00",
+  "perfil": "campanha_validacao",
+  "sequencia_pwm": [
+    0,
+    64,
+    88,
+    72,
+    96,
+    80,
+    64,
+    0
+  ],
+  "patamar_nominal_s": 5,
+  "fonte_v_informada": 12,
+  "va_medida_neste_ensaio": null,
+  "reducao_informada": 6,
+  "encoder_posicao": "saida",
+  "encoder_cpr": 1440,
+  "carga": "disco PLA; massa/geometria nao medidas",
+  "vref_nominal_v": 5,
+  "sensibilidade_nominal_v_a": 0.1,
+  "calibracao_ganho_verificada": false,
+  "eventos": [
+    {
+      "etapa": 0,
+      "pwm": 0,
+      "ultimo_t_arduino_ms": 2050,
+      "utc": "2026-11-15T01:37:04.293245+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 1,
+      "pwm": 64,
+      "ultimo_t_arduino_ms": 7050,
+      "utc": "2026-11-15T01:37:09.310307+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 2,
+      "pwm": 88,
+      "ultimo_t_arduino_ms": 12050,
+      "utc": "2026-11-15T01:37:14.333554+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 3,
+      "pwm": 72,
+      "ultimo_t_arduino_ms": 17060,
+      "utc": "2026-11-15T01:37:19.353637+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 4,
+      "pwm": 96,
+      "ultimo_t_arduino_ms": 22090,
+      "utc": "2026-11-15T01:37:24.391853+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 5,
+      "pwm": 80,
+      "ultimo_t_arduino_ms": 27230,
+      "utc": "2026-11-15T01:37:29.968731+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 6,
+      "pwm": 64,
+      "ultimo_t_arduino_ms": 32230,
+      "utc": "2026-11-15T01:37:34.571087+00:00",
+      "duracao_alvo_ms": 5000
+    },
+    {
+      "etapa": 7,
+      "pwm": 0,
+      "ultimo_t_arduino_ms": 37230,
+      "utc": "2026-11-15T01:37:39.559469+00:00",
+      "duracao_alvo_ms": 5000
+    }
+  ],
+  "git_base": "70e69034ec6c8652912b4bf89cb692a7381f5efe",
+  "sha256_fontes": {
+    "dashboard/bench_measure.py": "f50b174217356e7a7fddaa29e00be44c29abe15e07c69910b2964f95aa5c8173",
+    "dashboard/app.py": "53ab3a5f915350fc272e5f7e3170fce53cec054eb4c84610cef15df5a8d74883",
+    "dashboard/csv_recorder.py": "bc4daed72f9bc85dafb8457a65afe62dcd3a327c86409f2a9baa15a7e2db1425",
+    "firmware/include/config.h": "f246f7642c9f2d10bb90810b67f3a55e5d679787b5842089a9506ef9043be48b",
+    "firmware/src/main.c": "daa32ace97cb348e2af958b19be4b9979cba4390343b5371ea70b046b0f46e9c"
+  },
+  "campanha": "repeticoes_5x",
+  "repeticao": 2,
+  "autorizacao": "Mensagens explicitas do operador: repetir 5x e pode comecar.",
+  "protecao_independente": "Ausente, conforme operador; nao substituida pelos limites de software.",
+  "limite_pwm_coletor": 96,
+  "limite_corrente_indicada_a": 1.25,
+  "limite_rpm_motor": 1500,
+  "limite_dt_ms": 30,
+  "manual_instrumento_modelo": null,
+  "medicao_va_manual_neste_ensaio": null,
+  "identificacao_firmware": "STATUS; hash do binario embarcado ainda depende da leitura flash",
+  "sha256_coletor": "175cd9ad5d9d140f8b5f18ead86cb91a320467be86706b1b8dfcfb041652e62d",
+  "verificacao_firmware_previa": {
+    "metodo": "avrdude somente leitura -n; checksum Intel HEX conferido",
+    "assinatura_reportada": "0x1e950f",
+    "flash_lida_sha256": "64454c8c40f4726a6c5a9cc761a76056feb7f3bb0df405f5ebd959c5580c62f7",
+    "artefato_local_sha256": "bddd7e85344f4228002969d10c071794dc6ec151e82cd9f08c1a10b39429cfac",
+    "bytes_aplicacao_comparados": 4092,
+    "diferencas": 0,
+    "aplicacao_coincide_com_hex_local": true,
+    "observacao": "Comparacao dos enderecos presentes no artefato local. HEX completo inclui bootloader/espaco restante; hash textual total pode diferir."
+  },
+  "firmware_status": {
+    "pwm_max": 255,
+    "research": 0,
+    "current_trip": 0,
+    "encoder_sign": -1,
+    "motor_direction": 1,
+    "sample_ms": 10,
+    "timeout_ms": 1000
+  },
+  "zero_adc": 505.0466666666667,
+  "zero_adc_desvio": 0.2404625172916191,
+  "zero_v": 2.4684587813620076,
+  "amostras_zero": 150,
+  "status": "concluido",
+  "motivo": null,
+  "fim_utc": "2026-11-15T01:37:44.584428+00:00",
+  "sha256_csv": "dcc9152151578bdfef90bfea6ae051076249928c42faa70f1fd5cc9354cd3beb",
+  "limites": "Firmware normal mantido. Sem medicao automatica de Va; nenhuma nova constante eletrica atribuida por PWM.",
+  "pwm_zero_final_verificado": true,
+  "telemetria_apos_stop": {
+    "t": 42580,
+    "dt": 10,
+    "enc": 84561,
+    "delta": 0,
+    "adc": 505,
+    "pwm": 0,
+    "cpr": 1440,
+    "angle": 260.25,
+    "rpm": 0.0
+  }
+}

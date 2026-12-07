@@ -1,0 +1,18 @@
+Parametro,Valor,Unidade,Metodo,Incerteza,Status
+Ra,1.35,ohm,"Multimetro, leitura anterior",Nao quantificada; instrumento/temperatura desconhecidos,"Medido antes; provisorio, sem cinco leituras novas"
+Ra_corr_condicional,1.25,ohm,"1,35 menos aproximadamente 0,10 das pontas",Nao elimina escovas/contatos nem erros do instrumento,Correcao hipotetica; nao novo Ra confirmado
+La,Nao identificado,H,Transitorio eletrico nao resolvido,Indisponivel,Nao preencher para construir a FT
+Ke,0.04606177,V.s/rad,"Calculo historico com Va manual, Ra preliminar e corrente nominal",Nao quantificada; nao houve Va multiponto novo,"Estimativa historica condicional, nao cinco medicoes novas"
+Kt,0.04606177,N.m/A,Igualdade numerica SI com Ke no modelo ideal,Herda as limitacoes de Ke,Derivado; torque nao medido independentemente
+Jd_geometrico_z_origem,0.000124162006,kg.m2,"STL, mm assumidos, densidade hipotetica 1240 kg/m3","Massa real, preenchimento e eixo de montagem desconhecidos",Geometrico solido; nao Jeq nem inercia real pesada
+Jeq,Nao confirmado,kg.m2,15 ajustes integrais e cinco ajustes de trajetoria,Divergencia entre metodos; escala depende de Kt/corrente,Nao identificado fisicamente com robustez
+beq,Nao confirmado,N.m.s/rad,Ajustes condicionais ao modelo de perdas,"Nao separa perdas de carga, ganho e Kt",Nao confirmado como constante fisica
+tau_c,Nao separado,N.m,"Torque constante, carga e offset confundidos",Indisponivel,Nao individualmente identificado
+N,6,adimensional,Informado pelo operador,Nao quantificada,"Informado, sem verificacao independente"
+CPR,1440,contagens/volta,Configuracao 360 PPR x4,Giro conhecido manual pendente,"Configurado, nao recalibrado por girar com o proprio encoder"
+K_PWM_media_fits,1.6876164,RPM_saida/PWM,"Cinco ajustes separados, faixa64..96","[1.68293, 1.69231]",Empirico; IC95 parcial de repetibilidade
+tau_PWM_media_fits,57.18111,ms,Cinco ajustes separados; atraso correlacionado,"[26.1339, 88.2284]",Empirico; nao tau eletrico; IC95 parcial
+atraso_PWM,Nao resolvido,ms,Grade de10ms; modelo conjunto selecionou0,Candidatos 0..30ms quase equivalentes,Nao interpretar selecao0 como atraso fisico nulo
+offset_ADC,505.15801,contagens_ADC,Cinco registros de30s a PWM0,"[505.12, 505.196]",Offset do canal; sem referencia de corrente independente
+partida_sustentada,44..60,PWM,"Cinco sequencias, >=10RPM nos200ms finais",Faixa observada; depende da duracao e condicao,"Limiar de ensaio, nao constante universal"
+manutencao_movimento,40..44,PWM,"Cinco descidas, >=10RPM nos200ms finais",Faixa observada,"Movimento medido pelo encoder, condicional a sua escala"

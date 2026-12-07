@@ -1,0 +1,11 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#define SERIAL_BAUD 115200UL
+#define SAMPLE_PERIOD_MS 20UL
+#define PWM_MAX 255U
+#define RAMP_MS 5000U
+#define LINK_TIMEOUT_MS 1000U
+#define ENCODER_PULLUPS 1
+
+#endif
