@@ -1,0 +1,166 @@
+{
+  "modelo_congelado": {
+    "gain_rpm_saida_por_pwm": 1.0744036589439716,
+    "bias_rpm_saida": 51.10791533521158,
+    "tau_s": 0.03613410387338082,
+    "atraso_efetivo_amostras": 2,
+    "atraso_efetivo_s": 0.019999999999999574,
+    "dt_s": 0.009999999999999787,
+    "rmse_ajuste_rpm": 7.038323993889581,
+    "faixa_pwm": [
+      96.0,
+      160.0
+    ],
+    "janela_ajuste_s": [
+      6.05,
+      40.11
+    ],
+    "janela_validacao_s": [
+      6.01,
+      35.06
+    ],
+    "ajuste": {
+      "rmse_rpm_saida": 7.038323993889581,
+      "mae_rpm_saida": 5.632053577805357,
+      "erro_medio_rpm_saida": -0.12604018091979707,
+      "fit_nrmse_percent": 74.89167764982153
+    },
+    "validacao": {
+      "rmse_rpm_saida": 7.464006540556661,
+      "mae_rpm_saida": 6.019346025452424,
+      "erro_medio_rpm_saida": 2.280195348269252,
+      "fit_nrmse_percent": 72.98806890993406
+    }
+  },
+  "ke_historico_condicional": 0.046061770647127395,
+  "observacao": "Nenhuma reestimacao usando validacao; intervalo de confianca fisico nao fornecido.",
+  "02_ajuste": {
+    "rmse_rpm_saida": 7.038323993889581,
+    "mae_rpm_saida": 5.632053577805357,
+    "erro_medio_rpm_saida": -0.12604018091979707,
+    "fit_nrmse_percent": 74.89167764982153,
+    "escala_normalizacao_rpm": 68.76183417241418,
+    "rmse_percent_span_modelo": 10.235800249658276,
+    "normalizacao": "Amplitude estatica do modelo congelado na faixa local; auditoria retrospectiva, nao criterio pre-registrado.",
+    "rmse_transitorio_300ms": 6.843289933969629,
+    "rmse_fora_transitorio": 7.04904397707049,
+    "residuos_autocorrelacao": {
+      "1": 0.7061132589070248,
+      "2": 0.5368922156528346,
+      "5": 0.2978784108355231,
+      "10": -0.15221367677408532,
+      "20": -0.1428949683367189,
+      "50": -0.0789564621865615
+    },
+    "correlacao_residuo_pwm_mesmo_instante": -0.00848660567242023,
+    "numero_mudancas_pwm": 6,
+    "condicao_inicial": "Media das primeiras 0,3 s de RPM da propria janela; declarada, nao estado inicial universal zero."
+  },
+  "03_validacao": {
+    "rmse_rpm_saida": 7.464006540556661,
+    "mae_rpm_saida": 6.019346025452424,
+    "erro_medio_rpm_saida": 2.280195348269252,
+    "fit_nrmse_percent": 72.98806890993406,
+    "escala_normalizacao_rpm": 68.76183417241418,
+    "rmse_percent_span_modelo": 10.854868300693273,
+    "normalizacao": "Amplitude estatica do modelo congelado na faixa local; auditoria retrospectiva, nao criterio pre-registrado.",
+    "rmse_transitorio_300ms": 8.781039482901843,
+    "rmse_fora_transitorio": 7.38558867549627,
+    "residuos_autocorrelacao": {
+      "1": 0.7408843971993135,
+      "2": 0.57487116528294,
+      "5": 0.4152942891589804,
+      "10": -0.007600820643725102,
+      "20": -0.05726516959603043,
+      "50": -0.1236505058466171
+    },
+    "correlacao_residuo_pwm_mesmo_instante": 0.20877070202033876,
+    "numero_mudancas_pwm": 5,
+    "condicao_inicial": "Media das primeiras 0,3 s de RPM da propria janela; declarada, nao estado inicial universal zero."
+  },
+  "perfil_atraso_tau_so_ajuste": [
+    {
+      "atraso_amostras": 0,
+      "tau_s": 0.05457840870762154,
+      "rmse_rpm": 7.079445234709996
+    },
+    {
+      "atraso_amostras": 1,
+      "tau_s": 0.04500809398888191,
+      "rmse_rpm": 7.0468780818477
+    },
+    {
+      "atraso_amostras": 2,
+      "tau_s": 0.03613410387338082,
+      "rmse_rpm": 7.038323993889581
+    },
+    {
+      "atraso_amostras": 3,
+      "tau_s": 0.028624110889917717,
+      "rmse_rpm": 7.056601376864478
+    }
+  ],
+  "reproducao_regressao_integral": [
+    {
+      "janela_integracao_s": 0.09999999999999787,
+      "j_eq_kg_m2": 0.00022144171675373705,
+      "b_eq_nm_s_rad": 0.012579805951236355,
+      "torque_constante_nm": 0.0008144531089341655,
+      "sem_restricoes": [
+        0.00022144171675373705,
+        0.012579805951236355,
+        0.0008144531089341655
+      ],
+      "condicao_matriz_normalizada": 13.856328711945032,
+      "rmse_integral_nm_s": 0.0010745014583642138,
+      "janelas": 1699
+    },
+    {
+      "janela_integracao_s": 0.19999999999999574,
+      "j_eq_kg_m2": 0.000411941596141068,
+      "b_eq_nm_s_rad": 0.01262261619738065,
+      "torque_constante_nm": 1.5536044926446834e-10,
+      "sem_restricoes": [
+        0.0004124154312977178,
+        0.012841274689876309,
+        -0.0044246247718060915
+      ],
+      "condicao_matriz_normalizada": 14.031570359479186,
+      "rmse_integral_nm_s": 0.0014327732076346315,
+      "janelas": 678
+    },
+    {
+      "janela_integracao_s": 0.2999999999999936,
+      "j_eq_kg_m2": 0.0005570064208654193,
+      "b_eq_nm_s_rad": 0.012623037145975147,
+      "torque_constante_nm": 1.5570938788252203e-09,
+      "sem_restricoes": [
+        0.000560767448905956,
+        0.012969863279615535,
+        -0.00701613197871549
+      ],
+      "condicao_matriz_normalizada": 14.157147040706707,
+      "rmse_integral_nm_s": 0.001631623000949794,
+      "janelas": 483
+    }
+  ],
+  "j_condicional_historico": {
+    "j_eq_kg_m2": 0.0015421252873114226,
+    "b_eq_nm_s_rad": 0.01261849466030149,
+    "tau_corrente_para_velocidade_s": 0.12221151007521028,
+    "hipotese": "Somente atrito viscoso, torque constante zero, Kt preliminar e transmissao ideal.",
+    "status": "Aproximacao condicional; divergencia entre metodos impede confirmar parametros fisicos.",
+    "ajuste": {
+      "rmse_rpm_saida": 7.951376543513765,
+      "mae_rpm_saida": 6.304305423410605,
+      "erro_medio_rpm_saida": 0.16615669087081694,
+      "fit_nrmse_percent": 71.63447923745512
+    },
+    "validacao": {
+      "rmse_rpm_saida": 8.43701064915971,
+      "mae_rpm_saida": 6.700836359043209,
+      "erro_medio_rpm_saida": 2.310794930260354,
+      "fit_nrmse_percent": 69.46680726725906
+    }
+  }
+}

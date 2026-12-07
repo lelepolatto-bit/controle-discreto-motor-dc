@@ -1,0 +1,12 @@
+pwm_inicial,pwm_final,inicio_degrau_s,rpm_inicial_media,rpm_final_media,nivel_63_rpm,t63_desde_degrau_s,metodo
+0.0,48.0,5.03,0.0,59.36468645544554,37.518481839841584,0.2599999999999998,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+48.0,64.0,10.06,59.41666665,97.40099012871288,83.42275908854654,0.08999999999999986,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+64.0,96.0,15.07,97.37500003,154.16666667326731,133.26733334854495,0.049999999999998934,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+96.0,128.0,20.09,154.08333334,192.07920793069306,178.09672608131802,0.030000000000001137,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+128.0,160.0,25.11,192.04166668,225.20627063366337,213.00169637871525,0.03999999999999915,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+160.0,192.0,30.09,225.16666667,259.3646864950495,246.7798151994313,0.08000000000000185,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+192.0,224.0,35.11,259.29166669,278.7128712970297,271.5658680016428,0.020000000000003126,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+255.0,192.0,45.15,285.41666664,250.78382838613862,263.52871286355963,0.10000000000000142,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+192.0,128.0,50.15,250.66666666999998,195.21452147524752,215.62091090691644,0.05000000000000426,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+128.0,64.0,55.16,195.25000002,98.39108910891089,134.0351683241917,0.060000000000002274,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."
+64.0,0.0,60.17,98.375,0.0,36.202,0.05999999999999517,"Primeiro cruzamento de amostra bruta; inclui atraso e ruido, sem interpolacao."

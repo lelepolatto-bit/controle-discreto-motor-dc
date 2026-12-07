@@ -1,0 +1,3 @@
+MATLAB 26.1.0.3346908 (R2026a) Update 5
+Cinco validacoes conferem com Python ate 1e-7.
+Modelo fisico desconhecido bloqueado. Algebra e ZOH testados com parametros SINTETICOS.

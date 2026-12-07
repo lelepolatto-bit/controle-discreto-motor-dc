@@ -1,0 +1,18 @@
+Zero ADC=512.0000; iniciando aquisicao 100 Hz.
+ajuste: etapa 1/9, PWM=0, 5 s
+Ensaio interrompido: /tmp/tmpu26bpbtp/simulated.csv; PARAR ou interrupcao do painel durante a sequencia.
+Zero ADC=512.0000; iniciando aquisicao 100 Hz.
+ajuste: etapa 1/9, PWM=0, 5 s
+ajuste: etapa 2/9, PWM=96, 5 s
+ajuste: etapa 3/9, PWM=128, 5 s
+ajuste: etapa 4/9, PWM=160, 5 s
+ajuste: etapa 5/9, PWM=112, 5 s
+ajuste: etapa 6/9, PWM=144, 5 s
+ajuste: etapa 7/9, PWM=96, 5 s
+ajuste: etapa 8/9, PWM=160, 5 s
+ajuste: etapa 9/9, PWM=0, 5 s
+Ensaio concluido: /tmp/tmpv5v86nhn/simulated.csv; STOP enviado.
+----------------------------------------------------------------------
+Ran 50 tests in 0.509s
+
+OK

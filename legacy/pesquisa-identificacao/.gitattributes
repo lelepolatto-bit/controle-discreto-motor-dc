@@ -1,0 +1,3 @@
+# Preservar bytes originais dos dados e binarios de firmware.
+*.csv -text
+*.hex -text

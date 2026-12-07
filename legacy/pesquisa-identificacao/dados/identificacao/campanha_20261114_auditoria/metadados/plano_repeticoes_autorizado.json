@@ -1,0 +1,31 @@
+{
+  "campanha": "repeticoes_5x",
+  "autorizacao_operador": [
+    "pode repetir os testes que falei",
+    "repita 5x cada teste",
+    "pode começar"
+  ],
+  "protecao_independente": "operador informou ausente e dispensou preocupacao; ausencia nao convertida em protecao existente",
+  "sem_bloqueio_rotor": true,
+  "sem_inversao": true,
+  "sem_pwm255": true,
+  "limites_coletor": {
+    "pwm_max": 96,
+    "corrente_indicada_abs_max_a": 1.25,
+    "rpm_motor_abs_max": 1500,
+    "dt_telemetria_max_ms": 30,
+    "sem_movimento_s": 2
+  },
+  "firmware": "normal atual, sem alteracao/upload; limites do coletor nao sao protecao eletrica independente",
+  "E01": {
+    "repeticoes": 5,
+    "duracao_s": 30,
+    "modo": "diagnostico zero"
+  },
+  "E02_E03_E04_E05_E11_E14": "intervencao/calibracao manual faltante; nao simular repeticoes",
+  "E06_E08_E10": "mesmos cinco ensaios de patamares; declarados multiplos objetivos, nao ensaios independentes duplicados",
+  "E09": "cinco arquivos reservados a validacao, sem reestimacao dos parametros",
+  "E07": "cinco sequencias de pulsos de baixa duracao com pausas e manutencao descendente",
+  "E12": "derivacao ideal SI de Ke historico, nao medicao independente",
+  "La": "nao identificavel confiavelmente com aquisicao atual; nenhum valor arbitrario"
+}

@@ -1,0 +1,2 @@
+# Graficos ao vivo no painel e visualizacao/exportacao de CSVs.
+matplotlib>=3.6,<4

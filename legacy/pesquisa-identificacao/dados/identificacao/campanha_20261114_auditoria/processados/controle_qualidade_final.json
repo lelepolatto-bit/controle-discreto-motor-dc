@@ -1,0 +1,90 @@
+{
+  "criterio": "Primeiras cinco repeticoes com sequencia aplicada igual a planejada e parada verificada; selecao sem usar erro do modelo.",
+  "selecionadas": {
+    "E06_E08_E10": [
+      "E06_E08_E10_rep01.csv",
+      "E06_E08_E10_rep02.csv",
+      "E06_E08_E10_rep03.csv",
+      "E06_E08_E10_rep04.csv",
+      "E06_E08_E10_rep06.csv"
+    ],
+    "E09": [
+      "E09_rep01.csv",
+      "E09_rep03.csv",
+      "E09_rep04.csv",
+      "E09_rep05.csv",
+      "E09_rep06.csv"
+    ],
+    "E07": [
+      "E07_rep01.csv",
+      "E07_rep02.csv",
+      "E07_rep03.csv",
+      "E07_rep04.csv",
+      "E07_rep05.csv"
+    ]
+  },
+  "quarentena": [
+    {
+      "arquivo": "E06_E08_E10_rep05.csv",
+      "sequencia_observada": [
+        0,
+        64,
+        80,
+        96,
+        80,
+        64,
+        0,
+        64,
+        0,
+        64,
+        80,
+        0,
+        64,
+        80,
+        96,
+        0
+      ],
+      "sequencia_planejada": [
+        0,
+        64,
+        80,
+        96,
+        80,
+        64,
+        0,
+        64,
+        80,
+        0,
+        64,
+        80,
+        96,
+        0
+      ]
+    },
+    {
+      "arquivo": "E09_rep02.csv",
+      "sequencia_observada": [
+        0,
+        64,
+        88,
+        72,
+        96,
+        0,
+        96,
+        80,
+        64,
+        0
+      ],
+      "sequencia_planejada": [
+        0,
+        64,
+        88,
+        72,
+        96,
+        80,
+        64,
+        0
+      ]
+    }
+  ]
+}
