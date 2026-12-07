@@ -6,12 +6,6 @@
 
 **Professor** — Prof. Dr. João Domingos
 
-## Vídeo explicativo
-
-https://github.com/user-attachments/assets/47ec5466-1aef-4651-8d0f-bc470959ac1d
-
-[Baixar o vídeo original · 52 s](media/video-explicativo.mp4)
-
 ## Resumo
 
 O projeto investigou a relação entre o acionamento por PWM e a velocidade de um motor de corrente contínua sujeito a diferentes desbalanceamentos. A equipe construiu uma bancada com massas ajustáveis, instrumentou o eixo e realizou duas séries de ensaios em malha aberta. Os dados serviram para identificar um modelo de velocidade e comparar, em simulação, cinco estratégias de controle discreto. A série com 119,31 g a 50 mm apresentou ganho estático de aproximadamente 0,163 rad/s por unidade de PWM. No cenário simulado com degrau de carga, PI e LQI limitaram a queda de velocidade a aproximadamente 1 rad/s.
@@ -26,6 +20,7 @@ O projeto investigou a relação entre o acionamento por PWM e a velocidade de u
 4. [Resultados e discussão](#4-resultados-e-discussão)
 5. [Conclusão](#5-conclusão)
 6. [Reprodução e documentação](#6-reprodução-e-documentação)
+7. [Vídeo explicativo](#7-vídeo-explicativo)
 
 ## 1. Introdução
 
@@ -118,3 +113,9 @@ A bancada permitiu medir a relação entre PWM e velocidade e observar o aumento
 O roteiro de reprodução começa pelos CSVs e pelos scripts de análise. Os procedimentos de montagem e operação ficam no guia da bancada. O repositório também reúne desenhos, firmware, dados, resultados e o histórico da pesquisa.
 
 [Guia de reprodução](docs/reproducao.md) · [Firmware e calibração](firmware/README.md) · [Inventário dos arquivos](docs/rastreabilidade.md) · [Desenvolvimento do artigo](article/README.md) · [Versões históricas](legacy/README.md)
+
+## 7. Vídeo explicativo
+
+https://github.com/user-attachments/assets/47ec5466-1aef-4651-8d0f-bc470959ac1d
+
+[Baixar o vídeo original · 52 s](media/video-explicativo.mp4)
