@@ -13,7 +13,7 @@ O manuscrito revisado se intitula *Experimental Modelling and Simulation-Based C
 
 ## Evolução e acervo local
 
-O acervo local `article/acervo-local/` reúne a versão inicial em inglês, arquivos preliminares, a revisão de **04/12/2026** com LaTeX, BibTeX, estilo, referências, figuras, tabelas e histórico editorial, e o documento técnico consolidado de **110 páginas**. A cópia de trabalho inclui o PDF revisado de nove páginas. A publicação desses arquivos foi condicionada à autorização dos autores. Por isso a cópia editorial fica em diretório ignorado pelo Git. O estado verificado é de revisão de manuscrito.
+O acervo local `article/acervo-local/` reúne a versão inicial em inglês, arquivos preliminares, a revisão do manuscrito com LaTeX, BibTeX, estilo, referências, figuras, tabelas e histórico editorial, e o documento técnico consolidado de **110 páginas**. A cópia de trabalho inclui o PDF revisado de nove páginas. A publicação desses arquivos foi condicionada à autorização dos autores. Por isso a cópia editorial fica em diretório ignorado pelo Git. O estado verificado é de revisão de manuscrito.
 
 Para compilar o acervo local, selecione `Artigo_JME.tex` como documento principal na pasta `revisao-2026-12-04`. Na instalação LaTeX com as dependências do estilo, use pdfLaTeX, BibTeX e duas passagens de pdfLaTeX, conservando `figuras/`, `Referencias.bib`, `Opcoes_ABNT.bib` e `infocomp.sty`.
 

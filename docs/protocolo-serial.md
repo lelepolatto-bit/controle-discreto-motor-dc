@@ -1,6 +1,6 @@
 # Integração do dashboard com o Nano
 
-Na versão da captura de 07/12/2026, USB-serial opera a **500000 baud, ASCII, 8 bits, sem paridade e 1 bit de parada (8N1)**. Cada quadro termina em LF. O receptor do firmware descarta CR. As fontes são [main.c](../firmware/src/main.c), [command.c](../firmware/src/command.c), [uart.c](../firmware/src/uart.c) e [protocol.py](../dashboard/protocol.py).
+No firmware de referência, a interface USB-serial opera a **500000 baud, ASCII, 8 bits, sem paridade e 1 bit de parada (8N1)**. Cada quadro termina em LF. O receptor do firmware descarta CR. As fontes são [main.c](../firmware/src/main.c), [command.c](../firmware/src/command.c), [uart.c](../firmware/src/uart.c) e [protocol.py](../dashboard/protocol.py).
 
 ```mermaid
 sequenceDiagram
@@ -47,4 +47,4 @@ A telemetria informa o PWM aplicado e funciona como retorno de estado. Comando i
 
 ## Compatibilidade histórica
 
-O painel decodifica `MOTOR,1` (apenas os sete campos até CPR), `MOTOR,2` e `MOTOR,3` (incluem o MPU sem campo de identidade), além de `MOTOR,4`. Em `MOTOR,2`, aceleração é dividida por 16384. `VIB,1` termina em `gz` e é interpretado com identidade 0x68. A campanha de 30/11 registrou `MOTOR,1` a 115200 baud. A velocidade serial faz parte da configuração do firmware e do programa de aquisição. Use a versão correspondente ao equipamento. [Versões históricas](../legacy/README.md)
+O painel decodifica `MOTOR,1` (apenas os sete campos até CPR), `MOTOR,2` e `MOTOR,3` (incluem o MPU sem campo de identidade), além de `MOTOR,4`. Em `MOTOR,2`, aceleração é dividida por 16384. `VIB,1` termina em `gz` e é interpretado com identidade 0x68. A série C0–C6 registrou `MOTOR,1` a 115200 baud. A velocidade serial faz parte da configuração do firmware e do programa de aquisição. Use a versão correspondente ao equipamento. [Versões históricas](../legacy/README.md)

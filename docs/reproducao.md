@@ -2,7 +2,7 @@
 
 ## Reproduzir os resultados registrados
 
-1. Instale Python 3 com as bibliotecas de [análise](../matlab/README.md#ordem-de-execução). Comece por `analise.py` para C0–C6 e execute `analise_119g.py` para o ensaio de dezembro. Confira os CSVs de saída e as figuras com o [acervo de resultados](../results/README.md).
+1. Instale Python 3 com as bibliotecas de [análise](../matlab/README.md#ordem-de-execução). Comece por `analise.py` para C0–C6 e execute `analise_119g.py` para o ensaio com 119,31 g. Confira os CSVs de saída e as figuras com o [acervo de resultados](../results/README.md).
 2. Execute os [scripts MATLAB](../matlab/README.md) na ordem identificação, modelagem, discretização e controle. Use Control System Toolbox para sintonia e Simulink para reconstruir e rodar o [modelo de blocos](../simulink/README.md).
 3. Para traçar um CSV de motor já registrado pelo painel, use Matplotlib por meio do próprio plotador. Este comando roda na raiz do repositório com as dependências do dashboard instaladas.
 

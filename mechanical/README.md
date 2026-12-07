@@ -20,4 +20,4 @@ Para uma massa pontual fixa a raio $r$, o incremento de inércia referido ao dis
 
 A montagem deve girar livremente com a potência cortada. Fixe a base, alinhe os eixos, confira a folga do disco e use retenção adequada das massas e uma proteção física antes de acionar. As fotografias documentam a montagem, e os raios confirmados de ensaio constam em [dados e ensaios](../docs/ensaios.md). O acervo disponível fornece o render e as fotografias. Os arquivos CAD editáveis, tolerâncias, cotas de fabricação e especificações de materiais seguem pendentes.
 
-A [malha STL histórica do disco](../legacy/pesquisa-identificacao/dados/identificacao/campanha_20261114_auditoria/brutos/disco.stl) integra o acervo da campanha de 14/11. A malha registra a geometria do disco usada na análise daquela campanha.
+A [malha STL histórica do disco](../legacy/pesquisa-identificacao/dados/identificacao/campanha_20261114_auditoria/brutos/disco.stl) integra o acervo da campanha histórica de identificação. A malha registra a geometria do disco usada na análise daquela campanha.

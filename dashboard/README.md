@@ -1,6 +1,6 @@
 # Dashboard em Python
 
-![Interface original em 07/12/2026 com o Arduino desconectado](../images/dashboard-2026-12-07.png)
+![Interface original com o Arduino desconectado](../images/dashboard-tkinter.png)
 
 O painel Tkinter usa PySerial para a comunicação com o Nano e Matplotlib para gráficos. Na seção de conexão, **Atualizar** lista as portas disponíveis e **Conectar** abre a porta selecionada. Aguarde a telemetria inicial antes de operar. O painel mantém a saída parada ao abrir e ao reconectar.
 
