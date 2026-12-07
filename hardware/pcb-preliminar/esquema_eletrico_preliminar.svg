@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<rect width="1400" height="900" fill="#fff"/>
+<style>text{font-family:Arial,sans-serif;fill:#18334b}.head{font-size:23px;font-weight:bold}.title{font-size:17px;font-weight:bold}.sub{font-size:13px}.pin{font-size:15px}.wire{fill:none;stroke:#187d70;stroke-width:3}.power{fill:none;stroke:#d17a20;stroke-width:3}.box{fill:#eff5f9;stroke:#1d526d;stroke-width:2}</style>
+<text x="48" y="52" class="head">Controle Discreto — proposta de ligações (Arduino Nano + L298N módulo)</text>
+<text x="48" y="79" class="sub">REV A • ESQUEMA DE INTERLIGAÇÃO, NÃO É ESQUEMÁTICO KiCad VALIDADO PARA FABRICAÇÃO</text>
+<rect x="65" y="160" width="265" height="430" rx="10" class="box"/>
+<text x="105" y="190" class="title">U1 Arduino Nano 5 V</text>
+<g class="pin"><text x="105" y="249">D2 — encoder A</text><text x="105" y="299">D3 — encoder B</text><text x="105" y="349">D9 — PWM ENA</text><text x="105" y="399">D7 — IN1</text><text x="105" y="449">D8 — IN2</text><text x="105" y="499">GND</text><text x="105" y="549">5V — alimentação lógica*</text></g>
+<rect x="630" y="155" width="290" height="335" rx="10" class="box"/>
+<text x="675" y="188" class="title">J3 / J2 — L298N módulo</text>
+<g class="pin"><text x="664" y="249">ENA (sem jumper)</text><text x="664" y="299">IN1</text><text x="664" y="349">IN2</text><text x="664" y="399">GND</text><text x="664" y="449">+12V (VS)</text></g>
+<rect x="1060" y="170" width="275" height="200" rx="10" class="box"/><text x="1095" y="207" class="title">Motor GA12/JGA12</text><text x="1095" y="254" class="pin">M+ ← OUT1</text><text x="1095" y="305" class="pin">M− ← OUT2</text>
+<rect x="1010" y="525" width="325" height="180" rx="10" class="box"/><text x="1060" y="557" class="title">J5 — Encoder 5 V</text><text x="1050" y="592" class="pin">1: VCC  2: GND</text><text x="1050" y="633" class="pin">3: A      4: B</text>
+<g class="wire"><path d="M330 343 H500 V240 H630"/><path d="M330 393 H520 V289 H630"/><path d="M330 443 H545 V341 H630"/><path d="M330 493 H570 V392 H630"/><path d="M330 243 H400 V740 H976 V617 H1010"/><path d="M330 293 H420 V760 H994 V658 H1010"/><path d="M920 237 H1060"/><path d="M920 292 H1060"/></g>
+<g class="power"><path d="M780 490 V820 H1080"/><path d="M330 543 H585 V710 H1010"/></g>
+<text x="1095" y="817" class="pin">+12 V via proteção → L298N</text>
+<text x="48" y="827" class="sub">* Nano: USB durante desenvolvimento; para alimentar por 5 V externo, implementar seleção/isolamento contra retorno via USB.</text>
+<text x="48" y="852" class="sub">GND do Nano, L298N, fonte 12 V e encoder deve ser comum. OUT1/OUT2 são saídas do módulo, NÃO sinais do Nano.</text>
+<text x="48" y="877" class="sub">Fusível, proteção, buck, medição analógica e capacitores exigem dimensionamento — ver README.md.</text>
+</svg>

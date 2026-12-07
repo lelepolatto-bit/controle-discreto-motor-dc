@@ -20,7 +20,7 @@ def main():
         parser.error('--seconds deve estar entre 0 e 300')
 
     latest_measurement = None
-    options = dict(baudrate=115200, timeout=0.1, write_timeout=0.2)
+    options = dict(baudrate=500000, timeout=0.1, write_timeout=0.2)
     print('PWM mantido em zero. Abertura da porta pode reiniciar o Nano.')
     print('A/B: niveis; bordas: interrupcoes por canal; invalidas: mudancas simultaneas.')
     with serial.Serial(arguments.port, **options) as connection:

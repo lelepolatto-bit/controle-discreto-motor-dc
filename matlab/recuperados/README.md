@@ -1,0 +1,5 @@
+# Códigos recuperados do documento técnico
+
+A fonte é o volume `MOTOR-CC-DOCUMENTO-COMPLETO.pdf` de 110 páginas, com as páginas de cada script mapeadas no [índice MATLAB](../README.md). A recuperação de relatórios publicados pelo MATLAB extraiu os blocos de código em fonte monoespaçada, preservando comandos e funções. Quebras de linha e hifens introduzidos pela paginação foram recompostos e o texto narrativo dos relatórios fica na fonte PDF. Nas listagens numeradas, conservaram-se os códigos e comentários legíveis. Nos Python foram ajustados os caminhos e a criação do diretório de saídas. Em `controladores_119g.m`, foi acrescentada a criação de `dados_tex/`.
+
+A verificação de sintaxe dos nove `.m` (incluindo os dois originais) passou com MISS_HIT. A instalação local do MATLAB solicitou licença para executar. Assim, os `.m` recuperados estão disponíveis para conferência e reprodução, com execução de MATLAB/Simulink pendente. As métricas históricas de simulação citadas na documentação vêm dos relatórios de origem.

@@ -1,0 +1,4 @@
+{"tipo": "inicio", "ensaio_id": "e75c012b5bcd4adbb04f0d037d49850a", "hora_utc": "2026-11-26T22:06:06.199+00:00", "amostras_gravadas": 0, "csv": "volta_encoder_20261126_190606_197440.csv", "contexto": {"modo": "volta_manual_saida", "porta": "/dev/ttyUSB0", "baud": 115200, "pwm": 0}, "calibracao": {"vref_v": null, "zero_v": null, "sensibilidade_v_a": null}}
+{"tipo": "zero_referencia", "ensaio_id": "e75c012b5bcd4adbb04f0d037d49850a", "hora_utc": "2026-11-26T22:06:08.794+00:00", "amostras_gravadas": 21, "contagem_bruta": -1, "tempo_arduino_ms": 1050}
+{"tipo": "volta_finalizada", "ensaio_id": "e75c012b5bcd4adbb04f0d037d49850a", "hora_utc": "2026-11-26T22:06:38.167+00:00", "amostras_gravadas": 607, "contagem_inicial": -1, "contagem_final": -1433, "delta_contagens": -1432, "tempo_arduino_ms": 30350}
+{"tipo": "fim", "ensaio_id": "e75c012b5bcd4adbb04f0d037d49850a", "hora_utc": "2026-11-26T22:06:38.168+00:00", "amostras_gravadas": 607, "motivo": "operadora_concluiu_volta"}

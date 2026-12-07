@@ -1,0 +1,6 @@
+arquivo,segmento,pwm_aplicado,inicio_arduino_ms,fim_arduino_ms,amostras,duracao_entre_amostras_ms,estado,rpm_medio,rpm_dp,adc_medio
+piloto_painel_20261126_143948_228804.csv,0,0,100,3050,60,2950,estavel,0.0,0.0,512.952
+piloto_painel_20261126_143948_228804.csv,0,50,3100,3100,1,0,janela_insuficiente,,,
+piloto_painel_20261126_143948_228804.csv,0,0,3150,8100,100,4950,estavel,0.0,0.0,513.143
+motor_20261114_150226.csv,0,0,12250,15550,34,3300,estavel,0.0,0.0,513
+motor_20261114_150226.csv,0,102,15650,25350,98,9700,variacao_excessiva,,,

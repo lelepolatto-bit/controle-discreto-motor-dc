@@ -1,0 +1,17 @@
+{
+  "csv": "/home/leticia/Área de trabalho/8• semestre/Controle Discreto/Coleta de dados/06_parafuso_30p52g_raio_35mm_200ms_2026-11-30.csv",
+  "fonte": "amostras.csv",
+  "periodo_alvo_ms": 200,
+  "metodo": "Primeira amostra bruta disponível em cada instante da malha de 200 ms.",
+  "janela_rpm_ms": "A janela original de cada leitura está em intervalo_arduino_ms.",
+  "massa_adicionada_g": 30.52,
+  "raio_mm": 35.0,
+  "amostras_exportadas": 1225,
+  "amostras_brutas": 4898,
+  "intervalos_reais_ms": {
+    "200": 1224
+  },
+  "eventos_apos_ultima_amostra": [
+    "parada_confirmada@2026-11-30T20:00:33.091+00:00 | fim_ensaio@2026-11-30T20:00:33.091+00:00 | fim_campanha@2026-11-30T20:00:33.099+00:00"
+  ]
+}

@@ -50,7 +50,7 @@ ISR(INT1_vect)
 
 void sensors_init(void)
 {
-    /* D2 / INT0 = encoder A; D3 / INT1 = encoder B. */
+    /* D2 / INT0 = encoder A (branco); D3 / INT1 = encoder B (verde). */
     ENCODER_DDR &= (uint8_t)~(_BV(ENCODER_A_BIT) | _BV(ENCODER_B_BIT));
 #if ENCODER_PULLUPS
     /* NPN open collector: PORT em 1, com DDR em 0, ativa o pull-up

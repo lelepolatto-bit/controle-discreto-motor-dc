@@ -1,0 +1,39 @@
+Conector,Via,Rotulo serigrafia,Net,Destino
+J1,1,+12V IN,+12V_MOTOR,Entrada de fonte 12V
+J1,2,GND IN,GND,Retorno da fonte
+J2,1,+12V L298,+12V_MOTOR_PROT,Alimentacao modulo L298N
+J2,2,GND L298,GND,Retorno modulo
+J2,3,5V L298 NC,NC,Reservado sem conexao ate verificar jumper
+J3,1,ENA,PWM_A,Arduino D9
+J3,2,IN1,DIR_A1,Arduino D7
+J3,3,IN2,DIR_A2,Arduino D8
+J3,4,IN3,DIR_B1,Arduino D11
+J3,5,IN4,DIR_B2,Arduino D12
+J3,6,ENB,PWM_B,Arduino D10
+J3,7,GND,GND,Terra comum
+J4,1,M1+,MOTOR1_OUT1,J12 via 1
+J4,2,M1-,MOTOR1_OUT2,J12 via 2
+J5,1,ENC1 5V,+5V_LOGIC,Encoder 1 VCC
+J5,2,ENC1 GND,GND,Encoder 1 GND
+J5,3,ENC1 A,ENC1_A,Arduino D2
+J5,4,ENC1 B,ENC1_B,Arduino D3
+J6,1,M2+,MOTOR2_OUT3,J13 via 1
+J6,2,M2-,MOTOR2_OUT4,J13 via 2
+J7,1,ENC2 5V,+5V_LOGIC,Encoder 2 VCC
+J7,2,ENC2 GND,GND,Encoder 2 GND
+J7,3,ENC2 A,ENC2_A,Arduino D4
+J7,4,ENC2 B,ENC2_B,Arduino D5
+J8,1,5V EXT,+5V_EXTERNAL,Regulada com selecao USB
+J8,2,GND,GND,Terra comum
+J9,1,5V,+5V_LOGIC,Sensor opcional de corrente
+J9,2,I SENSE,CURR_SENSE,Arduino A0
+J9,3,GND,GND,Sensor de corrente
+J10,1,5V,+5V_LOGIC,Sensor opcional de tensao
+J10,2,V SENSE,VOLT_SENSE,Arduino A1 com sinal condicionado
+J10,3,GND,GND,Sensor de tensao
+J11,1,STOP,STOP_REQUEST,Arduino D6
+J11,2,GND,GND,Botao externo
+J12,1,OUT1 L298,MOTOR1_OUT1,L298N OUT1
+J12,2,OUT2 L298,MOTOR1_OUT2,L298N OUT2
+J13,1,OUT3 L298,MOTOR2_OUT3,L298N OUT3
+J13,2,OUT4 L298,MOTOR2_OUT4,L298N OUT4

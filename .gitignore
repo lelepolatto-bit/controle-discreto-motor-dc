@@ -6,3 +6,10 @@ dados/*
 !dados/.gitkeep
 compile_commands.json
 .vscode/
+
+# Acervo editorial em revisão e saídas locais
+/article/acervo-local/
+/data/local/
+/matlab/saida/
+/simulink/saida/
+/dados_brutos/

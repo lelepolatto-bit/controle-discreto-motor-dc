@@ -45,3 +45,21 @@ class PlotCsvTests(unittest.TestCase):
         times, values = break_at_missing_samples([0, .1, .5], [10, 20, 30])
         self.assertEqual(times, [0, .1, .2, .5])
         self.assertTrue(math.isnan(values[2]))
+
+    def test_full_rate_gap_and_segment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'test.csv'
+            with path.open('w', newline='', encoding='utf-8') as file:
+                writer = csv.writer(file)
+                writer.writerow((*REQUIRED_COLUMNS, 'segmento', 'lacuna_ms'))
+                writer.writerows([
+                    (0, 0, 0, 0, 0, 0, ''), (.05, 0, 0, 0, 0, 0, ''),
+                    (.15, 0, 0, 0, 0, 0, 50), (.15, 0, 0, 0, 0, 0, ''),
+                    (0, 0, 0, 0, 0, 1, ''),
+                ])
+            data = read_csv(path)
+            self.assertEqual(data.segments, {0, 1})
+            times, speed = break_at_missing_samples(data.time_s, data.speed_rpm, data.gaps)
+            self.assertEqual(times, [0, .05, .1, .15, .15])
+            self.assertTrue(math.isnan(speed[2]))
+            self.assertEqual(read_csv(path, 1).time_s, [0])

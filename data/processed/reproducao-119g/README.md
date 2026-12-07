@@ -1,0 +1,3 @@
+# Reprocessamento do ensaio de 119,31 g
+
+Estes três arquivos foram gerados com [analise_119g.py](../../../matlab/recuperados/analise_119g.py) a partir do CSV de motor, dos eventos e do CSV de vibração da sessão `varredura_tempo_20261203_140045_650419`, com os dados tratados de C0–C6 como referência. Preservam a distinção entre o ajuste de fase até PWM 180 (16,1 ms) e o ajuste com todos os patamares (21,8 ms). O ganho estático foi 0,1632 rad/s/PWM e a amplitude síncrona corrigida, 17,77 RPM na faixa PWM 50–100. A série inercial teve 24,01% de leituras marcadas válidas. São saídas de reprocessamento da coleta física.

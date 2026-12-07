@@ -1,0 +1,1 @@
+Ajuste offline MATLAB. Faixa PWM64..96; sem medidas novas.

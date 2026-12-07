@@ -1,311 +1,84 @@
-# Controle simples de motor DC — Arduino Nano
+# Controle Discreto de Motor de Corrente Contínua
 
-Para reconstruir o projeto por etapas, consulte o [guia para refazer manualmente](GUIA_PARA_REFAZER_MANUALMENTE.md).
+Desenvolvimento de uma bancada experimental para identificação, modelagem matemática e controle discreto de um motor de corrente contínua submetido a diferentes condições de carga.
 
-Firmware em **C puro / AVR Libc**, para ATmega328P de 16 MHz, e painel Python
-Tkinter. O painel envia PWM direto de 0 a 255. **Sem PID, rampa ou controle de
-RPM.** Direção fixa: IN1 alto e IN2 baixo durante acionamento.
+<p align="center"><img src="images/bancada-cad.jpeg" alt="Modelo CAD original da bancada com motorredutor, disco e encoder" width="760"></p>
 
-A implementação anterior está preservada em `versao_anterior/`, incluindo
-firmware, painel, documentação e testes. Os arquivos ativos usam um protocolo
-novo e devem ser usados juntos; o painel simples exige o firmware simples.
+**IFSP — Campus Catanduva** · Engenharia de Controle e Automação · Controle Discreto · 2026
 
-## Pinos preservados
+**Equipe** | Letícia Polatto de Novaes, Diogo Hantke, Wesley Basso e Luiz Menino
 
-As macros de pinagem estao em `firmware/include/pins.h`: `L298N_ENA_*`,
-`L298N_IN1_*`, `L298N_IN2_*`, `ENCODER_*` e `CURRENT_SENSOR_*`.
-`motor.c` e `sensors.c` usam essas definicoes para configurar e acessar os pinos.
-ENA permanece em D5 (Timer0 / OC0B), e o encoder em D2/D3 (INT0/INT1).
-Mudar esses pinos exige adaptar tambem os perifericos correspondentes.
+**Professor** | Prof. Dr. João Domingos
 
+## Sumário
 
-| Função | Nano | AVR |
-|---|---|---|
-| PWM / ENA do driver | D5 | PD5 / OC0B |
-| IN1 do driver | D8 | PB0 |
-| IN2 do driver | D9 | PB1 |
-| LED L (conexão) | D13 | PB5 |
-| Encoder A | D2 | PD2 / INT0 |
-| Encoder B | D3 | PD3 / INT1 |
-| Saída analógica do sensor de corrente | A0 | PC0 / ADC0 |
+1. [Bancada mecânica e instrumentação](#bancada-mecânica-e-instrumentação)
+2. [Firmware, dashboard e comunicação](#firmware-dashboard-e-comunicação)
+3. [Ensaios e identificação](#ensaios-e-identificação)
+4. [Controladores e resultados](#controladores-e-resultados)
+5. [Artigo científico](#artigo-científico)
+6. [Reprodução](#reprodução)
 
-PWM de aproximadamente 977 Hz no Timer0. Timer1 fornece o relógio de 1 ms e
-corta o PWM após 1 segundo sem renovar o comando. GND comum entre Nano, sensor,
-encoder e driver; entradas do Nano devem respeitar sua alimentação de 5 V.
-O motor é alimentado pelo driver, dimensionado para sua corrente.
+## Percurso do projeto
 
-## Compilar e gravar
-
-Na pasta `controle_discreto`:
-
-```bash
-cd firmware
-~/.platformio/penv/bin/pio run -e nano_novo
-~/.platformio/penv/bin/pio run -e nano_novo -t upload --upload-port /dev/ttyUSB0
+```mermaid
+flowchart LR
+  A["Montagem mecânica e eletrônica"] --> B["Firmware Arduino"]
+  B <-->|"Serial USB"| C["Dashboard Python"]
+  A --> D["Ensaios sob diferentes cargas"]
+  C --> D --> E["Dados CSV"] --> F["Processamento Python e MATLAB"]
+  F --> G["Identificação e modelagem"] --> H["Discretização ZOH"]
+  H --> I["Projeto de PD, PI, PID, LQR e LQI"]
+  I --> J["Simulações MATLAB e Simulink"]
+  J --> K["Análise dos resultados"]
+  E --> K --> L["Artigo científico"]
 ```
 
-Ajuste a porta. Use `nanoatmega328` no lugar de `nano_novo` para bootloader antigo.
-Feche o painel e outros monitores seriais antes de gravar. Compilar não grava a
-placa. O firmware atualizado foi gravado e verificado em `/dev/ttyUSB0` com
-o ambiente `nano_novo` em 14/11/2026.
+## Bancada mecânica e instrumentação
 
-## Abrir o painel
+O disco no eixo de saída do redutor recebe parafusos em diferentes raios. A inércia adicional varia com o quadrado do raio. Com o eixo na horizontal, o peso da massa excêntrica produz torque periódico a cada volta.
 
-```bash
-cd dashboard
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python app.py
-```
+| Componente | Especificação do projeto |
+| --- | --- |
+| Motor e transmissão | Maxon RE40 12 V, referência de catálogo 148866, e redutor GP52C de relação informada próxima de 6:1 |
+| Acionamento | BTS7960/IBT-2, PWM de 8 bits a aproximadamente 977 Hz, um sentido |
+| Aquisição | Arduino Nano (ATmega328P, 16 MHz) |
+| Encoder | Incremental em quadratura, 1440 contagens por volta configuradas no firmware |
+| Corrente e vibração | ACS712-20A e MPU6050, com suporte no software à identificação de MPU6500 |
+| Tensão nos ensaios | 7,694 V nos terminais do motor em PWM 255 na série do multímetro, faixa efetiva documentada em torno de 7,9 V |
 
-Tkinter deve estar instalado; no Debian/Ubuntu, pacote `python3-tk`.
-Selecione ou digite a porta serial e clique em **Conectar**. Aguarde os dados
-aparecerem: abrir a porta pode reiniciar o Nano. Ajuste o PWM e clique em
-**Iniciar**. Enquanto ativo, a barra altera o PWM diretamente, sem rampa.
-**PARAR** zera a barra e envia parada imediatamente. Desconectar ou fechar o
-painel também solicita parada. Abrir ou reconectar nunca inicia o motor.
+[CAD anotado, fotos e montagem](mechanical/README.md) · [Diagrama eletrônico, pinos e PCB histórica](hardware/README.md)
 
-O painel repete o comando a cada 200 ms. Se a telemetria ficar ausente por 1 s,
-solicita parada e exige novo clique em Iniciar. Se o programa fechar abruptamente
-ou o USB cair, o timeout do firmware zera PWM em até 1 s após o último comando.
-Ao parar, PWM, IN1 e IN2 ficam baixos; isso não garante parada mecânica imediata.
+## Firmware, dashboard e comunicação
 
-## LED L: estado da conexao
+O painel Tkinter controla manualmente o PWM, apresenta os dados ao operador e grava o motor e a vibração em CSV. O Nano recebe comandos pela USB, aplica o PWM e envia a telemetria a 500000 baud, 8N1. O firmware é escrito em C com AVR Libc.
 
-O LED L integrado ao Nano (D13 / PB5) acende ao receber comandos validos do
-painel. Com o motor parado, o painel envia `PING` a cada 200 ms enquanto recebe
-telemetria recente; em movimento, os comandos PWM mantem a indicacao acesa.
-**PARAR** interrompe o motor e mantem a indicacao de conexao.
+<p align="center"><img src="images/dashboard-2026-12-07.png" alt="Captura original da interface Tkinter em 7 de dezembro de 2026" width="820"></p>
 
-Ao desconectar ou fechar o painel, `DISCONNECT` zera o PWM e apaga o LED.
-Se o USB cair ou o programa encerrar abruptamente, o LED apaga apos 1 s sem
-comandos. `PING` nao altera o PWM nem renova seu timeout. O LED inicia apagado
-no firmware; o bootloader pode piscar esse LED durante o reset/upload.
-A pinagem esta nas macros `CONNECTION_LED_*` de `pins.h`.
+[Firmware e calibração](firmware/README.md) · [Instalação do painel](dashboard/README.md) · [Protocolo serial](docs/protocolo-serial.md)
 
-## Encoder, ângulo e RPM
+## Ensaios e identificação
 
-O encoder possui saidas **NPN open collector**. Os dois canais precisam de
-pull-up: `ENCODER_PULLUPS = 1` em `firmware/include/config.h` habilita os
-pull-ups internos do ATmega328P em D2 e D3. A inicializacao configura ambos
-como entradas e escreve 1 nos respectivos bits de PORTD. Quando o transistor
-do encoder conduz, o canal vai a zero; quando desliga, o pull-up leva a entrada
-ao nivel alto. O GND do encoder deve estar conectado ao GND do Nano.
+Em 30/11/2026 foram registrados sete ensaios em malha aberta, de C0 sem massa a C6 com 30,52 g a 50 mm. Em 03/12/2026 a equipe estudou um desbalanceamento de 119,31 g a 50 mm e acrescentou aquisição inercial. O ajuste dessa última campanha indicou ganho de aproximadamente 0,163 rad/s por unidade de PWM e constante de tempo de aproximadamente 16 ms. O modelo nominal de projeto foi
 
-Essa configuracao habilita os pull-ups, mas a qualidade dos sinais ainda deve
-ser conferida na montagem e na velocidade real. Pull-ups externos, se usados,
-devem ir para a alimentacao logica de 5 V do Nano, e nao para a alimentacao
-do motor.
+$$
+G(s)=\frac{0{,}158}{0{,}010s+1},\qquad T_s=5\ \mathrm{ms}.
+$$
 
+[Protocolo, dados e tratamento](docs/ensaios.md) · [Parâmetros e discretização](docs/modelagem.md) · [Scripts MATLAB e Python](matlab/README.md)
 
-Quadratura x4 em D2/D3: **360 PPR por canal × 4 = 1440 contagens/volta**.
-Ajuste `ENCODER_CPR` em `firmware/include/config.h` caso a especificação de 360
-já inclua a quadratura. O firmware informa essa configuração ao painel.
+## Controladores e resultados
 
-- Ângulo: `(contagem % CPR) × 360 / CPR`, relativo à posição ao ligar a placa.
-- RPM: `delta_contagens × 60000 / (intervalo_ms × CPR)`.
+No cenário simulado de 20 a 30 rad/s com degrau de carga de 0,05 N·m, o PI apresentou a menor integral do erro absoluto (0,36 rad). O LQI teve 4,6% de sobressinal, erro pré-carga arredondado a 0,00 rad/s e queda de 0,97 rad/s com carga. O PID teve a menor acomodação (18,3 ms) e maior variação do PWM. As campanhas físicas são de acionamento em malha aberta.
 
-Não há referência absoluta, homing ou compensação de redutor. O sentido do sinal
-depende da ligação A/B. Confirme a contagem girando o eixo uma volta antes de
-confiar nas unidades. RPM é a média por janela de aproximadamente 50 ms e pode
-oscilar em baixa rotação. A contagem por interrupções depende da frequência das
-bordas e ainda precisa ser validada na rotação máxima do motor real.
+[Ganhos, equações e comparação](docs/controladores.md) · [Figuras e discussão](results/README.md) · [Reconstrução no Simulink](simulink/README.md)
 
-## Corrente HW-872A/B/C — variante de 20 A
+## Artigo científico
 
-O firmware lê A0 e envia a média de oito amostras a cada janela de 50 ms. O painel
-mostra ADC e tensão; para exibir ampères, preencha:
+O manuscrito integra a metodologia da bancada, a identificação experimental e a comparação em simulação. A revisão de 04/12/2026 explicita as limitações das medições e discute o LQR como referência para a comparação com as leis integrais. [Evolução, autoria e fontes editoriais](article/README.md)
 
-- **Vref (V):** referência do ADC, nominalmente 5 V; prefira o valor medido.
-- **Zero (V):** tensão de saída do sensor quando não circula corrente.
-- **Sensibilidade (V/A):** `0.100` para a variante ACS712-20A a 5 V nominal,
-  ou valor obtido por calibração.
+## Reprodução
 
-Conversão: `I = (ADC × Vref / 1023 − Zero) / Sensibilidade`.
-O usuário confirmou a marcação de 20 A. Para ACS712-20A, a sensibilidade nominal
-é 100 mV/A, ou `0.100` V/A; sem corrente, OUT fica nominalmente perto de 2,5 V
-com alimentação de 5 V. Use o zero realmente medido. Fonte:
-[datasheet da Allegro](https://www.allegromicro.com/-/media/files/datasheets/acs712-datasheet.pdf).
-O sensor mede corrente e a representa como tensão em OUT; o app converte essa
-tensão para ampères na linha **Corrente**. Sem os parâmetros válidos, a corrente
-em ampères fica pendente. Para calibração com
-corrente conhecida: `Sensibilidade = (Vmedido − Vzero) / Iconhecida`.
-Os campos de calibração precisam ser preenchidos novamente ao abrir o painel.
+Para começar pelos resultados, use os dados já registrados e execute a análise fora da bancada. Para montar ou operar o equipamento, siga a sequência de verificações elétricas e mecânicas antes de ligar a potência. [Guia completo de reprodução](docs/reproducao.md) · [Inventário e pendências](docs/rastreabilidade.md) · [Versões históricas](legacy/README.md)
 
-A ligação informada é VCC em 5 V, GND comum ao Nano e OUT em A0. Os bornes de
-corrente foram inseridos em série no fio entre a ponte H e o motor. OUT é o
-sinal analógico para o Nano, separado dos bornes por onde passa a corrente.
-
-Preencha a calibração antes de gravar CSV. O guia explica o procedimento manual,
-a diferença entre ADC, tensão e corrente, e o motivo do GND comum do encoder.
-
-A medição depende da posição do sensor no circuito. Antes do driver, ela mede
-corrente de alimentação do driver; a recirculação PWM pode tornar esse valor
-diferente da corrente de armadura. A média ADC não captura picos rápidos.
-Não há corte por sobrecorrente implementado; PWM não limita corrente.
-
-## Por onde comecar a leitura do codigo
-
-1. `firmware/include/config.h`: intervalos, baud rate e resolucao do encoder.
-2. `firmware/src/main.c`: inicializacao e ciclo principal; as funcoes de recepcao
-   de comandos e envio de medicoes ficam no mesmo arquivo.
-3. `firmware/src/command.c` e `control.c`: interpretar PWM e tratar timeout.
-4. `firmware/src/motor.c` e `sensors.c`: configuracao dos pinos e perifericos.
-5. `firmware/src/timebase.c` e `uart.c`: relogio e buffers da serial.
-6. `dashboard/protocol.py`: validacao e conversoes para graus, RPM e amperes.
-7. `dashboard/app.py`: montagem da tela, conexao, recepcao e envio periodico.
-
-Os comentarios estao em portugues. Os nomes das variaveis indicam sua funcao e,
-quando necessario, a unidade: por exemplo, `elapsed_ms` e
-`timeout_remaining_ms`. As rotinas de interrupcao sao curtas para atender o
-encoder. O codigo continua em C puro, com acesso aos registradores do Nano.
-
-## Arquivos e protocolo
-
-`firmware/src/main.c` recebe comandos e envia telemetria; `motor.c` aplica PWM;
-`sensors.c` lê encoder e ADC; `control.c` mantém o timeout. `uart.c` e `timebase.c`
-fornecem comunicação e relógio. O painel está em `dashboard/app.py`, com conversões
-em `dashboard/protocol.py`.
-
-Serial: **115200 baud, 8N1**, ASCII, uma linha por mensagem.
-
-```text
-PC → Nano: PWM,127\n
-PC → Nano: STOP\n
-PC → Nano: PING\n
-PC → Nano: DISCONNECT\n
-Nano → PC: MOTOR,1,tempo_ms,intervalo_ms,contagem,delta,adc,pwm,cpr\n
-```
-
-`\n` representa a quebra de linha real. `PWM` aceita somente inteiros de 0 a 255;
-comando inválido ou erro de recepção zera a saída. Não há confirmação separada:
-o painel mostra o PWM efetivamente informado pela telemetria. O painel permite
-gravação CSV a cada 100 ms. Não há reconexão automática ou suporte ao protocolo anterior.
-
-## Verificação
-
-Na raiz do projeto:
-
-```bash
-python3 -m unittest discover -s tests -v
-gcc -std=c11 -Wall -Wextra -Werror -I firmware/include tests/test_control.c firmware/src/control.c firmware/src/command.c -o /tmp/motor_simples_tests
-/tmp/motor_simples_tests
-python3 -m py_compile dashboard/app.py dashboard/protocol.py
-```
-
-Testes cobrem comandos válidos/inválidos, PWM imediato, timeout e sua renovação,
-decodificação quadratura, ângulo, RPM e conversão de corrente. Compilação do Nano
-validada com ambos os bootloaders. A interface foi aberta e verificada com dados
-simulados, incluindo leituras, calibração, parada e fechamento. Também foi
-testada com o Nano real, sem sensores ou motor: conexão, PWM, parada, timeouts e
-reconexão passaram, com 139 amostras de 50 ms. As medições físicas, o acionamento
-do motor e a observação visual do LED permanecem pendentes. O guia detalha os
-resultados e as limitações do ensaio.
-
-## Diagnosticar o encoder
-
-O comando serial `DIAG\n` corta o PWM e retorna:
-
-```text
-ENCODER,nivel_A,nivel_B,bordas_A,bordas_B,transicoes_invalidas,pullup_A,pullup_B
-```
-
-Os contadores de diagnostico usam 16 bits e retornam a zero apos 65535 eventos.
-Os campos `pullup_A/B` mostram os bits configurados no registrador PORT.
-Interrupcoes contadas nao comprovam, por si so, uma quadratura valida.
-
-Com o painel fechado, execute na pasta `dashboard`, no ambiente Python do app:
-
-```bash
-python diagnose_encoder.py --port /dev/ttyUSB0 --seconds 15
-```
-
-Observe primeiro com o eixo parado e depois girando manualmente. O script
-mantem PWM zero durante toda a leitura. Em quadratura limpa e giro continuo,
-os dois canais devem ter atividade e a contagem deve acompanhar o sentido.
-Atividade intensa com eixo parado exige investigar o sinal e a ligacao.
-
-
-## Gravar os sensores em CSV
-
-1. Conecte o painel e aguarde a telemetria.
-2. Para corrente em amperes, preencha referencia ADC, zero e sensibilidade.
-3. Clique em **Gravar CSV**, escolha o nome e o local do arquivo.
-4. Clique em **Parar gravacao** para finalizar. Isso nao para o motor;
-   o botao **PARAR** continua sendo o comando de parada do acionamento.
-
-O CSV usa virgulas como separador e ponto decimal. Uma linha e selecionada a cada
-100 ms do relogio do Arduino, com tempo relativo iniciado em `0.000`:
-
-```text
-tempo_s,tempo_arduino_ms,pwm_enviado,pwm_aplicado,corrente_adc,tensao_sensor_v,corrente_a,encoder_contagens,angulo_graus,velocidade_rpm
-```
-
-`pwm_enviado` e o ultimo valor transmitido com sucesso pelo app, e nao simplesmente
-a posicao da barra. `pwm_aplicado` e o valor retornado na telemetria. O tempo e o
-do Arduino; os comandos enviados sao observados no computador ao receber a amostra.
-As colunas permitem acompanhar a diferenca entre comando e estado informado.
-
-Sem calibracao valida, `corrente_a` fica vazia e o ADC bruto continua sendo salvo.
-A tensao e salva quando a referencia ADC e valida. A calibracao fica fixada e os
-campos ficam bloqueados durante a gravacao; pare a gravacao para altera-la.
-
-Nao sao criadas amostras artificiais para preencher falhas. Se houver perda de
-amostras, os tempos mostram os intervalos reais. Perda de telemetria por 1 s,
-reset do relogio, desconexao ou fechamento do painel encerram a gravacao.
-Falha ao escrever o arquivo encerra a gravacao e informa o erro no painel.
-Os dados sao descarregados no arquivo a cada linha.
-
-A logica esta em `dashboard/csv_recorder.py`. Os testes em
-`tests/test_csv_recorder.py` cobrem o intervalo, as unidades, falta de calibracao,
-falhas na sequencia de amostras e retorno do contador de tempo a zero.
-Nao foi necessario alterar ou regravar o firmware para adicionar o CSV.
-
-## Plotar o ensaio de controle a partir do CSV
-
-O script `dashboard/plot_csv.py` abre tres graficos alinhados pelo mesmo tempo:
-
-- PWM enviado e aplicado: entrada de controle, em degraus.
-- Rotacao em RPM: resposta de velocidade do motor.
-- Corrente em amperes: resposta eletrica registrada.
-
-Na raiz do projeto, usando o ambiente Python escolhido:
-
-```bash
-python -m pip install -r dashboard/requirements-plot.txt
-python dashboard/plot_csv.py
-```
-
-Sem argumentos, abre a selecao de arquivo CSV. Para indicar o caminho diretamente:
-
-```bash
-python dashboard/plot_csv.py dados/ensaio.csv
-```
-
-Para visualizar e exportar a figura:
-
-```bash
-python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png
-```
-
-Para exportar sem abrir janela, inclusive em ambiente sem tela:
-
-```bash
-python dashboard/plot_csv.py dados/ensaio.csv --salvar dados/ensaio.png --sem-janela
-```
-
-Substitua `dados/ensaio.csv` pelo arquivo que voce gravou. O script tambem permite
-exportar PDF e SVG pela extensao de `--salvar`. A janela do Matplotlib oferece
-zoom, deslocamento e salvamento da figura.
-
-O eixo horizontal utiliza `tempo_s`, sem substituir o tempo por um numero de
-amostra. As curvas preservam o sinal de RPM/corrente, sem suavizacao. Intervalos
-maiores que 0,15 s sao mostrados com interrupcao da linha, considerando a
-amostragem nominal de 0,1 s. Campos vazios em `corrente_a` aparecem como lacunas;
-se toda a coluna estiver vazia, o grafico pede calibracao. O script nao converte
-ADC em amperes usando valores presumidos.
-
-O PWM e a variavel manipulada; a rotacao e uma resposta da planta. Os graficos
-mostram o ensaio medido, sem estimar automaticamente uma funcao de transferencia.
-O script apenas le o arquivo: nao abre a serial nem envia comandos ao motor.
+**Tecnologias** | Arduino Nano, C/AVR Libc, PlatformIO, Python, Tkinter, Matplotlib, MATLAB, Simulink, CAD 3D, KiCad, Git e LaTeX

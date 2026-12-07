@@ -1,0 +1,18 @@
+Origem,Terminal origem,Destino,Terminal destino,Net,Observacao
+Arduino Nano,D2,Encoder,J5-3,ENC_A,Canal A com interrupcao
+Arduino Nano,D3,Encoder,J5-4,ENC_B,Canal B com interrupcao
+Arduino Nano,D9,L298N modulo,J3-1,PWM_ENA,Remover jumper ENA
+Arduino Nano,D7,L298N modulo,J3-2,IN1,Direcao 1
+Arduino Nano,D8,L298N modulo,J3-3,IN2,Direcao 2
+Arduino Nano,GND,L298N modulo,J3-4,GND,Terra comum
+Fonte 12V,+,PCB,J1-1,+12V_MOTOR,Fusivel e protecao a inserir
+Fonte 12V,-,PCB,J1-2,GND,Retorno
+PCB,J2-1,L298N modulo,+12V,+12V_MOTOR,Alimentacao potencia
+PCB,J2-2,L298N modulo,GND,GND,Terra comum
+L298N modulo,OUT1,Motor,M+,MOTOR_OUT1,Conexao direta externa
+L298N modulo,OUT2,Motor,M-,MOTOR_OUT2,Conexao direta externa
+Fonte 5V regulada,+5V,Encoder,J5-1,+5V_LOGIC,Verificar consumo e alimentacao
+PCB,GND,Encoder,J5-2,GND,Terra comum
+Arduino Nano,A0,Interface opcional,CURRENT_SENSE,CURRENT_SENSE,Requer condicionamento
+Arduino Nano,A1,Interface opcional,VOLT_SENSE,VOLT_SENSE,Requer divisor e protecao
+Arduino Nano,D4,Entrada opcional,STOP_REQUEST,STOP_REQUEST,Nao substitui corte fisico

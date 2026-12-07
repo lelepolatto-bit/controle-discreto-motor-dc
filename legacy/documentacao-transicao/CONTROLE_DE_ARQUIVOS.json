@@ -1,0 +1,13 @@
+{
+  "data": "2026-11-23",
+  "arquivo_original": "motor_controle.zip",
+  "sha256_arquivo_original": "f7d6b674c73101d8eaa7fe431f4db826d4192db1377d5a273956732907671aa1",
+  "exclusoes": [
+    "motor_controle/.vscode/browse.vc.db",
+    "*.db.lock",
+    "__pycache__",
+    "firmware/.pio/",
+    "arquivos cache .pyc"
+  ],
+  "codigo_fonte_original_mantido": true
+}

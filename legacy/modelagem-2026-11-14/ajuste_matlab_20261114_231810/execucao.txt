@@ -1,0 +1,48 @@
+Ajuste offline MATLAB. Faixa PWM64..96; sem medidas novas.
+ 1/16 linear_1ordem            atraso= 0ms ajuste=5.7721 selecao=5.8318 RPM
+ 2/16 linear_1ordem            atraso=10ms ajuste=5.7756 selecao=5.8202 RPM
+ 3/16 linear_1ordem            atraso=20ms ajuste=5.7877 selecao=5.8177 RPM
+ 4/16 linear_1ordem            atraso=30ms ajuste=5.8078 selecao=5.8283 RPM
+ 5/16 quadratico_1ordem        atraso= 0ms ajuste=5.4983 selecao=5.5443 RPM
+ 6/16 quadratico_1ordem        atraso=10ms ajuste=5.5009 selecao=5.5329 RPM
+ 7/16 quadratico_1ordem        atraso=20ms ajuste=5.5124 selecao=5.5311 RPM
+ 8/16 quadratico_1ordem        atraso=30ms ajuste=5.5323 selecao=5.5428 RPM
+ 9/16 quadratico_2ordem        atraso= 0ms ajuste=5.4980 selecao=5.5386 RPM
+10/16 quadratico_2ordem        atraso=10ms ajuste=5.5019 selecao=5.5299 RPM
+11/16 quadratico_2ordem        atraso=20ms ajuste=5.5138 selecao=5.5306 RPM
+12/16 quadratico_2ordem        atraso=30ms ajuste=5.5340 selecao=5.5431 RPM
+13/16 quadratico_histerese     atraso= 0ms ajuste=5.4397 selecao=5.5234 RPM
+14/16 quadratico_histerese     atraso=10ms ajuste=5.4418 selecao=5.5127 RPM
+15/16 quadratico_histerese     atraso=20ms ajuste=5.4525 selecao=5.5112 RPM
+16/16 quadratico_histerese     atraso=30ms ajuste=5.4712 selecao=5.5224 RPM
+CV linear_1ordem            RMSE=5.9039 +/- 0.5713 RPM
+CV quadratico_1ordem        RMSE=5.6309 +/- 0.6254 RPM
+CV quadratico_2ordem        RMSE=5.6222 +/- 0.6277 RPM
+CV quadratico_histerese     RMSE=5.6075 +/- 0.6260 RPM
+[Warning: Initializing MATLAB Graphics failed.
+This indicates a potentially serious problem in your MATLAB setup, which should
+be resolved as soon as possible.  Error detected was:
+MATLAB:hg:set_chck:DimensionsOutsideRange
+Width and height must be greater than or equal to 0] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('hgrc', '/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/core/hg/hgrc.m', 212)" style="font-weight:bold">hgrc</a> (<a href="matlab: opentoline('/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/core/hg/hgrc.m',212,0)">line 212</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('matlab.graphics.internal.initialize', '/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/graphics/+matlab/+graphics/+internal/initialize.m', 15)" style="font-weight:bold">matlab.graphics.internal.initialize</a> (<a href="matlab: opentoline('/usr/local/MATLAB/R2026a/toolbox/matlab/graphics/graphics/+matlab/+graphics/+internal/initialize.m',15,0)">line 15</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('ajustar_motor_bancada>graficos', '/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/ajustar_motor_bancada.m', 188)" style="font-weight:bold">ajustar_motor_bancada>graficos</a> (<a href="matlab: opentoline('/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/ajustar_motor_bancada.m',188,0)">line 188</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('ajustar_motor_bancada', '/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/ajustar_motor_bancada.m', 105)" style="font-weight:bold">ajustar_motor_bancada</a> (<a href="matlab: opentoline('/home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/matlab/ajustar_motor_bancada.m',105,0)">line 105</a>)] 
+
+[Warning: Graphics acceleration hardware is unavailable. Graphics quality and
+performance might be diminished. See <a
+href="https://www.mathworks.com/support/requirements/matlab-system-requirements.html">MATLAB
+System Requirements</a>.] 
+
+MODELO SELECIONADO: quadratico_1ordem
+            familia: 'quadratico_1ordem'
+              rpm80: 130.8146
+    ganho_por_16pwm: 26.5389
+             tau1_s: 0.0416
+      curvatura_rpm: -3.6663
+             tau2_s: 0
+      histerese_rpm: 0
+    atraso_amostras: 2
+
+E09: novo RMSE 8.340397; anterior 8.511788 RPM
+Saida: /home/diogohantke/Documentos/PlatformIO/Projects/motor_controle/controle_discreto/dados/modelagem/ajuste_matlab_20261114_231810

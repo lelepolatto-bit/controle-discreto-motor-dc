@@ -1,0 +1,52 @@
+COMPONENTES E LIGAÇÕES — CONFIGURAÇÃO ATUAL CONSOLIDADA
+
+1. Arduino Nano clássico: ATmega328P, 16 MHz, lógica de 5 V. Executa firmware
+em C/AVR Libc. Recebe PWM pelo USB/serial e adquire encoder e corrente.
+2. Ponte H BTS7960/IBT-2: driver informado para a bancada atual. RPWM no D5,
+LPWM no D6, R_EN no D8 e L_EN no D9. O programa usa sentido fixo: RPWM com PWM,
+LPWM baixo. O L298N aparece em montagem histórica, não na pinagem ativa.
+3. Motor CC: família Maxon RE40, referência de catálogo 150 W. Código exato e
+dados nominais da unidade ainda não estão comprovados nos arquivos consultados.
+4. Redutor: referência Maxon GP52C, relação 6:1 informada. Relação e identificação
+exatas devem acompanhar a confirmação mecânica; não tomar o catálogo como prova.
+5. Encoder incremental da família E38S6: canais A/B, saída NPN coletor aberto,
+referência de 360 pulsos/canal. A branco em D2; B verde em D3. Pull-ups internos
+habilitados em 5 V. Alimentação de 12 V informada para o encoder. Encoder na saída
+do redutor conforme registro posterior da operadora. Código completo a confirmar.
+6. Sensor ACS712-20A / módulo HW-872: VCC em 5 V, GND comum, OUT em A0.
+Bornes de corrente em série entre driver e motor segundo documentação ativa.
+Sensibilidade nominal de 0,100 V/A; zero e referência reais exigem calibração.
+7. Fonte: 12 V / 3 A informados. Limitador físico no motor com teto informado de
+1,8 A. Não existe corte de sobrecorrente no firmware; PWM não limita corrente.
+8. Disco/conjunto mecânico, parafusos e fixação: ensaios sem massa adicionada,
+com parafuso de massa não registrada e com novo parafuso de 30,52 g; raios de
+25, 35 e 50 mm. Não há dimensões completas, material ou massa total do disco.
+9. USB de dados, computador, cabos e conexões com GND comum; corte físico e
+proteção do disco mencionados nos registros. Modelos/quantidades não documentados.
+10. LED L do Nano em D13: indicador de comunicação, integrado à placa.
+11. Multímetro citado no registro. Não assumir tacômetro: disponibilidade pendente.
+12. MP1584: referência/imagem presente no acervo, uso na bancada não comprovado.
+Não há sensor dedicado de tensão instalado descrito no projeto.
+
+PINAGEM RÁPIDA
+D5 -> BTS7960 RPWM; D6 -> LPWM; D8 -> R_EN; D9 -> L_EN.
+D2 <- encoder A; D3 <- encoder B; A0 <- ACS712 OUT.
+D13 -> LED integrado; D0/D1 reservados à comunicação serial.
+As entradas do Nano são de 5 V. A alimentação de 12 V do encoder não deve ser
+confundida com o nível dos sinais A/B, que dependem da interface coletor aberto.
+
+ESCALAS
+Firmware: 1440 = 360 x 4 contagens/volta, configuração em config.h.
+Campanhas recentes: 1432 contagens/volta marcada na saída, segundo os metadados.
+1432 é uma escala experimental registrada; uma volta marcada não substitui uma
+avaliação completa de repetibilidade e incerteza. Não aplicar a redução 6:1
+novamente à velocidade medida diretamente na saída.
+RPM = delta_contagens * 60000 / (intervalo_ms * CPR adotado).
+I = (ADC * Vref / 1023 - Vzero) / sensibilidade.
+A0 é média de oito conversões. A coluna tensao_v corresponde à conversão do
+sinal do sensor, não à tensão de armadura nem à medição da fonte.
+
+FONTES LOCAIS
+README.md ativo, firmware/include/pins.h, firmware/include/config.h,
+relatorios/registro_bancada.md e dados_brutos/campanha*/eventos.jsonl.
+Datasheets e imagens disponíveis em Projeto_todo1/REFERENCIAS_ORIGINAIS.

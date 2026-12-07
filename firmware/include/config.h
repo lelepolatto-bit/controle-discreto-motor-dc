@@ -2,7 +2,8 @@
 #define CONFIG_H
 
 /* Configuracao geral do Nano. Pinagem centralizada em pins.h. */
-#define SERIAL_BAUD 115200UL
+#define SERIAL_BAUD 500000UL
+#define VIBRATION_PERIOD_MS 2UL
 #define SAMPLE_PERIOD_MS 50UL
 #define LINK_TIMEOUT_MS 1000U
 

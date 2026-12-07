@@ -9,16 +9,33 @@
 #include "connection_led.h"
 #include "motor.h"
 #include "sensors.h"
+#include "mpu6050.h"
 #include "timebase.h"
 #include "uart.h"
 
 #define COMMAND_BUFFER_SIZE 20U
-#define TELEMETRY_BUFFER_SIZE 110U
+#define TELEMETRY_BUFFER_SIZE 200U
 #define MAX_BYTES_PER_LOOP 64U
 
 static char command_buffer[COMMAND_BUFFER_SIZE];
 static uint8_t command_length;
 static uint8_t discarding_command;
+static int16_t latest_imu[7];
+static uint8_t latest_imu_ok;
+static uint32_t imu_sequence;
+
+static void sample_vibration(uint32_t now_ms)
+{
+    char output[100];
+    latest_imu_ok = mpu6050_read(latest_imu);
+    snprintf_P(output, sizeof(output),
+        PSTR("VIB,2,%lu,%lu,%u,%d,%d,%d,%d,%d,%d,%d,%u\n"),
+        (unsigned long)now_ms, (unsigned long)imu_sequence++, latest_imu_ok,
+        latest_imu[0], latest_imu[1], latest_imu[2], latest_imu[3],
+        latest_imu[4], latest_imu[5], latest_imu[6], mpu6050_identity());
+    /* Sequencia avanca mesmo se TX lotar: o PC detecta a perda. */
+    uart_send(output);
+}
 
 static void send_encoder_diagnostics(void)
 {
@@ -42,6 +59,12 @@ static void execute_command(void)
 {
     uint8_t requested_pwm;
     command_buffer[command_length] = '\0';
+
+    if (strcmp(command_buffer, "MPUDIAG") == 0) {
+        motor_set(0);
+        mpu6050_diagnostics();
+        return;
+    }
 
     if (strcmp(command_buffer, "DIAG") == 0) {
         /* Diagnostico sempre realizado com a saida do motor desligada. */
@@ -123,18 +146,20 @@ static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t enc
     char telemetry_buffer[TELEMETRY_BUFFER_SIZE];
     uint16_t adc_reading = current_adc();
 
+
     /* Ordem: identificacao, versao, tempo, intervalo, encoder, delta, ADC, PWM, CPR.
      * PSTR guarda o formato na Flash. No Nano, a RAM disponivel e de apenas 2 KB.
      * O Python converte os inteiros para graus, RPM e amperes. */
     snprintf_P(telemetry_buffer, sizeof(telemetry_buffer),
-        PSTR("MOTOR,1,%lu,%lu,%ld,%ld,%u,%u,%lu\n"),
+        PSTR("MOTOR,4,%lu,%lu,%ld,%ld,%u,%u,%lu,%u,%d,%d,%d,%d,%d,%d,%d,%u\n"),
         (unsigned long)now_ms,
         (unsigned long)elapsed_ms,
         (long)(int32_t)encoder_count,
         (long)encoder_delta,
         adc_reading,
         motor_pwm(),
-        (unsigned long)ENCODER_CPR);
+        (unsigned long)ENCODER_CPR, latest_imu_ok,
+        latest_imu[0], latest_imu[1], latest_imu[2], latest_imu[3], latest_imu[4], latest_imu[5], latest_imu[6], mpu6050_identity());
 
     uart_send(telemetry_buffer);
 }
@@ -142,6 +167,7 @@ static void send_measurements(uint32_t now_ms, uint32_t elapsed_ms, uint32_t enc
 int main(void)
 {
     uint32_t previous_sample_ms = 0;
+    uint32_t previous_vibration_ms = 0;
     uint32_t previous_encoder_count = 0;
 
     cli(); /* Configurar o hardware antes de permitir interrupcoes. */
@@ -151,12 +177,17 @@ int main(void)
     uart_init();
     timebase_init();
     sei();
+    mpu6050_init();
 
     for (;;) {
         receive_commands();
 
         uint32_t now_ms = timebase_ms();
         connection_led_update(now_ms);
+        if ((uint32_t)(now_ms - previous_vibration_ms) >= VIBRATION_PERIOD_MS) {
+            previous_vibration_ms = now_ms;
+            sample_vibration(now_ms);
+        }
         /* Subtracao sem sinal tambem funciona quando o relogio volta a zero. */
         uint32_t elapsed_ms = now_ms - previous_sample_ms;
         if (elapsed_ms < SAMPLE_PERIOD_MS) {

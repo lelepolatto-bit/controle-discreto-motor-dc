@@ -1,0 +1,1898 @@
+{
+  "entrada": "varredura_tempo_20261203_140045_650419_vibracao.csv",
+  "saida": "varredura_tempo_20261203_140045_650419_vibracao_media_extremos.csv",
+  "sha256_entrada": "53e347ba50cbd22ece7e8a06755eab211104c1f97174fb590ea2b6df135246b1",
+  "massa_parafuso_g": 119.31,
+  "origem_massa": "informada pela operadora",
+  "metodo": "(ultimo valor medido anterior + primeiro valor medido posterior) / 2, constante por lacuna e por eixo",
+  "campos_preenchidos": [
+    "ax_g",
+    "ay_g",
+    "az_g",
+    "temperatura_c",
+    "gx_graus_s",
+    "gy_graus_s",
+    "gz_graus_s"
+  ],
+  "campos_brutos_e_flags": "preservados",
+  "total_amostras": 58591,
+  "medidas": 14066,
+  "estimadas": 44500,
+  "sem_preenchimento": 25,
+  "total_lacunas": 94,
+  "lacunas": [
+    {
+      "lacuna_id": 1,
+      "primeira_sequencia": "25",
+      "ultima_sequencia": "49",
+      "amostras": 25,
+      "primeiro_t_ms": 52,
+      "ultimo_t_ms": 100,
+      "sequencia_anterior": null,
+      "sequencia_posterior": "50",
+      "preenchida": false,
+      "medias": {}
+    },
+    {
+      "lacuna_id": 2,
+      "primeira_sequencia": "2053",
+      "ultima_sequencia": "2102",
+      "amostras": 50,
+      "primeiro_t_ms": 4189,
+      "ultimo_t_ms": 4289,
+      "sequencia_anterior": "2052",
+      "sequencia_posterior": "2103",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1400146484375,
+        "ay_g": -0.0400390625,
+        "az_g": 0.962646484375,
+        "temperatura_c": 25.097403180878786,
+        "gx_graus_s": -14.973282442748092,
+        "gy_graus_s": 0.5648854961832062,
+        "gz_graus_s": 4.038167938931298
+      }
+    },
+    {
+      "lacuna_id": 3,
+      "primeira_sequencia": "2149",
+      "ultima_sequencia": "2592",
+      "amostras": 444,
+      "primeiro_t_ms": 4385,
+      "ultimo_t_ms": 5289,
+      "sequencia_anterior": "2148",
+      "sequencia_posterior": "2593",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0645751953125,
+        "ay_g": 0.0025634765625,
+        "az_g": 0.974609375,
+        "temperatura_c": 25.104891125288287,
+        "gx_graus_s": -15.874045801526718,
+        "gy_graus_s": -2.1297709923664123,
+        "gz_graus_s": 1.4122137404580153
+      }
+    },
+    {
+      "lacuna_id": 4,
+      "primeira_sequencia": "2692",
+      "ultima_sequencia": "3082",
+      "amostras": 391,
+      "primeiro_t_ms": 5493,
+      "ultimo_t_ms": 6289,
+      "sequencia_anterior": "2691",
+      "sequencia_posterior": "3083",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.033447265625,
+        "ay_g": -0.016845703125,
+        "az_g": 0.97998046875,
+        "temperatura_c": 25.082427292059783,
+        "gx_graus_s": -16.041984732824428,
+        "gy_graus_s": -1.1793893129770991,
+        "gz_graus_s": 2.7938931297709924
+      }
+    },
+    {
+      "lacuna_id": 5,
+      "primeira_sequencia": "3990",
+      "ultima_sequencia": "4040",
+      "amostras": 51,
+      "primeiro_t_ms": 8142,
+      "ultimo_t_ms": 8242,
+      "sequencia_anterior": "3989",
+      "sequencia_posterior": "4041",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.033935546875,
+        "ay_g": -0.03759765625,
+        "az_g": 0.97412109375,
+        "temperatura_c": 25.080929703177883,
+        "gx_graus_s": -16.729007633587784,
+        "gy_graus_s": -1.767175572519084,
+        "gz_graus_s": 2.8091603053435117
+      }
+    },
+    {
+      "lacuna_id": 6,
+      "primeira_sequencia": "4367",
+      "ultima_sequencia": "4530",
+      "amostras": 164,
+      "primeiro_t_ms": 8910,
+      "ultimo_t_ms": 9242,
+      "sequencia_anterior": "4366",
+      "sequencia_posterior": "4531",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.026611328125,
+        "ay_g": -0.0343017578125,
+        "az_g": 0.946044921875,
+        "temperatura_c": 25.073441758768382,
+        "gx_graus_s": -16.519083969465647,
+        "gy_graus_s": -1.5,
+        "gz_graus_s": 2.1106870229007635
+      }
+    },
+    {
+      "lacuna_id": 7,
+      "primeira_sequencia": "4688",
+      "ultima_sequencia": "5020",
+      "amostras": 333,
+      "primeiro_t_ms": 9565,
+      "ultimo_t_ms": 10242,
+      "sequencia_anterior": "4687",
+      "sequencia_posterior": "5021",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0526123046875,
+        "ay_g": -0.009033203125,
+        "az_g": 1.0189208984375,
+        "temperatura_c": 25.080929703177883,
+        "gx_graus_s": -16.022900763358777,
+        "gy_graus_s": -2.385496183206107,
+        "gz_graus_s": 3.099236641221374
+      }
+    },
+    {
+      "lacuna_id": 8,
+      "primeira_sequencia": "5181",
+      "ultima_sequencia": "5510",
+      "amostras": 330,
+      "primeiro_t_ms": 10571,
+      "ultimo_t_ms": 11242,
+      "sequencia_anterior": "5180",
+      "sequencia_posterior": "5511",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0230712890625,
+        "ay_g": -0.010498046875,
+        "az_g": 1.0010986328125,
+        "temperatura_c": 25.077934525414083,
+        "gx_graus_s": -14.81297709923664,
+        "gy_graus_s": 1.4236641221374045,
+        "gz_graus_s": 3.4770992366412217
+      }
+    },
+    {
+      "lacuna_id": 9,
+      "primeira_sequencia": "5536",
+      "ultima_sequencia": "6000",
+      "amostras": 465,
+      "primeiro_t_ms": 11295,
+      "ultimo_t_ms": 12242,
+      "sequencia_anterior": "5535",
+      "sequencia_posterior": "6001",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0615234375,
+        "ay_g": -0.029052734375,
+        "az_g": 0.95703125,
+        "temperatura_c": 25.06894899212268,
+        "gx_graus_s": -16.30916030534351,
+        "gy_graus_s": -2.965648854961832,
+        "gz_graus_s": 3.4541984732824424
+      }
+    },
+    {
+      "lacuna_id": 10,
+      "primeira_sequencia": "6602",
+      "ultima_sequencia": "6651",
+      "amostras": 50,
+      "primeiro_t_ms": 13471,
+      "ultimo_t_ms": 13571,
+      "sequencia_anterior": "6601",
+      "sequencia_posterior": "6652",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0938720703125,
+        "ay_g": -0.015380859375,
+        "az_g": 0.967041015625,
+        "temperatura_c": 25.083924880941684,
+        "gx_graus_s": -15.442748091603054,
+        "gy_graus_s": -1.3931297709923665,
+        "gz_graus_s": 2.0267175572519083
+      }
+    },
+    {
+      "lacuna_id": 11,
+      "primeira_sequencia": "6729",
+      "ultima_sequencia": "7630",
+      "amostras": 902,
+      "primeiro_t_ms": 13730,
+      "ultimo_t_ms": 15571,
+      "sequencia_anterior": "6728",
+      "sequencia_posterior": "7631",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0042724609375,
+        "ay_g": -0.027099609375,
+        "az_g": 0.993896484375,
+        "temperatura_c": 25.089915236469285,
+        "gx_graus_s": -15.980916030534353,
+        "gy_graus_s": -1.717557251908397,
+        "gz_graus_s": 6.2328244274809155
+      }
+    },
+    {
+      "lacuna_id": 12,
+      "primeira_sequencia": "7649",
+      "ultima_sequencia": "8119",
+      "amostras": 471,
+      "primeiro_t_ms": 15610,
+      "ultimo_t_ms": 16571,
+      "sequencia_anterior": "7648",
+      "sequencia_posterior": "8120",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0118408203125,
+        "ay_g": -0.0284423828125,
+        "az_g": 0.9285888671875,
+        "temperatura_c": 25.06295863659508,
+        "gx_graus_s": -16.65267175572519,
+        "gy_graus_s": -2.6908396946564888,
+        "gz_graus_s": 2.5458015267175576
+      }
+    },
+    {
+      "lacuna_id": 13,
+      "primeira_sequencia": "8126",
+      "ultima_sequencia": "8609",
+      "amostras": 484,
+      "primeiro_t_ms": 16585,
+      "ultimo_t_ms": 17571,
+      "sequencia_anterior": "8125",
+      "sequencia_posterior": "8610",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0777587890625,
+        "ay_g": 0.004638671875,
+        "az_g": 0.9478759765625,
+        "temperatura_c": 25.085422469823584,
+        "gx_graus_s": -16.080152671755727,
+        "gy_graus_s": -1.4809160305343512,
+        "gz_graus_s": 3.278625954198473
+      }
+    },
+    {
+      "lacuna_id": 14,
+      "primeira_sequencia": "8774",
+      "ultima_sequencia": "9099",
+      "amostras": 326,
+      "primeiro_t_ms": 17908,
+      "ultimo_t_ms": 18571,
+      "sequencia_anterior": "8773",
+      "sequencia_posterior": "9100",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.044921875,
+        "ay_g": 0.00048828125,
+        "az_g": 0.972900390625,
+        "temperatura_c": 25.043489981130378,
+        "gx_graus_s": -16.068702290076338,
+        "gy_graus_s": -1.5916030534351144,
+        "gz_graus_s": 0.9732824427480916
+      }
+    },
+    {
+      "lacuna_id": 15,
+      "primeira_sequencia": "9173",
+      "ultima_sequencia": "9589",
+      "amostras": 417,
+      "primeiro_t_ms": 18722,
+      "ultimo_t_ms": 19571,
+      "sequencia_anterior": "9172",
+      "sequencia_posterior": "9590",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0543212890625,
+        "ay_g": 0.0042724609375,
+        "az_g": 0.97216796875,
+        "temperatura_c": 25.05097792553988,
+        "gx_graus_s": -16.591603053435115,
+        "gy_graus_s": -3.064885496183206,
+        "gz_graus_s": 0.8893129770992365
+      }
+    },
+    {
+      "lacuna_id": 16,
+      "primeira_sequencia": "9787",
+      "ultima_sequencia": "10079",
+      "amostras": 293,
+      "primeiro_t_ms": 19975,
+      "ultimo_t_ms": 20571,
+      "sequencia_anterior": "9786",
+      "sequencia_posterior": "10080",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.033447265625,
+        "ay_g": -0.017333984375,
+        "az_g": 0.978759765625,
+        "temperatura_c": 25.05547069218558,
+        "gx_graus_s": -15.125954198473282,
+        "gy_graus_s": 1.5725190839694656,
+        "gz_graus_s": 1.7900763358778626
+      }
+    },
+    {
+      "lacuna_id": 17,
+      "primeira_sequencia": "10488",
+      "ultima_sequencia": "10569",
+      "amostras": 82,
+      "primeiro_t_ms": 21406,
+      "ultimo_t_ms": 21571,
+      "sequencia_anterior": "10487",
+      "sequencia_posterior": "10570",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0299072265625,
+        "ay_g": -0.0078125,
+        "az_g": 0.95361328125,
+        "temperatura_c": 25.043489981130378,
+        "gx_graus_s": -15.580152671755727,
+        "gy_graus_s": 1.4007633587786261,
+        "gz_graus_s": 3.66412213740458
+      }
+    },
+    {
+      "lacuna_id": 18,
+      "primeira_sequencia": "10599",
+      "ultima_sequencia": "11059",
+      "amostras": 461,
+      "primeiro_t_ms": 21632,
+      "ultimo_t_ms": 22571,
+      "sequencia_anterior": "10598",
+      "sequencia_posterior": "11060",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.08935546875,
+        "ay_g": -0.025390625,
+        "az_g": 0.9703369140625,
+        "temperatura_c": 25.04648515889418,
+        "gx_graus_s": -14.721374045801527,
+        "gy_graus_s": -2.263358778625954,
+        "gz_graus_s": 1.8587786259541983
+      }
+    },
+    {
+      "lacuna_id": 19,
+      "primeira_sequencia": "11410",
+      "ultima_sequencia": "11549",
+      "amostras": 140,
+      "primeiro_t_ms": 23287,
+      "ultimo_t_ms": 23571,
+      "sequencia_anterior": "11409",
+      "sequencia_posterior": "11550",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.193603515625,
+        "ay_g": -0.0323486328125,
+        "az_g": 0.9586181640625,
+        "temperatura_c": 25.04948033665798,
+        "gx_graus_s": -16.053435114503817,
+        "gy_graus_s": -3.7213740458015265,
+        "gz_graus_s": 4.698473282442748
+      }
+    },
+    {
+      "lacuna_id": 20,
+      "primeira_sequencia": "11869",
+      "ultima_sequencia": "12039",
+      "amostras": 171,
+      "primeiro_t_ms": 24224,
+      "ultimo_t_ms": 24571,
+      "sequencia_anterior": "11868",
+      "sequencia_posterior": "12040",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.019775390625,
+        "ay_g": -0.0286865234375,
+        "az_g": 0.9656982421875,
+        "temperatura_c": 25.04498757001228,
+        "gx_graus_s": -15.885496183206108,
+        "gy_graus_s": -1.33587786259542,
+        "gz_graus_s": 2.904580152671756
+      }
+    },
+    {
+      "lacuna_id": 21,
+      "primeira_sequencia": "12098",
+      "ultima_sequencia": "12529",
+      "amostras": 432,
+      "primeiro_t_ms": 24691,
+      "ultimo_t_ms": 25571,
+      "sequencia_anterior": "12097",
+      "sequencia_posterior": "12530",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0009765625,
+        "ay_g": -0.015625,
+        "az_g": 0.9534912109375,
+        "temperatura_c": 25.02551891454758,
+        "gx_graus_s": -14.641221374045802,
+        "gy_graus_s": 0.7900763358778626,
+        "gz_graus_s": 2.1526717557251906
+      }
+    },
+    {
+      "lacuna_id": 22,
+      "primeira_sequencia": "12538",
+      "ultima_sequencia": "13019",
+      "amostras": 482,
+      "primeiro_t_ms": 25589,
+      "ultimo_t_ms": 26571,
+      "sequencia_anterior": "12537",
+      "sequencia_posterior": "13020",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.00927734375,
+        "ay_g": 0.024169921875,
+        "az_g": 0.5054931640625,
+        "temperatura_c": 23.03821846826609,
+        "gx_graus_s": -6.938931297709924,
+        "gy_graus_s": 0.5419847328244275,
+        "gz_graus_s": 0.05343511450381679
+      }
+    },
+    {
+      "lacuna_id": 23,
+      "primeira_sequencia": "13083",
+      "ultima_sequencia": "14489",
+      "amostras": 1407,
+      "primeiro_t_ms": 26702,
+      "ultimo_t_ms": 29572,
+      "sequencia_anterior": "13082",
+      "sequencia_posterior": "14490",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.046142578125,
+        "ay_g": 0.0284423828125,
+        "az_g": 0.9862060546875,
+        "temperatura_c": 25.03899721448468,
+        "gx_graus_s": -18.477099236641223,
+        "gy_graus_s": -2.8167938931297707,
+        "gz_graus_s": 3.4427480916030535
+      }
+    },
+    {
+      "lacuna_id": 24,
+      "primeira_sequencia": "14562",
+      "ultima_sequencia": "14979",
+      "amostras": 418,
+      "primeiro_t_ms": 29721,
+      "ultimo_t_ms": 30572,
+      "sequencia_anterior": "14561",
+      "sequencia_posterior": "14980",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0367431640625,
+        "ay_g": 0.018310546875,
+        "az_g": 0.9873046875,
+        "temperatura_c": 25.04648515889418,
+        "gx_graus_s": -17.358778625954198,
+        "gy_graus_s": -2.919847328244275,
+        "gz_graus_s": -0.9999999999999999
+      }
+    },
+    {
+      "lacuna_id": 25,
+      "primeira_sequencia": "15024",
+      "ultima_sequencia": "15469",
+      "amostras": 446,
+      "primeiro_t_ms": 30664,
+      "ultimo_t_ms": 31572,
+      "sequencia_anterior": "15023",
+      "sequencia_posterior": "15470",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0501708984375,
+        "ay_g": 0.024658203125,
+        "az_g": 1.0093994140625,
+        "temperatura_c": 25.06295863659508,
+        "gx_graus_s": -16.080152671755727,
+        "gy_graus_s": 0.9427480916030537,
+        "gz_graus_s": 1.797709923664122
+      }
+    },
+    {
+      "lacuna_id": 26,
+      "primeira_sequencia": "15550",
+      "ultima_sequencia": "16448",
+      "amostras": 899,
+      "primeiro_t_ms": 31737,
+      "ultimo_t_ms": 33572,
+      "sequencia_anterior": "15549",
+      "sequencia_posterior": "16449",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0806884765625,
+        "ay_g": -0.0401611328125,
+        "az_g": 0.978759765625,
+        "temperatura_c": 25.04199239224848,
+        "gx_graus_s": -16.38167938931298,
+        "gy_graus_s": -3.083969465648855,
+        "gz_graus_s": 2.614503816793893
+      }
+    },
+    {
+      "lacuna_id": 27,
+      "primeira_sequencia": "16570",
+      "ultima_sequencia": "16938",
+      "amostras": 369,
+      "primeiro_t_ms": 33821,
+      "ultimo_t_ms": 34572,
+      "sequencia_anterior": "16569",
+      "sequencia_posterior": "16939",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.025146484375,
+        "ay_g": -0.0023193359375,
+        "az_g": 0.9744873046875,
+        "temperatura_c": 25.03300685895708,
+        "gx_graus_s": -14.541984732824428,
+        "gy_graus_s": -1.6526717557251909,
+        "gz_graus_s": 0.816793893129771
+      }
+    },
+    {
+      "lacuna_id": 28,
+      "primeira_sequencia": "16948",
+      "ultima_sequencia": "17428",
+      "amostras": 481,
+      "primeiro_t_ms": 34592,
+      "ultimo_t_ms": 35572,
+      "sequencia_anterior": "16947",
+      "sequencia_posterior": "17429",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1710205078125,
+        "ay_g": -0.03759765625,
+        "az_g": 0.974609375,
+        "temperatura_c": 25.043489981130378,
+        "gx_graus_s": -15.19083969465649,
+        "gy_graus_s": 0.6908396946564883,
+        "gz_graus_s": 5.614503816793894
+      }
+    },
+    {
+      "lacuna_id": 29,
+      "primeira_sequencia": "17555",
+      "ultima_sequencia": "18408",
+      "amostras": 854,
+      "primeiro_t_ms": 35831,
+      "ultimo_t_ms": 37572,
+      "sequencia_anterior": "17554",
+      "sequencia_posterior": "18409",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0184326171875,
+        "ay_g": -0.0115966796875,
+        "az_g": 0.5001220703125,
+        "temperatura_c": 23.006769101746187,
+        "gx_graus_s": -9.038167938931297,
+        "gy_graus_s": -2.950381679389313,
+        "gz_graus_s": 2.2175572519083966
+      }
+    },
+    {
+      "lacuna_id": 30,
+      "primeira_sequencia": "18491",
+      "ultima_sequencia": "18898",
+      "amostras": 408,
+      "primeiro_t_ms": 37741,
+      "ultimo_t_ms": 38572,
+      "sequencia_anterior": "18490",
+      "sequencia_posterior": "18899",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0648193359375,
+        "ay_g": 0.02978515625,
+        "az_g": 0.9998779296875,
+        "temperatura_c": 25.070446581004582,
+        "gx_graus_s": -14.438931297709924,
+        "gy_graus_s": -0.01908396946564883,
+        "gz_graus_s": 3.0419847328244276
+      }
+    },
+    {
+      "lacuna_id": 31,
+      "primeira_sequencia": "19162",
+      "ultima_sequencia": "19878",
+      "amostras": 717,
+      "primeiro_t_ms": 39111,
+      "ultimo_t_ms": 40572,
+      "sequencia_anterior": "19161",
+      "sequencia_posterior": "19879",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.114013671875,
+        "ay_g": 0.00634765625,
+        "az_g": 0.995849609375,
+        "temperatura_c": 25.03899721448468,
+        "gx_graus_s": -19.396946564885496,
+        "gy_graus_s": -3.583969465648855,
+        "gz_graus_s": 3.083969465648855
+      }
+    },
+    {
+      "lacuna_id": 32,
+      "primeira_sequencia": "19913",
+      "ultima_sequencia": "20367",
+      "amostras": 455,
+      "primeiro_t_ms": 40643,
+      "ultimo_t_ms": 41572,
+      "sequencia_anterior": "19912",
+      "sequencia_posterior": "20368",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.151123046875,
+        "ay_g": 0.0391845703125,
+        "az_g": 1.01123046875,
+        "temperatura_c": 25.06595381435888,
+        "gx_graus_s": -18.889312977099237,
+        "gy_graus_s": -8.335877862595419,
+        "gz_graus_s": 4.66793893129771
+      }
+    },
+    {
+      "lacuna_id": 33,
+      "primeira_sequencia": "20469",
+      "ultima_sequencia": "20857",
+      "amostras": 389,
+      "primeiro_t_ms": 41780,
+      "ultimo_t_ms": 42572,
+      "sequencia_anterior": "20468",
+      "sequencia_posterior": "20858",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0050048828125,
+        "ay_g": 0.033447265625,
+        "az_g": 1.008056640625,
+        "temperatura_c": 25.05247551442178,
+        "gx_graus_s": -16.664122137404583,
+        "gy_graus_s": -4.698473282442748,
+        "gz_graus_s": 3.9236641221374047
+      }
+    },
+    {
+      "lacuna_id": 34,
+      "primeira_sequencia": "20952",
+      "ultima_sequencia": "21837",
+      "amostras": 886,
+      "primeiro_t_ms": 42766,
+      "ultimo_t_ms": 44572,
+      "sequencia_anterior": "20951",
+      "sequencia_posterior": "21838",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.032958984375,
+        "ay_g": -0.024658203125,
+        "az_g": 1.00732421875,
+        "temperatura_c": 25.077934525414083,
+        "gx_graus_s": -17.484732824427482,
+        "gy_graus_s": -3.00381679389313,
+        "gz_graus_s": 6.526717557251908
+      }
+    },
+    {
+      "lacuna_id": 35,
+      "primeira_sequencia": "21948",
+      "ultima_sequencia": "22327",
+      "amostras": 380,
+      "primeiro_t_ms": 44798,
+      "ultimo_t_ms": 45572,
+      "sequencia_anterior": "21947",
+      "sequencia_posterior": "22328",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0821533203125,
+        "ay_g": -0.0186767578125,
+        "az_g": 1.0028076171875,
+        "temperatura_c": 25.098900769760686,
+        "gx_graus_s": -16.919847328244277,
+        "gy_graus_s": -3.2824427480916034,
+        "gz_graus_s": 1.7977099236641219
+      }
+    },
+    {
+      "lacuna_id": 36,
+      "primeira_sequencia": "22339",
+      "ultima_sequencia": "22817",
+      "amostras": 479,
+      "primeiro_t_ms": 45596,
+      "ultimo_t_ms": 46572,
+      "sequencia_anterior": "22338",
+      "sequencia_posterior": "22818",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0123291015625,
+        "ay_g": -0.0120849609375,
+        "az_g": 0.973876953125,
+        "temperatura_c": 25.080929703177883,
+        "gx_graus_s": -21.85114503816794,
+        "gy_graus_s": -24.419847328244273,
+        "gz_graus_s": 2.683206106870229
+      }
+    },
+    {
+      "lacuna_id": 37,
+      "primeira_sequencia": "22884",
+      "ultima_sequencia": "23307",
+      "amostras": 424,
+      "primeiro_t_ms": 46709,
+      "ultimo_t_ms": 47572,
+      "sequencia_anterior": "22883",
+      "sequencia_posterior": "23308",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1270751953125,
+        "ay_g": -0.0604248046875,
+        "az_g": 0.982666015625,
+        "temperatura_c": 25.11986701410729,
+        "gx_graus_s": -14.312977099236642,
+        "gy_graus_s": 5.087786259541985,
+        "gz_graus_s": 8.026717557251908
+      }
+    },
+    {
+      "lacuna_id": 38,
+      "primeira_sequencia": "23695",
+      "ultima_sequencia": "23797",
+      "amostras": 103,
+      "primeiro_t_ms": 48364,
+      "ultimo_t_ms": 48572,
+      "sequencia_anterior": "23694",
+      "sequencia_posterior": "23798",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0211181640625,
+        "ay_g": 0.008544921875,
+        "az_g": 0.9632568359375,
+        "temperatura_c": 25.071944169886482,
+        "gx_graus_s": -14.591603053435115,
+        "gy_graus_s": 0.4427480916030535,
+        "gz_graus_s": 2.240458015267176
+      }
+    },
+    {
+      "lacuna_id": 39,
+      "primeira_sequencia": "23951",
+      "ultima_sequencia": "24287",
+      "amostras": 337,
+      "primeiro_t_ms": 48886,
+      "ultimo_t_ms": 49572,
+      "sequencia_anterior": "23950",
+      "sequencia_posterior": "24288",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1038818359375,
+        "ay_g": -0.012451171875,
+        "az_g": 1.0101318359375,
+        "temperatura_c": 25.11836942522539,
+        "gx_graus_s": -14.022900763358779,
+        "gy_graus_s": 2.4923664122137406,
+        "gz_graus_s": 0.8969465648854963
+      }
+    },
+    {
+      "lacuna_id": 40,
+      "primeira_sequencia": "24321",
+      "ultima_sequencia": "24777",
+      "amostras": 457,
+      "primeiro_t_ms": 49641,
+      "ultimo_t_ms": 50572,
+      "sequencia_anterior": "24320",
+      "sequencia_posterior": "24778",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.046630859375,
+        "ay_g": 0.005126953125,
+        "az_g": 1.00048828125,
+        "temperatura_c": 25.101895947524486,
+        "gx_graus_s": -20.0381679389313,
+        "gy_graus_s": -7.8396946564885495,
+        "gz_graus_s": -3.1564885496183206
+      }
+    },
+    {
+      "lacuna_id": 41,
+      "primeira_sequencia": "24869",
+      "ultima_sequencia": "25267",
+      "amostras": 399,
+      "primeiro_t_ms": 50760,
+      "ultimo_t_ms": 51572,
+      "sequencia_anterior": "24868",
+      "sequencia_posterior": "25268",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0550537109375,
+        "ay_g": 0.0289306640625,
+        "az_g": 1.022216796875,
+        "temperatura_c": 25.113876658579688,
+        "gx_graus_s": -12.229007633587788,
+        "gy_graus_s": 1.5725190839694654,
+        "gz_graus_s": 1.8206106870229006
+      }
+    },
+    {
+      "lacuna_id": 42,
+      "primeira_sequencia": "25502",
+      "ultima_sequencia": "26262",
+      "amostras": 761,
+      "primeiro_t_ms": 52052,
+      "ultimo_t_ms": 53572,
+      "sequencia_anterior": "25501",
+      "sequencia_posterior": "26263",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.093994140625,
+        "ay_g": 0.00439453125,
+        "az_g": 0.97900390625,
+        "temperatura_c": 23.081648545841198,
+        "gx_graus_s": -10.450381679389313,
+        "gy_graus_s": -6.038167938931298,
+        "gz_graus_s": 2.0305343511450378
+      }
+    },
+    {
+      "lacuna_id": 43,
+      "primeira_sequencia": "26321",
+      "ultima_sequencia": "26752",
+      "amostras": 432,
+      "primeiro_t_ms": 53692,
+      "ultimo_t_ms": 54572,
+      "sequencia_anterior": "26320",
+      "sequencia_posterior": "26753",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0693359375,
+        "ay_g": -0.035888671875,
+        "az_g": 0.99365234375,
+        "temperatura_c": 25.179770569383294,
+        "gx_graus_s": -9.32824427480916,
+        "gy_graus_s": 31.763358778625953,
+        "gz_graus_s": 3.3587786259541987
+      }
+    },
+    {
+      "lacuna_id": 44,
+      "primeira_sequencia": "26764",
+      "ultima_sequencia": "27242",
+      "amostras": 479,
+      "primeiro_t_ms": 54596,
+      "ultimo_t_ms": 55572,
+      "sequencia_anterior": "26763",
+      "sequencia_posterior": "27243",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.13232421875,
+        "ay_g": 0.0845947265625,
+        "az_g": 0.946533203125,
+        "temperatura_c": 25.179770569383294,
+        "gx_graus_s": -16.297709923664122,
+        "gy_graus_s": -26.423664122137403,
+        "gz_graus_s": 4.980916030534352
+      }
+    },
+    {
+      "lacuna_id": 45,
+      "primeira_sequencia": "27247",
+      "ultima_sequencia": "27732",
+      "amostras": 486,
+      "primeiro_t_ms": 55582,
+      "ultimo_t_ms": 56572,
+      "sequencia_anterior": "27246",
+      "sequencia_posterior": "27733",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0118408203125,
+        "ay_g": -0.0091552734375,
+        "az_g": 0.9866943359375,
+        "temperatura_c": 25.16030191391859,
+        "gx_graus_s": -16.896946564885496,
+        "gy_graus_s": -2.3969465648854964,
+        "gz_graus_s": 0.8015267175572522
+      }
+    },
+    {
+      "lacuna_id": 46,
+      "primeira_sequencia": "27783",
+      "ultima_sequencia": "28222",
+      "amostras": 440,
+      "primeiro_t_ms": 56676,
+      "ultimo_t_ms": 57572,
+      "sequencia_anterior": "27782",
+      "sequencia_posterior": "28223",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.099609375,
+        "ay_g": -0.03759765625,
+        "az_g": 0.9561767578125,
+        "temperatura_c": 25.199239224847993,
+        "gx_graus_s": -19.37022900763359,
+        "gy_graus_s": -20.912213740458014,
+        "gz_graus_s": 7.389312977099237
+      }
+    },
+    {
+      "lacuna_id": 47,
+      "primeira_sequencia": "28396",
+      "ultima_sequencia": "28712",
+      "amostras": 317,
+      "primeiro_t_ms": 57927,
+      "ultimo_t_ms": 58572,
+      "sequencia_anterior": "28395",
+      "sequencia_posterior": "28713",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0660400390625,
+        "ay_g": 0.0072021484375,
+        "az_g": 1.0047607421875,
+        "temperatura_c": 25.214215113666995,
+        "gx_graus_s": -17.87786259541985,
+        "gy_graus_s": -10.977099236641221,
+        "gz_graus_s": -1.9083969465648856
+      }
+    },
+    {
+      "lacuna_id": 48,
+      "primeira_sequencia": "28810",
+      "ultima_sequencia": "29202",
+      "amostras": 393,
+      "primeiro_t_ms": 58772,
+      "ultimo_t_ms": 59572,
+      "sequencia_anterior": "28809",
+      "sequencia_posterior": "29203",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1829833984375,
+        "ay_g": 0.01904296875,
+        "az_g": 0.99951171875,
+        "temperatura_c": 25.235181358013598,
+        "gx_graus_s": -14.030534351145038,
+        "gy_graus_s": -12.774809160305344,
+        "gz_graus_s": -0.46564885496183206
+      }
+    },
+    {
+      "lacuna_id": 49,
+      "primeira_sequencia": "29313",
+      "ultima_sequencia": "29692",
+      "amostras": 380,
+      "primeiro_t_ms": 59798,
+      "ultimo_t_ms": 60572,
+      "sequencia_anterior": "29312",
+      "sequencia_posterior": "29693",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.33984375,
+        "ay_g": 0.2291259765625,
+        "az_g": 1.09033203125,
+        "temperatura_c": 25.2531524245964,
+        "gx_graus_s": -0.9770992366412214,
+        "gy_graus_s": 60.33969465648855,
+        "gz_graus_s": 5.118320610687023
+      }
+    },
+    {
+      "lacuna_id": 50,
+      "primeira_sequencia": "29805",
+      "ultima_sequencia": "30182",
+      "amostras": 378,
+      "primeiro_t_ms": 60804,
+      "ultimo_t_ms": 61573,
+      "sequencia_anterior": "29804",
+      "sequencia_posterior": "30183",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1318359375,
+        "ay_g": -0.0338134765625,
+        "az_g": 0.9517822265625,
+        "temperatura_c": 25.2561476023602,
+        "gx_graus_s": -8.549618320610687,
+        "gy_graus_s": 8.270992366412214,
+        "gz_graus_s": 16.14503816793893
+      }
+    },
+    {
+      "lacuna_id": 51,
+      "primeira_sequencia": "30255",
+      "ultima_sequencia": "30672",
+      "amostras": 418,
+      "primeiro_t_ms": 61722,
+      "ultimo_t_ms": 62573,
+      "sequencia_anterior": "30254",
+      "sequencia_posterior": "30673",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.253662109375,
+        "ay_g": -0.0157470703125,
+        "az_g": 1.0107421875,
+        "temperatura_c": 25.2516548357145,
+        "gx_graus_s": -20.774809160305345,
+        "gy_graus_s": -8.725190839694656,
+        "gz_graus_s": 3.591603053435114
+      }
+    },
+    {
+      "lacuna_id": 52,
+      "primeira_sequencia": "30763",
+      "ultima_sequencia": "31652",
+      "amostras": 890,
+      "primeiro_t_ms": 62759,
+      "ultimo_t_ms": 64574,
+      "sequencia_anterior": "30762",
+      "sequencia_posterior": "31653",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1141357421875,
+        "ay_g": -0.00537109375,
+        "az_g": 1.0152587890625,
+        "temperatura_c": 25.268128313415403,
+        "gx_graus_s": -24.286259541984734,
+        "gy_graus_s": -24.335877862595417,
+        "gz_graus_s": -1.4885496183206106
+      }
+    },
+    {
+      "lacuna_id": 53,
+      "primeira_sequencia": "31659",
+      "ultima_sequencia": "32142",
+      "amostras": 484,
+      "primeiro_t_ms": 64588,
+      "ultimo_t_ms": 65574,
+      "sequencia_anterior": "31658",
+      "sequencia_posterior": "32143",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.057373046875,
+        "ay_g": 0.0130615234375,
+        "az_g": 0.951904296875,
+        "temperatura_c": 25.274118668943004,
+        "gx_graus_s": -26.072519083969468,
+        "gy_graus_s": -39.18702290076336,
+        "gz_graus_s": 2.83587786259542
+      }
+    },
+    {
+      "lacuna_id": 54,
+      "primeira_sequencia": "32212",
+      "ultima_sequencia": "33612",
+      "amostras": 1401,
+      "primeiro_t_ms": 65717,
+      "ultimo_t_ms": 68576,
+      "sequencia_anterior": "32211",
+      "sequencia_posterior": "33613",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0732421875,
+        "ay_g": 0.0181884765625,
+        "az_g": 1.0035400390625,
+        "temperatura_c": 25.302572857699104,
+        "gx_graus_s": -10.145038167938932,
+        "gy_graus_s": -3.942748091603054,
+        "gz_graus_s": 9.736641221374047
+      }
+    },
+    {
+      "lacuna_id": 55,
+      "primeira_sequencia": "33638",
+      "ultima_sequencia": "34592",
+      "amostras": 955,
+      "primeiro_t_ms": 68629,
+      "ultimo_t_ms": 70576,
+      "sequencia_anterior": "33637",
+      "sequencia_posterior": "34593",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.105712890625,
+        "ay_g": -0.0791015625,
+        "az_g": 0.8935546875,
+        "temperatura_c": 25.328031868691404,
+        "gx_graus_s": -18.221374045801525,
+        "gy_graus_s": -9.774809160305344,
+        "gz_graus_s": -4.137404580152672
+      }
+    },
+    {
+      "lacuna_id": 56,
+      "primeira_sequencia": "34665",
+      "ultima_sequencia": "35082",
+      "amostras": 418,
+      "primeiro_t_ms": 70725,
+      "ultimo_t_ms": 71576,
+      "sequencia_anterior": "34664",
+      "sequencia_posterior": "35083",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.002197265625,
+        "ay_g": -0.0291748046875,
+        "az_g": 0.89599609375,
+        "temperatura_c": 25.334022224219005,
+        "gx_graus_s": -6.919847328244274,
+        "gy_graus_s": 2.1641221374045805,
+        "gz_graus_s": 11.389312977099236
+      }
+    },
+    {
+      "lacuna_id": 57,
+      "primeira_sequencia": "35117",
+      "ultima_sequencia": "35572",
+      "amostras": 456,
+      "primeiro_t_ms": 71647,
+      "ultimo_t_ms": 72576,
+      "sequencia_anterior": "35116",
+      "sequencia_posterior": "35573",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0428466796875,
+        "ay_g": -0.005126953125,
+        "az_g": 0.894287109375,
+        "temperatura_c": 25.36097882409321,
+        "gx_graus_s": -16.13740458015267,
+        "gy_graus_s": -19.412213740458014,
+        "gz_graus_s": -2.885496183206107
+      }
+    },
+    {
+      "lacuna_id": 58,
+      "primeira_sequencia": "35582",
+      "ultima_sequencia": "36062",
+      "amostras": 481,
+      "primeiro_t_ms": 72596,
+      "ultimo_t_ms": 73576,
+      "sequencia_anterior": "35581",
+      "sequencia_posterior": "36063",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.052490234375,
+        "ay_g": 0.0091552734375,
+        "az_g": 0.968994140625,
+        "temperatura_c": 25.37445712403031,
+        "gx_graus_s": -20.213740458015266,
+        "gy_graus_s": -1.8167938931297711,
+        "gz_graus_s": 3.6374045801526718
+      }
+    },
+    {
+      "lacuna_id": 59,
+      "primeira_sequencia": "36164",
+      "ultima_sequencia": "36551",
+      "amostras": 388,
+      "primeiro_t_ms": 73786,
+      "ultimo_t_ms": 74576,
+      "sequencia_anterior": "36163",
+      "sequencia_posterior": "36552",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0272216796875,
+        "ay_g": 0.0418701171875,
+        "az_g": 0.95703125,
+        "temperatura_c": 25.37595471291221,
+        "gx_graus_s": -16.49236641221374,
+        "gy_graus_s": -20.80534351145038,
+        "gz_graus_s": -2.8969465648854964
+      }
+    },
+    {
+      "lacuna_id": 60,
+      "primeira_sequencia": "36560",
+      "ultima_sequencia": "37041",
+      "amostras": 482,
+      "primeiro_t_ms": 74594,
+      "ultimo_t_ms": 75576,
+      "sequencia_anterior": "36559",
+      "sequencia_posterior": "37042",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.38623046875,
+        "ay_g": 0.0904541015625,
+        "az_g": 1.127197265625,
+        "temperatura_c": 25.408901668314016,
+        "gx_graus_s": -5.763358778625954,
+        "gy_graus_s": 14.885496183206108,
+        "gz_graus_s": -1.3778625954198471
+      }
+    },
+    {
+      "lacuna_id": 61,
+      "primeira_sequencia": "37107",
+      "ultima_sequencia": "37530",
+      "amostras": 424,
+      "primeiro_t_ms": 75712,
+      "ultimo_t_ms": 76576,
+      "sequencia_anterior": "37106",
+      "sequencia_posterior": "37531",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.178955078125,
+        "ay_g": 0.0772705078125,
+        "az_g": 0.8441162109375,
+        "temperatura_c": 25.431365501542516,
+        "gx_graus_s": -17.98854961832061,
+        "gy_graus_s": -3.5381679389312986,
+        "gz_graus_s": 17.18320610687023
+      }
+    },
+    {
+      "lacuna_id": 62,
+      "primeira_sequencia": "37687",
+      "ultima_sequencia": "38020",
+      "amostras": 334,
+      "primeiro_t_ms": 76897,
+      "ultimo_t_ms": 77577,
+      "sequencia_anterior": "37686",
+      "sequencia_posterior": "38021",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.298583984375,
+        "ay_g": -0.15869140625,
+        "az_g": 1.03759765625,
+        "temperatura_c": 25.423877557133018,
+        "gx_graus_s": -21.301526717557252,
+        "gy_graus_s": 12.988549618320612,
+        "gz_graus_s": 3.0725190839694654
+      }
+    },
+    {
+      "lacuna_id": 63,
+      "primeira_sequencia": "38125",
+      "ultima_sequencia": "38509",
+      "amostras": 385,
+      "primeiro_t_ms": 77794,
+      "ultimo_t_ms": 78578,
+      "sequencia_anterior": "38124",
+      "sequencia_posterior": "38510",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0977783203125,
+        "ay_g": 0.0989990234375,
+        "az_g": 0.8565673828125,
+        "temperatura_c": 25.45382933477102,
+        "gx_graus_s": -26.278625954198475,
+        "gy_graus_s": -8.274809160305344,
+        "gz_graus_s": 3.5687022900763354
+      }
+    },
+    {
+      "lacuna_id": 64,
+      "primeira_sequencia": "38525",
+      "ultima_sequencia": "38999",
+      "amostras": 475,
+      "primeiro_t_ms": 78611,
+      "ultimo_t_ms": 79578,
+      "sequencia_anterior": "38524",
+      "sequencia_posterior": "39000",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0255126953125,
+        "ay_g": -0.0343017578125,
+        "az_g": 0.91748046875,
+        "temperatura_c": 25.468805223590017,
+        "gx_graus_s": -17.51145038167939,
+        "gy_graus_s": 16.286259541984734,
+        "gz_graus_s": -0.6870229007633588
+      }
+    },
+    {
+      "lacuna_id": 65,
+      "primeira_sequencia": "39031",
+      "ultima_sequencia": "39489",
+      "amostras": 459,
+      "primeiro_t_ms": 79644,
+      "ultimo_t_ms": 80579,
+      "sequencia_anterior": "39030",
+      "sequencia_posterior": "39490",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.2288818359375,
+        "ay_g": 0.018310546875,
+        "az_g": 0.468994140625,
+        "temperatura_c": 23.23590020067691,
+        "gx_graus_s": -12.98091603053435,
+        "gy_graus_s": 8.744274809160306,
+        "gz_graus_s": 11.583969465648856
+      }
+    },
+    {
+      "lacuna_id": 66,
+      "primeira_sequencia": "39570",
+      "ultima_sequencia": "39979",
+      "amostras": 410,
+      "primeiro_t_ms": 80745,
+      "ultimo_t_ms": 81580,
+      "sequencia_anterior": "39569",
+      "sequencia_posterior": "39980",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.880859375,
+        "ay_g": -0.2335205078125,
+        "az_g": 1.03125,
+        "temperatura_c": 25.46281486806242,
+        "gx_graus_s": -29.725190839694655,
+        "gy_graus_s": -8.217557251908396,
+        "gz_graus_s": -2.484732824427481
+      }
+    },
+    {
+      "lacuna_id": 67,
+      "primeira_sequencia": "40011",
+      "ultima_sequencia": "40469",
+      "amostras": 459,
+      "primeiro_t_ms": 81645,
+      "ultimo_t_ms": 82581,
+      "sequencia_anterior": "40010",
+      "sequencia_posterior": "40470",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.05517578125,
+        "ay_g": -0.1524658203125,
+        "az_g": 1.035888671875,
+        "temperatura_c": 25.516728067810824,
+        "gx_graus_s": -22.541984732824428,
+        "gy_graus_s": 19.893129770992367,
+        "gz_graus_s": 19.5381679389313
+      }
+    },
+    {
+      "lacuna_id": 68,
+      "primeira_sequencia": "40554",
+      "ultima_sequencia": "40957",
+      "amostras": 404,
+      "primeiro_t_ms": 82758,
+      "ultimo_t_ms": 83581,
+      "sequencia_anterior": "40553",
+      "sequencia_posterior": "40958",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1778564453125,
+        "ay_g": -0.081787109375,
+        "az_g": 1.0975341796875,
+        "temperatura_c": 25.49725941234612,
+        "gx_graus_s": -9.564885496183207,
+        "gy_graus_s": 16.709923664122137,
+        "gz_graus_s": 28.942748091603054
+      }
+    },
+    {
+      "lacuna_id": 69,
+      "primeira_sequencia": "41089",
+      "ultima_sequencia": "41444",
+      "amostras": 356,
+      "primeiro_t_ms": 83857,
+      "ultimo_t_ms": 84581,
+      "sequencia_anterior": "41088",
+      "sequencia_posterior": "41445",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.374755859375,
+        "ay_g": 0.1146240234375,
+        "az_g": 1.10693359375,
+        "temperatura_c": 25.516728067810824,
+        "gx_graus_s": -11.255725190839694,
+        "gy_graus_s": -12.106870229007633,
+        "gz_graus_s": -7.797709923664122
+      }
+    },
+    {
+      "lacuna_id": 70,
+      "primeira_sequencia": "41509",
+      "ultima_sequencia": "42422",
+      "amostras": 914,
+      "primeiro_t_ms": 84717,
+      "ultimo_t_ms": 86582,
+      "sequencia_anterior": "41508",
+      "sequencia_posterior": "42423",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0523681640625,
+        "ay_g": -0.048583984375,
+        "az_g": 0.837158203125,
+        "temperatura_c": 25.531703956629826,
+        "gx_graus_s": -31.31297709923664,
+        "gy_graus_s": 20.393129770992367,
+        "gz_graus_s": 30.950381679389317
+      }
+    },
+    {
+      "lacuna_id": 71,
+      "primeira_sequencia": "42527",
+      "ultima_sequencia": "43400",
+      "amostras": 874,
+      "primeiro_t_ms": 86798,
+      "ultimo_t_ms": 88583,
+      "sequencia_anterior": "42526",
+      "sequencia_posterior": "43401",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.6318359375,
+        "ay_g": 0.074462890625,
+        "az_g": 1.2613525390625,
+        "temperatura_c": 25.56165573426783,
+        "gx_graus_s": -10.866412213740459,
+        "gy_graus_s": 7.893129770992366,
+        "gz_graus_s": 4.568702290076338
+      }
+    },
+    {
+      "lacuna_id": 72,
+      "primeira_sequencia": "43444",
+      "ultima_sequencia": "44378",
+      "amostras": 935,
+      "primeiro_t_ms": 88675,
+      "ultimo_t_ms": 90584,
+      "sequencia_anterior": "43443",
+      "sequencia_posterior": "44379",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.2576904296875,
+        "ay_g": -0.2578125,
+        "az_g": 1.1221923828125,
+        "temperatura_c": 25.596100278551532,
+        "gx_graus_s": -9.67557251908397,
+        "gy_graus_s": 27.64885496183206,
+        "gz_graus_s": 14.660305343511451
+      }
+    },
+    {
+      "lacuna_id": 73,
+      "primeira_sequencia": "44534",
+      "ultima_sequencia": "44865",
+      "amostras": 332,
+      "primeiro_t_ms": 90910,
+      "ultimo_t_ms": 91585,
+      "sequencia_anterior": "44533",
+      "sequencia_posterior": "44866",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0234375,
+        "ay_g": -0.3050537109375,
+        "az_g": 0.585693359375,
+        "temperatura_c": 25.620061700661935,
+        "gx_graus_s": -5.16412213740458,
+        "gy_graus_s": 2.68320610687023,
+        "gz_graus_s": -12.706106870229007
+      }
+    },
+    {
+      "lacuna_id": 74,
+      "primeira_sequencia": "44944",
+      "ultima_sequencia": "45844",
+      "amostras": 901,
+      "primeiro_t_ms": 91748,
+      "ultimo_t_ms": 93586,
+      "sequencia_anterior": "44943",
+      "sequencia_posterior": "45845",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.14111328125,
+        "ay_g": 0.125,
+        "az_g": 0.7598876953125,
+        "temperatura_c": 25.623056878425736,
+        "gx_graus_s": 1.435114503816794,
+        "gy_graus_s": 8.17175572519084,
+        "gz_graus_s": 5.721374045801527
+      }
+    },
+    {
+      "lacuna_id": 75,
+      "primeira_sequencia": "45923",
+      "ultima_sequencia": "46333",
+      "amostras": 411,
+      "primeiro_t_ms": 93750,
+      "ultimo_t_ms": 94587,
+      "sequencia_anterior": "45922",
+      "sequencia_posterior": "46334",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0411376953125,
+        "ay_g": 0.04931640625,
+        "az_g": 1.060791015625,
+        "temperatura_c": 25.627549645071433,
+        "gx_graus_s": -8.110687022900763,
+        "gy_graus_s": 19.274809160305345,
+        "gz_graus_s": 14.34732824427481
+      }
+    },
+    {
+      "lacuna_id": 76,
+      "primeira_sequencia": "46346",
+      "ultima_sequencia": "46822",
+      "amostras": 477,
+      "primeiro_t_ms": 94615,
+      "ultimo_t_ms": 95587,
+      "sequencia_anterior": "46345",
+      "sequencia_posterior": "46823",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0379638671875,
+        "ay_g": 0.11767578125,
+        "az_g": 0.7216796875,
+        "temperatura_c": 25.639530356126635,
+        "gx_graus_s": -15.961832061068701,
+        "gy_graus_s": 14.087786259541984,
+        "gz_graus_s": -6.614503816793892
+      }
+    },
+    {
+      "lacuna_id": 77,
+      "primeira_sequencia": "46989",
+      "ultima_sequencia": "47309",
+      "amostras": 321,
+      "primeiro_t_ms": 95935,
+      "ultimo_t_ms": 96588,
+      "sequencia_anterior": "46988",
+      "sequencia_posterior": "47310",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.0775146484375,
+        "ay_g": 0.2672119140625,
+        "az_g": 1.2391357421875,
+        "temperatura_c": 25.624554467307632,
+        "gx_graus_s": -22.923664122137403,
+        "gy_graus_s": -41.362595419847324,
+        "gz_graus_s": -43.70229007633588
+      }
+    },
+    {
+      "lacuna_id": 78,
+      "primeira_sequencia": "47383",
+      "ultima_sequencia": "47798",
+      "amostras": 416,
+      "primeiro_t_ms": 96742,
+      "ultimo_t_ms": 97589,
+      "sequencia_anterior": "47382",
+      "sequencia_posterior": "47799",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.5943603515625,
+        "ay_g": 0.274658203125,
+        "az_g": 1.0208740234375,
+        "temperatura_c": 25.650013478299936,
+        "gx_graus_s": 6.7175572519083975,
+        "gy_graus_s": -23.980916030534353,
+        "gz_graus_s": -15.17557251908397
+      }
+    },
+    {
+      "lacuna_id": 79,
+      "primeira_sequencia": "48113",
+      "ultima_sequencia": "48283",
+      "amostras": 171,
+      "primeiro_t_ms": 98242,
+      "ultimo_t_ms": 98589,
+      "sequencia_anterior": "48112",
+      "sequencia_posterior": "48284",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.01220703125,
+        "ay_g": -0.0849609375,
+        "az_g": 0.83251953125,
+        "temperatura_c": 25.68445802258364,
+        "gx_graus_s": 12.797709923664122,
+        "gy_graus_s": 26.48854961832061,
+        "gz_graus_s": 46.34351145038168
+      }
+    },
+    {
+      "lacuna_id": 80,
+      "primeira_sequencia": "48297",
+      "ultima_sequencia": "48772",
+      "amostras": 476,
+      "primeiro_t_ms": 98619,
+      "ultimo_t_ms": 99589,
+      "sequencia_anterior": "48296",
+      "sequencia_posterior": "48773",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.057861328125,
+        "ay_g": 0.2022705078125,
+        "az_g": 1.056640625,
+        "temperatura_c": 25.67846766705604,
+        "gx_graus_s": -14.805343511450381,
+        "gy_graus_s": 1.1106870229007635,
+        "gz_graus_s": 9.854961832061068
+      }
+    },
+    {
+      "lacuna_id": 81,
+      "primeira_sequencia": "48913",
+      "ultima_sequencia": "49259",
+      "amostras": 347,
+      "primeiro_t_ms": 99882,
+      "ultimo_t_ms": 100589,
+      "sequencia_anterior": "48912",
+      "sequencia_posterior": "49260",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0574951171875,
+        "ay_g": 0.12744140625,
+        "az_g": 1.0418701171875,
+        "temperatura_c": 25.706921855812144,
+        "gx_graus_s": -37.70992366412214,
+        "gy_graus_s": -5.541984732824427,
+        "gz_graus_s": -0.6488549618320629
+      }
+    },
+    {
+      "lacuna_id": 82,
+      "primeira_sequencia": "49263",
+      "ultima_sequencia": "50239",
+      "amostras": 977,
+      "primeiro_t_ms": 100597,
+      "ultimo_t_ms": 102589,
+      "sequencia_anterior": "49262",
+      "sequencia_posterior": "50240",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.575927734375,
+        "ay_g": -0.116455078125,
+        "az_g": 1.0003662109375,
+        "temperatura_c": 25.720400155749246,
+        "gx_graus_s": -41.62213740458015,
+        "gy_graus_s": 3.50763358778626,
+        "gz_graus_s": 34.404580152671755
+      }
+    },
+    {
+      "lacuna_id": 83,
+      "primeira_sequencia": "50370",
+      "ultima_sequencia": "50726",
+      "amostras": 357,
+      "primeiro_t_ms": 102863,
+      "ultimo_t_ms": 103589,
+      "sequencia_anterior": "50369",
+      "sequencia_posterior": "50727",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 1.9874267578125,
+        "ay_g": 0.0162353515625,
+        "az_g": 1.07080078125,
+        "temperatura_c": 25.73537604456825,
+        "gx_graus_s": -45.52290076335878,
+        "gy_graus_s": -21.015267175572518,
+        "gz_graus_s": -4.5458015267175576
+      }
+    },
+    {
+      "lacuna_id": 84,
+      "primeira_sequencia": "50795",
+      "ultima_sequencia": "51215",
+      "amostras": 421,
+      "primeiro_t_ms": 103733,
+      "ultimo_t_ms": 104590,
+      "sequencia_anterior": "50794",
+      "sequencia_posterior": "51216",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.052001953125,
+        "ay_g": 0.427978515625,
+        "az_g": 0.9879150390625,
+        "temperatura_c": 25.721897744631143,
+        "gx_graus_s": -41.00381679389313,
+        "gy_graus_s": -18.019083969465647,
+        "gz_graus_s": 3.6450381679389317
+      }
+    },
+    {
+      "lacuna_id": 85,
+      "primeira_sequencia": "51233",
+      "ultima_sequencia": "51705",
+      "amostras": 473,
+      "primeiro_t_ms": 104628,
+      "ultimo_t_ms": 105591,
+      "sequencia_anterior": "51232",
+      "sequencia_posterior": "51706",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.26171875,
+        "ay_g": 0.0863037109375,
+        "az_g": 0.826416015625,
+        "temperatura_c": 25.718902566867342,
+        "gx_graus_s": 20.06488549618321,
+        "gy_graus_s": 33.328244274809165,
+        "gz_graus_s": 66.38931297709924
+      }
+    },
+    {
+      "lacuna_id": 86,
+      "primeira_sequencia": "51910",
+      "ultima_sequencia": "52191",
+      "amostras": 282,
+      "primeiro_t_ms": 106019,
+      "ultimo_t_ms": 106592,
+      "sequencia_anterior": "51909",
+      "sequencia_posterior": "52192",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.410400390625,
+        "ay_g": 0.338623046875,
+        "az_g": 0.9808349609375,
+        "temperatura_c": 25.733878455686344,
+        "gx_graus_s": -12.996183206106869,
+        "gy_graus_s": -15.251908396946565,
+        "gz_graus_s": -27.267175572519086
+      }
+    },
+    {
+      "lacuna_id": 87,
+      "primeira_sequencia": "52264",
+      "ultima_sequencia": "53169",
+      "amostras": 906,
+      "primeiro_t_ms": 106743,
+      "ultimo_t_ms": 108593,
+      "sequencia_anterior": "52263",
+      "sequencia_posterior": "53170",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.702392578125,
+        "ay_g": -0.104248046875,
+        "az_g": 1.0594482421875,
+        "temperatura_c": 25.70692185581214,
+        "gx_graus_s": -1.4961832061068723,
+        "gy_graus_s": 25.125954198473284,
+        "gz_graus_s": -25.17557251908397
+      }
+    },
+    {
+      "lacuna_id": 88,
+      "primeira_sequencia": "53282",
+      "ultima_sequencia": "53657",
+      "amostras": 376,
+      "primeiro_t_ms": 108828,
+      "ultimo_t_ms": 109593,
+      "sequencia_anterior": "53281",
+      "sequencia_posterior": "53658",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.269287109375,
+        "ay_g": -0.1578369140625,
+        "az_g": 1.0159912109375,
+        "temperatura_c": 25.717404977985446,
+        "gx_graus_s": -12.996183206106869,
+        "gy_graus_s": 24.064885496183205,
+        "gz_graus_s": 49.49236641221374
+      }
+    },
+    {
+      "lacuna_id": 89,
+      "primeira_sequencia": "53664",
+      "ultima_sequencia": "54147",
+      "amostras": 484,
+      "primeiro_t_ms": 109609,
+      "ultimo_t_ms": 110594,
+      "sequencia_anterior": "53663",
+      "sequencia_posterior": "54148",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.0679931640625,
+        "ay_g": -0.04638671875,
+        "az_g": 1.1114501953125,
+        "temperatura_c": 25.745859166741546,
+        "gx_graus_s": -20.96946564885496,
+        "gy_graus_s": 25.156488549618324,
+        "gz_graus_s": 33.83587786259542
+      }
+    },
+    {
+      "lacuna_id": 90,
+      "primeira_sequencia": "54228",
+      "ultima_sequencia": "54635",
+      "amostras": 408,
+      "primeiro_t_ms": 110764,
+      "ultimo_t_ms": 111594,
+      "sequencia_anterior": "54227",
+      "sequencia_posterior": "54636",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.083251953125,
+        "ay_g": -0.2738037109375,
+        "az_g": 0.73046875,
+        "temperatura_c": 25.754844700032947,
+        "gx_graus_s": 2.1984732824427464,
+        "gy_graus_s": -5.977099236641223,
+        "gz_graus_s": -10.69083969465649
+      }
+    },
+    {
+      "lacuna_id": 91,
+      "primeira_sequencia": "54662",
+      "ultima_sequencia": "55125",
+      "amostras": 464,
+      "primeiro_t_ms": 111650,
+      "ultimo_t_ms": 112595,
+      "sequencia_anterior": "54661",
+      "sequencia_posterior": "55126",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.1195068359375,
+        "ay_g": 0.6966552734375,
+        "az_g": 0.9031982421875,
+        "temperatura_c": 25.742863988977746,
+        "gx_graus_s": -47.44274809160305,
+        "gy_graus_s": -49.34351145038168,
+        "gz_graus_s": -21.56106870229008
+      }
+    },
+    {
+      "lacuna_id": 92,
+      "primeira_sequencia": "55138",
+      "ultima_sequencia": "55615",
+      "amostras": 478,
+      "primeiro_t_ms": 112623,
+      "ultimo_t_ms": 113596,
+      "sequencia_anterior": "55137",
+      "sequencia_posterior": "55616",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.5743408203125,
+        "ay_g": -0.3118896484375,
+        "az_g": 0.7940673828125,
+        "temperatura_c": 25.745859166741546,
+        "gx_graus_s": -33.34732824427481,
+        "gy_graus_s": 25.38167938931298,
+        "gz_graus_s": 31.790076335877863
+      }
+    },
+    {
+      "lacuna_id": 93,
+      "primeira_sequencia": "55629",
+      "ultima_sequencia": "56105",
+      "amostras": 477,
+      "primeiro_t_ms": 113626,
+      "ultimo_t_ms": 114597,
+      "sequencia_anterior": "55628",
+      "sequencia_posterior": "56106",
+      "preenchida": true,
+      "medias": {
+        "ax_g": -0.241943359375,
+        "ay_g": -0.2022705078125,
+        "az_g": 0.679931640625,
+        "temperatura_c": 25.733878455686344,
+        "gx_graus_s": 13.97328244274809,
+        "gy_graus_s": 24.442748091603054,
+        "gz_graus_s": -4.816793893129771
+      }
+    },
+    {
+      "lacuna_id": 94,
+      "primeira_sequencia": "56165",
+      "ultima_sequencia": "56594",
+      "amostras": 430,
+      "primeiro_t_ms": 114723,
+      "ultimo_t_ms": 115598,
+      "sequencia_anterior": "56164",
+      "sequencia_posterior": "56595",
+      "preenchida": true,
+      "medias": {
+        "ax_g": 0.174560546875,
+        "ay_g": -0.035400390625,
+        "az_g": 0.9091796875,
+        "temperatura_c": 25.747356755623443,
+        "gx_graus_s": 0.4427480916030522,
+        "gy_graus_s": 17.438931297709924,
+        "gz_graus_s": 34.04961832061068
+      }
+    }
+  ],
+  "limitacao": "Valores estimados nao recuperam oscilacoes reais, RMS ou espectro de vibracao nos trechos ausentes."
+}

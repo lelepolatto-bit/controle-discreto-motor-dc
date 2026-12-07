@@ -1,0 +1,15 @@
+{
+  "completou": false,
+  "erro": null,
+  "ensaios": [
+    {
+      "ensaio_id": "campanha_20261130_125509_1b5832c4-E00",
+      "repeticao": 0,
+      "motivo": "repouso_inicial_nao_confirmado",
+      "parada_confirmada": true,
+      "perfil_concluido": false
+    }
+  ],
+  "lacunas": [],
+  "patamares": []
+}

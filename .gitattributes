@@ -1,0 +1,4 @@
+# Preservar as codificações e quebras de linha dos registros recebidos.
+data/raw/telemetria/** -text
+data/raw/metadados/** -text
+data/processed/exportacao-200ms/** -text

@@ -1,0 +1,10 @@
+{
+  "ensaio_id": "f2b9e37fcaa246e1ab7580d165798e4b",
+  "condicao_retificada": "cpr_medido_saida",
+  "valor_retirado": 360,
+  "valor_confirmado": null,
+  "motivo": "Operadora esclareceu que observou RPM. O CPR físico da saída segue desconhecido.",
+  "cpr_transmitido_pelo_firmware": 1440,
+  "encerramento": "O diário registrou STOP por desvio de ADC. O processo foi interrompido após o STOP e antes do fechamento normal do diário.",
+  "verificacao_pwm_zero": "observacao_20261126_185720_196887.csv"
+}

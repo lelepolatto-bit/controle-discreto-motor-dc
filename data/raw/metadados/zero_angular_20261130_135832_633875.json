@@ -1,0 +1,21 @@
+{
+  "tipo": "referencia_angular_disco",
+  "origem": "posicao_fisica_no_momento_do_registro",
+  "angulo_relativo_graus": 0.0,
+  "contagem_encoder_no_zero": 0,
+  "cpr_firmware": 1440,
+  "cpr_medido_saida": 1432,
+  "fonte_cpr_medido": "metadados/volta_encoder_20261126_190606_197440.eventos.jsonl",
+  "fonte_cpr_ensaio_id": "e75c012b5bcd4adbb04f0d037d49850a",
+  "hora_local": "2026-11-30T13:58:32.633-03:00",
+  "hora_utc": "2026-11-30T16:58:32.633+00:00",
+  "porta": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "protocolo": "MOTOR,1",
+  "tempo_arduino_ms": 1050,
+  "pwm_aplicado": 0,
+  "encoder_delta": 0,
+  "amostras_reposo": 21,
+  "repouso_continuo_ms": 1000,
+  "origem_absoluta_disponivel": false,
+  "observacao": "Encoder incremental. Após reinício, realinhar o disco à mesma posição física para reaplicar a referência."
+}

@@ -1,4 +1,4 @@
-/* Ponte H L298N. Consulte a pinagem em pins.h. */
+/* Ponte H BTS7960 / IBT-2. Consulte a pinagem em pins.h. */
 #include <avr/io.h>
 #include <util/atomic.h>
 #include "control.h"
@@ -11,29 +11,31 @@ static volatile control_t state;
 static void apply_motor_output(void)
 {
     if (state.pwm == 0) {
-        /* Desconectar OC0B e manter D5 baixo evita pulsos residuais no zero. */
+        BTS7960_R_EN_PORT &= (uint8_t)~_BV(BTS7960_R_EN_BIT);
+        BTS7960_L_EN_PORT &= (uint8_t)~_BV(BTS7960_L_EN_BIT);
+        /* Desconectar OC0B evita pulsos residuais no zero. */
         TCCR0A &= (uint8_t)~_BV(COM0B1);
-        L298N_ENA_PORT &= (uint8_t)~_BV(L298N_ENA_BIT);
-        L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
-        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
+        BTS7960_RPWM_PORT &= (uint8_t)~_BV(BTS7960_RPWM_BIT);
         OCR0B = 0;
     } else {
-        /* Sentido fixo: D8 / IN1 alto e D9 / IN2 baixo. */
-        L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
-        L298N_IN1_PORT |= _BV(L298N_IN1_BIT);
+        /* Sentido fixo: RPWM recebe PWM e LPWM permanece baixo. */
         OCR0B = state.pwm;
         TCCR0A |= _BV(COM0B1);
+        BTS7960_R_EN_PORT |= _BV(BTS7960_R_EN_BIT);
+        BTS7960_L_EN_PORT |= _BV(BTS7960_L_EN_BIT);
     }
 }
 
 void motor_init(void)
 {
-    L298N_ENA_PORT &= (uint8_t)~_BV(L298N_ENA_BIT);
-    L298N_IN1_PORT &= (uint8_t)~_BV(L298N_IN1_BIT);
-    L298N_IN2_PORT &= (uint8_t)~_BV(L298N_IN2_BIT);
-    L298N_ENA_DDR |= _BV(L298N_ENA_BIT);
-    L298N_IN1_DDR |= _BV(L298N_IN1_BIT);
-    L298N_IN2_DDR |= _BV(L298N_IN2_BIT);
+    BTS7960_R_EN_PORT &= (uint8_t)~_BV(BTS7960_R_EN_BIT);
+    BTS7960_L_EN_PORT &= (uint8_t)~_BV(BTS7960_L_EN_BIT);
+    BTS7960_RPWM_PORT &= (uint8_t)~_BV(BTS7960_RPWM_BIT);
+    BTS7960_LPWM_PORT &= (uint8_t)~_BV(BTS7960_LPWM_BIT);
+    BTS7960_R_EN_DDR |= _BV(BTS7960_R_EN_BIT);
+    BTS7960_L_EN_DDR |= _BV(BTS7960_L_EN_BIT);
+    BTS7960_RPWM_DDR |= _BV(BTS7960_RPWM_BIT);
+    BTS7960_LPWM_DDR |= _BV(BTS7960_LPWM_BIT);
     /* D5 / OC0B, Fast PWM 8 bits, /64: aproximadamente 977 Hz. */
     TCCR0A = _BV(WGM01) | _BV(WGM00);
     TCCR0B = _BV(CS01) | _BV(CS00);

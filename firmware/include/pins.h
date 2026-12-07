@@ -13,25 +13,26 @@
  * registradores e bits abaixo, em vez da numeracao do framework Arduino.
  */
 
-/* Ponte H L298N: ENA = D5 / PD5 / OC0B.
- * O PWM deste firmware usa a saida OC0B do Timer0, portanto exige D5.
- * Mudar para outro pino PWM exige adaptar tambem o Timer em motor.c.
- */
-#define L298N_ENA_DDR  DDRD
-#define L298N_ENA_PORT PORTD
-#define L298N_ENA_BIT  PD5
+/* BTS7960 / IBT-2: RPWM = D5 / PD5 / OC0B (Timer0). */
+#define BTS7960_RPWM_DDR  DDRD
+#define BTS7960_RPWM_PORT PORTD
+#define BTS7960_RPWM_BIT  PD5
 
-/* Ponte H L298N: IN1 = D8 / PB0. */
-#define L298N_IN1_DDR  DDRB
-#define L298N_IN1_PORT PORTB
-#define L298N_IN1_BIT  PB0
+/* BTS7960 / IBT-2: LPWM = D6 / PD6 / OC0A (Timer0). */
+#define BTS7960_LPWM_DDR  DDRD
+#define BTS7960_LPWM_PORT PORTD
+#define BTS7960_LPWM_BIT  PD6
 
-/* Ponte H L298N: IN2 = D9 / PB1. */
-#define L298N_IN2_DDR  DDRB
-#define L298N_IN2_PORT PORTB
-#define L298N_IN2_BIT  PB1
+/* Enables ativos em nivel alto: R_EN = D8, L_EN = D9. */
+#define BTS7960_R_EN_DDR  DDRB
+#define BTS7960_R_EN_PORT PORTB
+#define BTS7960_R_EN_BIT  PB0
 
-/* Encoder: A = D2 / PD2 / INT0; B = D3 / PD3 / INT1.
+#define BTS7960_L_EN_DDR  DDRB
+#define BTS7960_L_EN_PORT PORTB
+#define BTS7960_L_EN_BIT  PB1
+
+/* Encoder: A (branco) = D2 / PD2 / INT0; B (verde) = D3 / PD3 / INT1.
  * Saidas NPN open collector: A e B precisam de pull-up.
  * ENCODER_PULLUPS = 1 em config.h habilita os dois pull-ups internos.
  * Os dois canais pertencem ao mesmo PORTD e sao lidos juntos.

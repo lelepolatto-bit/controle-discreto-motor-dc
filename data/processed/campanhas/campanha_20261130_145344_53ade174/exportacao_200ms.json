@@ -1,0 +1,18 @@
+{
+  "csv": "/home/leticia/Área de trabalho/8• semestre/Controle Discreto/Coleta de dados/02_parafuso_raio_25mm_200ms_2026-11-30.csv",
+  "fonte": "amostras.csv",
+  "periodo_alvo_ms": 200,
+  "metodo": "Primeira linha bruta disponível em cada instante da malha de 200 ms. Sem média ou interpolação.",
+  "massa_adicionada_g": 16,
+  "raio_mm": 25,
+  "amostras_exportadas": 1225,
+  "amostras_brutas": 4900,
+  "intervalos_reais_ms": {
+    "200": 1224
+  },
+  "eventos_apos_ultima_amostra": [
+    "parada_confirmada@2026-11-30T17:57:51.457+00:00 | fim_ensaio@2026-11-30T17:57:51.457+00:00 | fim_campanha@2026-11-30T17:57:51.465+00:00"
+  ],
+  "fonte_massa_adicionada": "massa do mesmo parafuso informada pela operadora",
+  "massa_informada_utc": "2026-11-30T19:38:11+00:00"
+}

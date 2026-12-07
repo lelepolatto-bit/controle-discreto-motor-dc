@@ -9,7 +9,7 @@
 
 #define UART_DIVISOR ((F_CPU + 4UL * SERIAL_BAUD) / (8UL * SERIAL_BAUD) - 1UL)
 #define RX_SIZE 64U
-#define TX_SIZE 128U
+#define TX_SIZE 256U
 static volatile char receive_buffer[RX_SIZE];
 static char transmit_buffer[TX_SIZE];
 static volatile uint8_t receive_write_index;

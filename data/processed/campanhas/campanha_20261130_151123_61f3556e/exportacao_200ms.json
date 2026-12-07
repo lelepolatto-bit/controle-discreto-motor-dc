@@ -1,0 +1,17 @@
+{
+  "csv": "/home/leticia/Área de trabalho/8• semestre/Controle Discreto/Coleta de dados/Tentativas interrompidas/04_parafuso_raio_50mm_200ms_2026-11-30_tentativa_01.csv",
+  "fonte": "amostras.csv",
+  "periodo_alvo_ms": 200,
+  "metodo": "Primeira linha bruta disponível em cada instante da malha de 200 ms. Sem média ou interpolação.",
+  "janela_rpm_ms": "A janela original de cada leitura está em intervalo_arduino_ms.",
+  "amostras_exportadas": 121,
+  "amostras_brutas": 481,
+  "intervalos_reais_ms": {
+    "200": 120
+  },
+  "eventos_apos_ultima_amostra": [],
+  "massa_adicionada_g": 16,
+  "raio_mm": 50,
+  "fonte_massa_adicionada": "massa do mesmo parafuso informada pela operadora",
+  "massa_informada_utc": "2026-11-30T19:38:11+00:00"
+}

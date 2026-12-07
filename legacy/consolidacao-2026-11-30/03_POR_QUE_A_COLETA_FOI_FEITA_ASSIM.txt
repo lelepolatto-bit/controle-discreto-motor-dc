@@ -1,0 +1,86 @@
+COLETA: O QUE FOI FEITO, MOTIVOS E LIMITES
+
+BASE DESTA EXPLICAÇÃO
+Síntese dos programas, registros de bancada e metadados locais. As justificativas
+de engenharia abaixo explicam o método adotado; não constituem prova de decisões
+verbais não registradas nem de resultados ainda não calculados.
+
+1. MALHA ABERTA E DEGRAUS PWM
+A entrada aplicada é o PWM e as respostas são contagens/velocidade e ADC de
+corrente. Sem controlador de velocidade corrigindo a entrada, observa-se a
+resposta da planta, base para identificação e futura sintonia de controladores.
+A sequência de patamares permite investigar resposta transitória e comportamento
+quase estacionário em diferentes pontos. Não significa que a comparação entre
+PI/PID, LQI e LQG já tenha sido executada; ela aparece como etapa futura no protocolo.
+
+2. PWM 50, 60, ... 250, 255
+É a sequência prevista no código e perfil. A progressão de 10 unidades facilita
+a comparação e cobre a faixa solicitada; 255 é o extremo de 8 bits. O teto
+planejado não prova que cada execução atingiu esse extremo: conferir análise,
+PWM aplicado e motivo de parada. Não é uma busca fina do limiar de partida.
+
+3. PATAMARES DE 10 s E PROTOCOLOS ANTIGOS
+O perfil histórico contém 1,7 s por degrau. As campanhas recentes registram
+10000 ms por patamar. Um patamar mais longo permite observar acomodação e obter
+mais dados após a mudança; estabilidade precisa ser verificada, não presumida.
+Não atribuir 10 s aos ensaios antigos que usaram 1,7 s. O índice de campanhas
+incluído informa o valor realmente registrado em cada aquisição.
+
+4. TELEMETRIA DE 50 ms E ARQUIVO DE 200 ms
+O firmware transmite nominalmente a cada 50 ms (20 Hz). A exportação desejada
+é de 200 ms (5 Hz), preservando o bruto mais detalhado para conferir transientes,
+lacunas e eventos. O exportador escolhe a primeira leitura disponível em cada
+instante da malha. Não faz média de quatro pontos, interpolação ou filtragem
+antialias. O RPM exportado conserva a janela original de aproximadamente 50 ms:
+intervalo_arduino_ms não vira 200 ms. intervalo_saida_ms informa o espaçamento
+real entre as linhas exportadas. Reduzir pontos pode ocultar dinâmica rápida;
+para identificação de transientes, examinar os brutos e a adequação da taxa.
+
+5. REPOUSO, ZERO E DESACELERAÇÃO
+O repouso inicial permite observar offset/ruído e receber telemetria antes do
+movimento. O parâmetro real de repouso consta nos eventos. Houve ajuste de
+repouso em resposta à instabilidade serial nos ensaios iniciais. Registrar após
+STOP permite observar desaceleração e distinguir corte elétrico de repouso
+mecânico. A referência angular é relativa à primeira amostra do ensaio, com
+alinhamento físico inicial informado em campanhas recentes; não é homing absoluto.
+
+6. SEM PESO E COM MASSA EM RAIOS DIFERENTES
+A condição sem massa adicionada fornece uma referência da montagem. Comparar
+25, 35 e 50 mm com o mesmo parafuso investiga a influência da distribuição de
+massa. Pelo modelo pontual, a contribuição à inércia é J = m*r². Para 30,52 g,
+os valores aproximados são 1,9075e-5, 3,7387e-5 e 7,6300e-5 kg*m²,
+respectivamente. São contribuições idealizadas, não a inércia total medida.
+Se o eixo e a montagem produzirem torque gravitacional, há também dependência
+angular; sem geometria documentada não se deve impor torque constante m*g*r.
+O primeiro parafuso tem massa ausente nos registros; o novo tem 30,52 g.
+Não preencher retroativamente a massa desconhecida com 30,52 g.
+
+7. RELÓGIO DO ARDUINO E PWM APLICADO
+O tempo da planta vem do Arduino para reduzir a influência do atraso do PC/USB.
+PWM solicitado e aplicado são distintos: o aplicado, transmitido pelo firmware,
+é a entrada observada para analisar a resposta. Guardar contagens, delta, ADC,
+intervalos, linha serial e eventos permite revisar conversões e detectar lacunas.
+
+8. ESCALA DE VELOCIDADE E CORRENTE
+A configuração do firmware é 1440 CPR. As campanhas recentes usam 1432 CPR,
+obtidos de uma volta marcada na saída, com origem descrita nos metadados.
+O encoder mede a saída: não multiplicar CPR novamente pela redução 6:1.
+O ADC é preservado porque corrente física depende de Vref, offset e ganho.
+Campos de ampères ausentes não significam corrente zero. O painel pode limitar
+a exibição em zero; o gravador do dashboard preserva também corrente com sinal.
+A média de oito conversões não caracteriza picos rápidos da corrente PWM.
+
+9. INTERRUPÇÕES E LIMITES
+Os registros recentes informam corte de velocidade em 850 RPM e proteção física
+de corrente de 1,8 A. O firmware tem timeout de comunicação; o coletor monitora
+telemetria e condições de interrupção. Não confundir proteção física informada
+com calibração comprovada ou limite de corrente implementado no programa.
+Ensaios interrompidos e tentativas repetidas foram preservados para rastreabilidade.
+
+10. O QUE OS DADOS PERMITEM AFIRMAR
+A coleta registra respostas em malha aberta sob configurações de carga.
+Modelos, estabilidade de patamar, erro de medição, repetibilidade e desempenho
+de controladores exigem análise e validação próprias. O protocolo prevê etapas
+que não devem ser descritas no passado sem os ensaios correspondentes.
+Não há medição independente de tensão de armadura: PWM e tensão do sensor não
+bastam para estimar energia elétrica nem todos os parâmetros físicos do motor.

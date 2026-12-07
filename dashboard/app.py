@@ -3,36 +3,52 @@
 Fluxo: abrir a serial -> receber telemetria -> liberar Iniciar -> repetir PWM.
 O Tkinter chama poll() periodicamente, sem uma thread adicional.
 """
-import time
+from datetime import datetime
+import hashlib
 import math
 from pathlib import Path
+import time
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 import serial
 from serial.tools import list_ports
-from protocol import decode_line, current_amperes
-from csv_recorder import CsvRecorder
+from protocol import decode_line, decode_vibration, current_amperes
+from vibration_recorder import VibrationRecorder
+from csv_recorder import CLOCK_RESET, CsvRecorder
 from live_plot import LiveSamples, LivePlot
 
-SERIAL_BAUD = 115200
+SERIAL_BAUD = 500000
 POLL_INTERVAL_MS = 20
 COMMAND_INTERVAL_SECONDS = 0.2
 TELEMETRY_TIMEOUT_SECONDS = 1.0
-MAX_SERIAL_READ_BYTES = 2048
+MAX_SERIAL_READ_BYTES = 8192
 MAX_TELEMETRY_LINE_BYTES = 160
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+RAW_DIR = PROJECT_DIR / 'dados_brutos'
+METADATA_DIR = PROJECT_DIR / 'metadados'
+
+
+def dashboard_fingerprint():
+    digest = hashlib.sha256()
+    for name in ('app.py', 'protocol.py', 'csv_recorder.py', 'live_plot.py', 'vibration_recorder.py'):
+        digest.update(name.encode('ascii') + b'\0')
+        digest.update((PROJECT_DIR / 'dashboard' / name).read_bytes())
+    return digest.hexdigest()
 
 
 class Dashboard(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title('Motor DC — PWM manual')
-        self.geometry('680x770')
+        self.geometry('760x890')
         self.minsize(620, 760)
         self.connection = None
         self.running = False
         self.last_sent_pwm = 0
         self.recorder = None
+        self.vibration_recorder = None
+        self.dashboard_version = dashboard_fingerprint()
         self.live_samples = LiveSamples()
         self.live_plot = None
         self.last_telemetry_at = 0
@@ -42,14 +58,14 @@ class Dashboard(tk.Tk):
         self.latest_measurement = None
         self.status = tk.StringVar(value='Selecione a porta e conecte.')
         self.pwm = tk.IntVar(value=0)
-        measurement_names = ('current', 'angle', 'rpm', 'adc', 'applied')
+        measurement_names = ('current', 'angle', 'rpm', 'encoder', 'adc', 'applied', 'accel', 'gyro', 'mpu_temp')
         self.values = {
             name: tk.StringVar(value='—') for name in measurement_names
         }
         self.pwm_description = tk.StringVar(value='0 / 255  ·  0%')
         self.connection_state = tk.StringVar(value='DESCONECTADO')
-        self.recording_status = tk.StringVar(value='Gravação parada · intervalo de 0,1 s')
-        self.current_note = tk.StringVar(value='Preencha a calibração abaixo')
+        self.recording_status = tk.StringVar(value='Gravação parada · todas as amostras')
+        self.current_note = tk.StringVar(value='Calibração inicial provisória · confira na bancada')
         self.build_ui()
         self.pwm.trace_add('write', self.update_pwm_description)
         self.refresh_ports()
@@ -91,7 +107,7 @@ class Dashboard(tk.Tk):
             section, text='Conectar', command=self.toggle_connection
         )
         self.connect_button.grid(row=0, column=3)
-        ttk.Label(section, text='115200 baud · 8N1').grid(
+        ttk.Label(section, text='500000 baud · 8N1').grid(
             row=1, column=0, columnspan=2, sticky='w', pady=(8, 0)
         )
         ttk.Label(section, textvariable=self.connection_state).grid(
@@ -105,9 +121,13 @@ class Dashboard(tk.Tk):
         measurements = (
             ('current', 'Corrente', 'A'),
             ('angle', 'Ângulo', '°'),
-            ('rpm', 'Velocidade', 'RPM'),
+            ('rpm', 'Velocidade (RPM)', 'RPM'),
+            ('encoder', 'Contagem do encoder', ''),
             ('applied', 'PWM aplicado', ''),
             ('adc', 'Entrada do sensor', ''),
+            ('accel', 'Aceleração X/Y/Z', 'g'),
+            ('gyro', 'Giro X/Y/Z', '°/s'),
+            ('mpu_temp', 'Temperatura MPU', '°C'),
         )
         for row, (key, label, unit) in enumerate(measurements):
             ttk.Label(section, text=label, width=20).grid(
@@ -149,8 +169,8 @@ class Dashboard(tk.Tk):
         self.calibration_entries = []
         fields = (
             ('vref', 'Referência ADC (V)', '5.0'),
-            ('zero', 'Zero (V)', ''),
-            ('sensitivity', 'Sensibilidade (V/A)', ''),
+            ('zero', 'Zero (V)', '2.510'),
+            ('sensitivity', 'Sensibilidade (V/A)', '0.100'),
         )
         for column, (key, label, default) in enumerate(fields):
             section.columnconfigure(column, weight=1, uniform='calibration')
@@ -215,6 +235,7 @@ class Dashboard(tk.Tk):
             sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
             # A funcao tambem verifica se zero e sensibilidade sao validos.
             current_amperes(0, vref, zero, sensitivity)
+            current_amperes(1023, vref, zero, sensitivity)
         except ValueError:
             return None, vref
 
@@ -225,34 +246,64 @@ class Dashboard(tk.Tk):
         if self.recorder is not None:
             self.stop_recording()
             return
-        if not self.connection or time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS:
+        if not self.connection or self.last_telemetry_at <= 0 or (
+            time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS
+        ):
             self.recording_status.set('Conecte e aguarde a telemetria antes de gravar.')
             return
 
-        path = filedialog.asksaveasfilename(
+        try:
+            RAW_DIR.mkdir(exist_ok=True)
+        except OSError as error:
+            self.recording_status.set(f'Erro ao preparar pasta de dados: {error}')
+            return
+        name = datetime.now().strftime('motor_%Y%m%d_%H%M%S_%f.csv')
+        selected = filedialog.asksaveasfilename(
             parent=self, title='Salvar dados dos sensores',
             defaultextension='.csv', filetypes=[('Arquivo CSV', '*.csv')],
-            initialfile=time.strftime('motor_%Y%m%d_%H%M%S.csv'),
+            initialdir=str(RAW_DIR), initialfile=name,
         )
-        if not path:
+        if not selected:
             return
-
-        calibration = None
-        vref = None
+        if not self.connection or self.latest_measurement is None or (
+            time.monotonic() - self.last_telemetry_at >= TELEMETRY_TIMEOUT_SECONDS
+        ):
+            self.recording_status.set('Conexão interrompida antes de iniciar o CSV.')
+            return
+        path = Path(selected).resolve()
+        calibration, vref = self.read_current_calibration()
         try:
-            vref = float(self.calibration['vref'].get().replace(',', '.'))
-            if not math.isfinite(vref) or vref <= 0:
-                vref = None
-            zero = float(self.calibration['zero'].get().replace(',', '.'))
-            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
-            current_amperes(0, vref if vref is not None else 0, zero, sensitivity)
-            calibration = (vref, zero, sensitivity)
-        except ValueError:
-            pass  # ADC continua sendo gravado mesmo sem conversao para amperes.
-
-        try:
-            self.recorder = CsvRecorder(path, calibration, vref)
+            events_path = None
+            if path.parent == RAW_DIR:
+                METADATA_DIR.mkdir(exist_ok=True)
+                events_path = METADATA_DIR / path.with_suffix('.eventos.jsonl').name
+            self.recorder = CsvRecorder(
+                path, calibration, vref, events_path=events_path,
+                metadata={
+                    'modo': 'pwm_manual',
+                    'painel_sha256': self.dashboard_version,
+                    'protocolo_firmware': 'MOTOR,4 + VIB,2',
+                    'vibracao_hz_nominal': 500, 'acelerometro_faixa_g': 8,
+                    'acelerometro_filtro_hz': 92 if self.latest_measurement.get('mpu_id') == 0x70 else 94,
+                    'mpu_id': self.latest_measurement.get('mpu_id'),
+                    'porta_serial': self.connection.port,
+                    'baud': SERIAL_BAUD,
+                    'intervalo_arduino_anterior_ms': self.latest_measurement['dt'],
+                    'pwm_aplicado_anterior': self.latest_measurement['pwm'],
+                },
+            )
+            self.vibration_recorder = VibrationRecorder(
+                path.with_name(path.stem + '_vibracao.csv'), self.recorder.trial_id)
+            self.recorder.event('vibracao_configurada', arquivo=self.vibration_recorder.path.name,
+                                taxa_nominal_hz=500, filtro_hz=92 if self.latest_measurement.get('mpu_id') == 0x70 else 94, faixa_g=8)
+        except FileExistsError:
+            if self.recorder is not None:
+                self.stop_recording(reason='erro_abrir_vibracao')
+            self.recording_status.set('Já existe um CSV ou diário com esse nome. Escolha outro.')
+            return
         except OSError as error:
+            if self.recorder is not None:
+                self.stop_recording(reason='erro_abrir_vibracao')
             self.recording_status.set(f'Erro ao abrir CSV: {error}')
             return
         for entry in self.calibration_entries:
@@ -260,15 +311,20 @@ class Dashboard(tk.Tk):
         self.live_samples.clear()
         self.record_button.configure(text='Parar gravação')
         note = ' · sem calibração em A' if calibration is None else ''
-        self.recording_status.set(f'Gravando: {Path(path).name} · 0,1 s{note}')
+        self.recording_status.set(f'Gravando motor + vibração (500 Hz nominal){note}')
 
-    def stop_recording(self, message=None):
+    def stop_recording(self, message=None, *, reason='parada_gravacao'):
         if self.recorder is None:
             return
         recorder = self.recorder
         self.recorder = None
         try:
-            recorder.close()
+            try:
+                recorder.close(reason)
+            finally:
+                if self.vibration_recorder is not None:
+                    self.vibration_recorder.close()
+                    self.vibration_recorder = None
         except OSError as error:
             message = f'Erro ao fechar CSV: {error}'
         for entry in self.calibration_entries:
@@ -358,10 +414,10 @@ class Dashboard(tk.Tk):
                 self.send('STOP')
             except (OSError, serial.SerialException) as exc:
                 self.disconnect(f'Falha serial: {exc}')
-        self.status.set('Motor parado; PWM desejado zerado.')
+                return
+        self.status.set('Comando de parada enviado. Confira o PWM aplicado.')
 
-    def disconnect(self, message='Desconectado'):
-        self.stop_recording()
+    def disconnect(self, message='Desconectado', *, reason='desconexao'):
         self.running = False
         self.pwm.set(0)
         if self.connection:
@@ -369,35 +425,42 @@ class Dashboard(tk.Tk):
                 self.send('DISCONNECT')
             except (OSError, serial.SerialException):
                 pass
-            self.connection.close()
+            try:
+                self.connection.close()
+            except (OSError, serial.SerialException):
+                pass
         self.connection = None
+        self.stop_recording(reason=reason)
         self.last_telemetry_at = 0
         self.latest_measurement = None
         self.start_button.configure(state='disabled')
         self.connect_button.configure(text='Conectar')
         for var in self.values.values():
             var.set('—')
-        self.current_note.set('Preencha a calibração abaixo')
+        self.current_note.set('Calibração preservada nos campos acima')
         self.status.set(message)
 
     def measurements(self, data):
         """Atualiza os indicadores; corrente depende da calibracao preenchida."""
+        self.values['encoder'].set(str(data['enc']))
+        for label, keys in (('accel', ('ax', 'ay', 'az')), ('gyro', ('gx', 'gy', 'gz')), ('mpu_temp', ('temp',))):
+            self.values[label].set(' / '.join(f'{data[k]:.3f}' for k in keys)
+                                   if data.get('mpu_ok') else 'Sem leitura')
         self.values['angle'].set(f'{data["angle"]:.2f}')
         self.values['rpm'].set(f'{data["rpm"]:.2f}')
         self.values['applied'].set(
             f'{data["pwm"]} / 255  ·  {data["pwm"] * 100 / 255:.0f}%'
         )
         self.values['adc'].set(f'ADC {data["adc"]}')
-        try:
-            vref = float(self.calibration['vref'].get().replace(',', '.'))
+        calibration, vref = self.read_current_calibration()
+        if vref is not None:
             sensor_voltage = data['adc'] * vref / 1023
             self.values['adc'].set(f'ADC {data["adc"]}  ·  {sensor_voltage:.3f} V')
-            zero = float(self.calibration['zero'].get().replace(',', '.'))
-            sensitivity = float(self.calibration['sensitivity'].get().replace(',', '.'))
-            amps = current_amperes(data['adc'], vref, zero, sensitivity)
+        if calibration is not None:
+            amps = current_amperes(data['adc'], *calibration)
             self.values['current'].set(f'{amps:.3f}')
-            self.current_note.set('Calculada com a calibração informada')
-        except ValueError:
+            self.current_note.set('Calculada com os parâmetros informados')
+        else:
             self.values['current'].set('—')
             self.current_note.set('Preencha zero e sensibilidade válidos')
 
@@ -409,6 +472,8 @@ class Dashboard(tk.Tk):
                 self.process_telemetry_line()
                 self.receive_buffer.clear()
                 self.discarding_line = False
+                if self.connection is None:
+                    break
                 continue
 
             if self.discarding_line:
@@ -419,23 +484,56 @@ class Dashboard(tk.Tk):
                 self.receive_buffer.clear()
                 self.discarding_line = True
 
-    def process_telemetry_line(self):
-        """Uma linha invalida e ignorada; a proxima pode ser lida normalmente."""
-        if self.discarding_line:
+    def invalid_telemetry(self, reason):
+        if self.recorder is None:
             return
-
         try:
-            measurement = decode_line(bytes(self.receive_buffer))
+            self.recorder.event('linha_invalida', motivo=reason, dados_hex=self.receive_buffer.hex())
+        except OSError as error:
+            self.abort_recording(f'Erro de gravação: {error}', 'erro_gravacao')
+            return
+        if self.running:
+            self.abort_recording('CSV interrompido por telemetria inválida.', 'linha_invalida')
+
+    def abort_recording(self, message, reason):
+        if self.running:
+            self.stop()
+        self.stop_recording(message, reason=reason)
+
+    def decode_measurement(self):
+        return decode_line(bytes(self.receive_buffer))
+
+    def process_telemetry_line(self):
+        if self.discarding_line:
+            self.invalid_telemetry('linha_longa')
+            return
+        if self.receive_buffer.startswith(b'VIB,'):
+            try:
+                vibration = decode_vibration(bytes(self.receive_buffer))
+                if self.vibration_recorder is not None:
+                    if self.vibration_recorder.record(vibration):
+                        self.abort_recording('CSV encerrado: reinício na vibração.', 'reinicio_vibracao')
+            except (ValueError, UnicodeError):
+                self.invalid_telemetry('vibracao_invalida')
+            except OSError as error:
+                self.abort_recording(f'Erro ao gravar vibração: {error}', 'erro_gravacao')
+            return
+        try:
+            measurement = self.decode_measurement()
         except (ValueError, UnicodeError):
+            self.invalid_telemetry('formato_ou_valor')
             return
 
         self.latest_measurement = measurement
         self.last_telemetry_at = time.monotonic()
         if self.recorder is not None:
             try:
-                self.recorder.record(measurement, self.last_sent_pwm)
+                timing_event = self.recorder.record(measurement, self.last_sent_pwm)
             except (OSError, ValueError) as error:
-                self.stop_recording(f'Gravação interrompida: {error}')
+                self.abort_recording(f'Erro de gravação: {error}', 'erro_gravacao')
+            else:
+                if timing_event == CLOCK_RESET:
+                    self.abort_recording('CSV encerrado após reinício do Nano.', CLOCK_RESET)
         if self.recorder is not None:
             calibration = self.recorder.calibration
         else:
@@ -466,6 +564,8 @@ class Dashboard(tk.Tk):
         try:
             if self.connection:
                 self.receive_telemetry()
+                if self.connection is None:
+                    return
 
                 now = time.monotonic()
                 telemetry_is_recent = (
@@ -473,7 +573,7 @@ class Dashboard(tk.Tk):
                     and now - self.last_telemetry_at < TELEMETRY_TIMEOUT_SECONDS
                 )
                 if not telemetry_is_recent and self.recorder is not None:
-                    self.stop_recording('CSV encerrado: telemetria interrompida.')
+                    self.abort_recording('CSV encerrado: telemetria interrompida.', 'perda_telemetria')
                 self.update_motor_command(now, telemetry_is_recent)
 
                 can_start = telemetry_is_recent and not self.running
@@ -491,7 +591,7 @@ class Dashboard(tk.Tk):
                             'Conectado. Ajuste o PWM e pressione Iniciar.'
                         )
         except (OSError, serial.SerialException) as error:
-            self.disconnect(f'Conexão perdida: {error}')
+            self.disconnect(f'Conexão perdida: {error}', reason='erro_serial')
         finally:
             self.update_connection_state()
             # Mesmo sem conexao, o Tkinter precisa continuar atendendo a tela.
@@ -499,7 +599,7 @@ class Dashboard(tk.Tk):
 
     def close(self):
         self.after_cancel(self.poll_id)
-        self.disconnect()
+        self.disconnect(reason='painel_fechado')
         if self.live_plot is not None and self.live_plot.winfo_exists():
             self.live_plot.close()
         self.destroy()

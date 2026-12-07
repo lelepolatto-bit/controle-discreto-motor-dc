@@ -1,0 +1,18 @@
+{
+  "modo": "diagnostico_posterior_com_stop",
+  "duracao_s": 16,
+  "porta": "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+  "baud": 115200,
+  "resultado": {
+    "amostras_validas": 286,
+    "quadros_invalidos": 1,
+    "descontinuidades": 1
+  },
+  "quadros_invalidos": [
+    {
+      "hora_utc": "2026-11-30T15:59:27.662+00:00",
+      "dados_hex": "4d4f544f522c312c333935302c35302c2d312c302cb54c2609628aa2a282524d4f544f522c312c343030302c35302c2d312c302c3531332c302c311382524d4f544f522c312c343035302c35302c2d312c302c3531322c302c313434300a",
+      "tempo_arduino_anterior_ms": 3900
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+PROGRAMAS, DEPENDÊNCIAS E USO
+
+Todos os caminhos abaixo partem de:
+ARQUIVOS_ORIGINAIS/Projeto_todo1/motor_controle/controle_discreto/
+
+FIRMWARE DO NANO
+firmware/src/main.c: inicialização, comandos e telemetria.
+command.c: interpretação dos comandos; control.c: renovação e timeout.
+motor.c: saídas BTS7960; sensors.c: encoder e ADC.
+timebase.c: relógio; uart.c: comunicação; connection_led.c: indicador.
+firmware/include/: parâmetros e cabeçalhos. platformio.ini: ambientes de gravação.
+Programa em C puro/AVR Libc, sem PID, LQI ou LQG ativo nesta versão.
+PWM direto 0–255, frequência aproximada 977 Hz, telemetria nominal 50 ms.
+
+Compilar na pasta firmware, com PlatformIO instalado:
+  pio run -e nano_novo
+Gravar, somente na placa correta e com potência do motor isolada:
+  pio run -e nano_novo -t upload --upload-port /dev/ttyUSB0
+Para bootloader antigo, ambiente nanoatmega328. No Windows, ajustar para COMx.
+Não foi feita gravação ou acionamento durante a preparação deste pacote.
+
+DASHBOARD MANUAL
+Python 3, Tkinter, dependências em dashboard/requirements.txt.
+Na pasta do projeto, em Linux:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python -m pip install -r dashboard/requirements.txt
+  python -m pip install -r dashboard/requirements-plot.txt
+  python dashboard/app.py
+Tkinter pode exigir python3-tk no sistema. No Windows, ativar o ambiente por
+.venv\Scripts\activate. Selecionar a porta, Conectar, conferir calibração,
+Gravar CSV, escolher PWM e Iniciar. PARAR corta o comando; Parar gravação fecha
+os registros. O dashboard permite salvar a desaceleração depois da parada.
+Não abrir dashboard e coletor na mesma porta simultaneamente.
+
+COLETA AUTOMÁTICA
+scripts_analise/coletar_campanha.py abre painel próprio com Iniciar coleta e
+PARAR/Esc. Precisa de pyserial, Tkinter e Matplotlib para as figuras finais.
+Consultar as opções sem iniciar aquisição:
+  python scripts_analise/coletar_campanha.py --help
+Os parâmetros incluem porta, teto de PWM, duração por degrau, repouso, condição,
+massa, raio, CPR da saída, origem da escala, limite de RPM e descrição da bancada.
+Para corrente convertida, exige Vref, zero, sensibilidade e sua fonte.
+Usar os parâmetros de eventos.jsonl para entender uma execução passada.
+Não copiar cegamente a configuração histórica de segurança para outra montagem.
+A opção --segundos-por-degrau 10 substitui os 1,7 s nominais do perfil antigo.
+--somente-subida seleciona apenas subida exploratória; não presumir que foram
+realizados três ciclos ou comparação de controladores em todos os arquivos.
+
+EXPORTAÇÃO DOS 200 ms
+  python scripts_analise/exportar_campanha_200ms.py PASTA_DA_CAMPANHA NOVO_CSV.csv
+Seleciona a primeira amostra disponível em cada instante da malha de 200 ms.
+Produz exportacao_200ms.json junto à campanha. Exige destino e manifesto novos;
+para repetir sem substituir evidências, trabalhar em uma cópia da campanha.
+
+GRÁFICOS E DIAGNÓSTICOS
+  python dashboard/plot_csv.py CAMINHO_DO_CSV
+  python dashboard/plot_csv.py CAMINHO_DO_CSV --salvar figura.png --sem-janela
+plot_csv usa o esquema do gravador do dashboard. CSV de campanhas têm esquema
+próprio; as figuras das campanhas já estão em dados_brutos/campanha*/.
+live_plot.py oferece visualização ao vivo; diagnose_encoder.py faz diagnóstico.
+Demais scripts: conferir_voltas, validar_zero, resumir_patamares,
+varredura_painel, varredura_por_voltas, capturar_repouso e observacao_estatica.
+Scripts de simulação e dados em simulacoes/ devem ser tratados como simulação.
+
+COMUNICAÇÃO
+115200 baud, 8N1, ASCII. Comandos PWM,127; STOP; PING; DISCONNECT; DIAG,
+sempre terminados por quebra de linha. Telemetria:
+MOTOR,1,tempo_ms,intervalo_ms,contagem,delta,adc,pwm,cpr
+Painel renova comandos em aproximadamente 200 ms. Firmware desabilita a saída
+após 1000 ms sem renovar PWM. Isso não garante parada mecânica instantânea.
+
+TESTES PRESERVADOS
+Na raiz do projeto: python -m unittest discover -s tests -v
+Esta entrega preserva testes e resultados históricos descritos nos relatórios;
+a verificação do pacote não é uma nova validação física dos componentes.

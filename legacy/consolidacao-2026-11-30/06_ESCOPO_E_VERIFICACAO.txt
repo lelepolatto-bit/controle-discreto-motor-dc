@@ -1,0 +1,12 @@
+ESCOPO
+Foram copiados 300 arquivos da pasta de trabalho, mantendo os caminhos.
+Incluídos também ZIPs anteriores como evidências históricas, material didático,
+artigos, apresentações e planilhas; o ponto de entrada para uso é a árvore ativa
+indicada em 00_COMECE_AQUI.txt, não os arquivos ZIP históricos.
+Excluídos apenas ambientes/dependências e artefatos regeneráveis nas pastas
+.git, .pio, .pytest_cache, .venv, __pycache__, node_modules, venv, além de .pyc. Quantidade excluída: 690.
+A pasta deste pacote não é incluída recursivamente em si mesma.
+Os originais foram copiados sem edição. A documentação consolidada é nova.
+O manifesto contém tamanho e SHA-256 de cada arquivo, exceto do próprio manifesto.
+A integridade de todas as entradas do ZIP será verificada após a compactação.
+A preparação não abre serial, não aciona o motor e não grava firmware.

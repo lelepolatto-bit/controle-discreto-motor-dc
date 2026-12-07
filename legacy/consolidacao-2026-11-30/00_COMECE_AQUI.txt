@@ -1,0 +1,35 @@
+PROJETO COMPLETO — CONTROLE DISCRETO — 30/11/2026
+
+Este pacote reúne o material encontrado na pasta de trabalho, incluindo programas,
+dashboard, aquisição, dados brutos, dados de 200 ms, figuras, relatórios, referências,
+apresentações, exercícios e arquivos ZIP anteriores.
+
+LEIA PRIMEIRO
+01_COMPONENTES_E_LIGACOES.txt: montagem atual, pinagem e pendências.
+02_PROGRAMAS_E_COMO_USAR.txt: firmware, dashboard, coleta e análise.
+03_POR_QUE_A_COLETA_FOI_FEITA_ASSIM.txt: método, justificativas e limitações.
+04_CAMPANHAS_E_RASTREABILIDADE.json: parâmetros registrados de cada campanha,
+resultado de encerramento e correspondência das exportações.
+05_INVENTARIO_SHA256.csv: lista e impressão digital dos arquivos do pacote.
+06_ESCOPO_E_VERIFICACAO.txt: critérios de inclusão e verificação do ZIP.
+
+ONDE ESTÃO OS ARQUIVOS
+Todos os arquivos copiados estão em ARQUIVOS_ORIGINAIS, mantendo os caminhos.
+A pasta ativa é:
+ARQUIVOS_ORIGINAIS/Projeto_todo1/motor_controle/controle_discreto/
+O dashboard está em dashboard/; o programa do Nano em firmware/;
+a coleta automática em scripts_analise/coletar_campanha.py;
+o exportador em scripts_analise/exportar_campanha_200ms.py.
+Os CSV organizados ficam em ARQUIVOS_ORIGINAIS/Coleta de dados/.
+As planilhas ficam em ARQUIVOS_ORIGINAIS/outputs/.
+
+ATENÇÃO À CRONOLOGIA
+A documentação antiga de transição descreve L298N. O README ativo, pins.h e o
+registro de bancada descrevem BTS7960. Para a montagem atual, usar BTS7960.
+O firmware declara 1440 contagens/volta; as campanhas de 30/11 usam escala
+experimental de 1432 contagens/volta da saída. Preservamos as duas informações.
+Há protocolos históricos de 1 s e 1,7 s; as campanhas posteriores de 30/11
+registram patamares de 10 s. Os metadados de cada aquisição são a referência.
+A versão atual do código é uma cópia do estado disponível nesta preparação.
+Os hashes nos eventos permitem comparar esse estado com cada execução histórica;
+não garantem a recuperação de toda revisão antiga do programa.

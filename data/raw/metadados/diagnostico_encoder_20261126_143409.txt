@@ -1,0 +1,22 @@
+PWM mantido em zero. Abertura da porta pode reiniciar o Nano.
+A/B: niveis; bordas: interrupcoes por canal; invalidas: mudancas simultaneas.
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
+A=0 B=1 | bordas A=0 B=1 | invalidas=0 | pull-ups A=1 B=1
+  contagem=1 RPM=0.00 PWM=0
