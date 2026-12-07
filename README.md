@@ -6,9 +6,14 @@ Desenvolvimento de uma bancada experimental para identificação, modelagem mate
 
 **IFSP — Campus Catanduva** · Engenharia de Controle e Automação · Controle Discreto · 2026
 
-**Equipe** | Letícia Polatto de Novaes, Diogo Hantke, Wesley Basso e Luiz Menino
+**Equipe** :
+Letícia Polatto de Novaes, 
+Diogo Hantke, 
+Luiz Menino,
+Wesley Basso.
 
-**Professor** | Prof. Dr. João Domingos
+**Professor** : 
+Prof. Dr. João Domingos
 
 ## Sumário
 
