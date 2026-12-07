@@ -8,11 +8,9 @@
 
 ## Vídeo explicativo
 
-<p align="center">
-  <a href="media/video-explicativo.mp4"><img src="media/video-explicativo-capa.jpg" alt="Quadro do vídeo explicativo do projeto. Selecione para abrir o vídeo." width="720"></a>
-</p>
+https://github.com/user-attachments/assets/47ec5466-1aef-4651-8d0f-bc470959ac1d
 
-[Assistir ao vídeo explicativo · 52 s](media/video-explicativo.mp4)
+[Baixar o vídeo original · 52 s](media/video-explicativo.mp4)
 
 ## Resumo
 
