@@ -104,6 +104,10 @@ Em C0, a velocidade média foi de aproximadamente 76,6 RPM em PWM 50 e 213,4 RPM
 
 Neste cenário, o PI teve a menor integral do erro absoluto, de 0,36 rad. O PID acomodou mais rapidamente entre as estratégias estudadas, com o maior sobressinal. O LQI teve a menor queda de velocidade sob carga, com tempo de acomodação maior que o PI. Esses resultados correspondem ao cenário modelado. A implementação e a validação dos controladores em malha fechada na bancada permanecem como etapas futuras. [Curvas simuladas e critérios de comparação](docs/controladores.md#degrau-nominal-com-carga)
 
+**Resposta à carga periódica.** A figura do artigo compara a velocidade no eixo de saída em malha aberta e com PD, PI, PID, LQR e LQI. A simulação considera uma massa de 119,31 g a 50 mm do centro do disco. As linhas tracejadas indicam a referência de velocidade.
+
+![Seis gráficos de velocidade simulada sob carga periódica: malha aberta, PD, PI, PID, LQR e LQI](results/figuras/documento-tecnico/resposta-periodica-119g.png)
+
 ## 5. Conclusão
 
 A bancada permitiu medir a relação entre PWM e velocidade e observar o aumento da ondulação com o desbalanceamento do disco. O modelo nominal serviu para comparar os controladores sob as mesmas condições de simulação. Para a perturbação escolhida, PI e LQI tiveram as menores quedas de velocidade. A variação da constante de tempo estimada com a faixa de PWM e as lacunas da medição inercial devem ser consideradas na próxima etapa de validação física.
